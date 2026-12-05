@@ -2,8 +2,8 @@ name: Git Town - GitHub Action
 description: Visualizes your stacked changes when proposing pull requests on GitHub
 
 branding:
-  icon: 'home'
-  color: 'orange'
+  icon: "home"
+  color: "orange"
 
 inputs:
   github-token:
@@ -11,23 +11,23 @@ inputs:
     default: ${{ github.token }}
   main-branch:
     required: false
-    default: ''
+    default: ""
   perennial-branches:
     required: false
-    default: ''
+    default: ""
   perennial-regex:
     required: false
-    default: ''
+    default: ""
   location:
     required: false
-    default: 'description'
+    default: "description"
   skip-single-stacks:
     required: false
     default: false
   history-limit:
     required: false
-    default: '0'
+    default: "0"
 
 runs:
-  using: 'node20'
-  main: 'dist/index.js'
+  using: "node20"
+  main: "dist/index.js"

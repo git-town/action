@@ -10,10 +10,10 @@
   "scripts": {
     "dev": "npm run build -- --watch",
     "build": "esbuild src/index.ts --outfile=dist/index.js --bundle --platform=node --target=node20",
+    "fix": "biome check --write --unsafe && biome format --write",
     "test": "vitest",
     "test:ci": "vitest run",
-    "lint:eslint": "eslint src --max-warnings=0",
-    "lint:ec": "ec -config .editorconfig-checker",
+    "lint": "biome check",
     "prepare": "husky"
   },
   "dependencies": {
@@ -29,17 +29,15 @@
     "zod": "^4.6.7"
   },
   "devDependencies": {
-    "@octokit/types": "^18.0.0",
+    "@biomejs/biome": "2.6.10",
+    "@octokit/types": "^13.6.2",
     "@types/mdast": "^4.0.4",
-    "@types/node": "26.6.11",
-    "@vercel/style-guide": "^6.0.0",
-    "editorconfig-checker": "7.0.0",
-    "esbuild": "0.28.2",
-    "eslint": "^10.16.0",
-    "eslint-plugin-prettier": "^5.5.7",
-    "husky": "^9.1.7",
-    "lint-staged": "17.6.3",
-    "prettier": "3.10.2",
-    "vitest": "^5.1.2"
+    "@types/node": "20.19.14",
+    "@vercel/style-guide": "^5.2.0",
+    "editorconfig-checker": "5.1.8",
+    "esbuild": "0.25.9",
+    "husky": "^9.0.11",
+    "lint-staged": "15.2.7",
+    "vitest": "^3.2.4"
   }
 }

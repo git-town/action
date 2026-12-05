@@ -1,7 +1,7 @@
-import type { getOctokit } from '@actions/github'
-import type { infer as InferType } from 'zod'
-import { object, number, string } from 'zod'
-import type { LocationInput } from './locations/types'
+import type { getOctokit } from "@actions/github"
+import type { infer as InferType } from "zod"
+import { number, object, string } from "zod"
+import type { LocationInput } from "./locations/types"
 
 export type Octokit = ReturnType<typeof getOctokit>
 
@@ -31,15 +31,15 @@ export type Context = {
 
 export type StackNode =
   | {
-      type: 'orphan-branch'
+      type: "orphan-branch"
       ref: string
     }
   | {
-      type: 'perennial'
+      type: "perennial"
       ref: string
     }
   | ({
-      type: 'pull-request'
+      type: "pull-request"
     } & PullRequest)
 
 export type StackNodeAttributes = StackNode & {

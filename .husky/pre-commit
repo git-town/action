@@ -1,5 +1,5 @@
 npm exec lint-staged
-npm run lint:ec
+npm run lint
 npm run test:ci
 npm run build
 git add dist
