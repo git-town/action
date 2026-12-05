@@ -1,8 +1,8 @@
-import { describe, beforeEach, it, expect, vi } from "vitest"
 import type * as github from "@actions/github"
+import { beforeEach, describe, expect, it, vi } from "vitest"
+import type { Config } from "./config"
 import { inputs } from "./inputs"
 import type { Octokit } from "./types"
-import type { Config } from "./config"
 
 beforeEach(() => {
   vi.unstubAllEnvs()

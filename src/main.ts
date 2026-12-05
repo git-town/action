@@ -1,8 +1,8 @@
 import { DirectedGraph } from "graphology"
 import { bfsFromNode, dfsFromNode } from "graphology-traversal"
-import type { PullRequest, Context, StackNodeAttributes } from "./types"
-import { renderVisualization } from "./renderer"
 import { createLocationAdapter } from "./locations/factory"
+import { renderVisualization } from "./renderer"
+import type { Context, PullRequest, StackNodeAttributes } from "./types"
 
 export async function main(context: Context) {
   const {

@@ -1,10 +1,10 @@
 import type { DirectedGraph } from "graphology"
-import { remark as createRemark } from "remark"
-import gfm from "remark-gfm"
 import { topologicalSort } from "graphology-dag"
 import { dfsFromNode } from "graphology-traversal"
 import type { ListItem, Root } from "mdast"
-import { type StackNodeAttributes } from "./types"
+import { remark as createRemark } from "remark"
+import gfm from "remark-gfm"
+import type { StackNodeAttributes } from "./types"
 
 export const ANCHOR = "<!-- branch-stack -->"
 export const PULL_REQUEST_NODE_REGEX = /#\d+ :point_left:/
@@ -149,7 +149,7 @@ function containsPullRequestNode(listItem: ListItem) {
 function findInlineAnchor(descriptionAst: Root): number {
   return descriptionAst.children.findIndex((node) => {
     if (node.type !== "list") {
-      return
+      return undefined
     }
 
     return node.children.some(containsAnchor)

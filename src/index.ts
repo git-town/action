@@ -1,8 +1,8 @@
 import * as core from "@actions/core"
 import * as github from "@actions/github"
-import { main } from "./main"
-import { inputs } from "./inputs"
 import { config } from "./config"
+import { inputs } from "./inputs"
+import { main } from "./main"
 import type { Context } from "./types"
 
 void run()

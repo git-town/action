@@ -1,5 +1,5 @@
-import { describe, it, beforeEach, expect, vi } from "vitest"
 import { DirectedGraph } from "graphology"
+import { beforeEach, describe, expect, it, vi } from "vitest"
 import { getStackGraph } from "./main"
 import type { PullRequest, StackNodeAttributes } from "./types"
 

@@ -1,6 +1,6 @@
 import type { getOctokit } from "@actions/github"
 import type { infer as InferType } from "zod"
-import { object, number, string } from "zod"
+import { number, object, string } from "zod"
 import type { LocationInput } from "./locations/types"
 
 export type Octokit = ReturnType<typeof getOctokit>

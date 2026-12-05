@@ -1,5 +1,5 @@
 import { DirectedGraph } from "graphology"
-import { describe, it, expect } from "vitest"
+import { describe, expect, it } from "vitest"
 import { getStackGraph } from "./main"
 import { injectVisualization, renderVisualization } from "./renderer"
 import type { PullRequest, StackNodeAttributes } from "./types"

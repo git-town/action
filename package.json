@@ -10,10 +10,10 @@
   "scripts": {
     "dev": "npm run build -- --watch",
     "build": "esbuild src/index.ts --outfile=dist/index.js --bundle --platform=node --target=node20",
-    "fix": "biome format --write",
+    "fix": "biome check --write --unsafe && biome format --write",
     "test": "vitest",
     "test:ci": "vitest run",
-    "lint": "eslint src --max-warnings=0 && biome check",
+    "lint": "biome check",
     "prepare": "husky"
   },
   "dependencies": {
@@ -36,8 +36,6 @@
     "@vercel/style-guide": "^5.2.0",
     "editorconfig-checker": "5.1.8",
     "esbuild": "0.25.9",
-    "eslint": "^8.57.0",
-    "eslint-plugin-prettier": "^5.1.3",
     "husky": "^9.0.11",
     "lint-staged": "15.2.7",
     "prettier": "3.3.2",

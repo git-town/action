@@ -1,10 +1,10 @@
 import * as core from "@actions/core"
 import type * as github from "@actions/github"
 import type { Endpoints } from "@octokit/types"
-import { pullRequestSchema } from "./types"
-import type { PullRequest, Octokit } from "./types"
 import type { Config } from "./config"
-import { locationInputSchema, type LocationInput } from "./locations/types"
+import { type LocationInput, locationInputSchema } from "./locations/types"
+import type { Octokit, PullRequest } from "./types"
+import { pullRequestSchema } from "./types"
 
 export const inputs = {
   getToken() {
