@@ -18,6 +18,7 @@ describe("getStackGraph", () => {
         ref: "pr-1",
       },
       state: "TODO",
+      title: "TODO",
       body: "pr 1 body",
     }
     const repoGraph = new DirectedGraph<StackNodeAttributes>()
@@ -44,6 +45,7 @@ describe("getStackGraph", () => {
         ref: "pr-1",
       },
       state: "TODO",
+      title: "TODO",
       body: "pr 1 body",
     }
     const pullRequest2: PullRequest = {
@@ -55,6 +57,7 @@ describe("getStackGraph", () => {
         ref: "pr-2",
       },
       state: "TODO",
+      title: "TODO",
       body: "pr 2 body",
     }
     const repoGraph = new DirectedGraph<StackNodeAttributes>()

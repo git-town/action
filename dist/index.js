@@ -50429,7 +50429,17 @@ CONFIG_FILE_NAMES.forEach((file2) => {
     configFile = void 0;
   }
 });
-var parsed = configSchema.safeParse(toml.parse(configFile ?? ""));
+function parseToml(content3) {
+  try {
+    return toml.parse(content3);
+  } catch (error63) {
+    warning(
+      `Invalid TOML in Git Town config: ${error63 instanceof Error ? error63.message : String(error63)}`
+    );
+    return void 0;
+  }
+}
+var parsed = configSchema.safeParse(parseToml(configFile ?? ""));
 if (!parsed.success) {
   warning(
     "Failed to parse Git Town config. If this is a mistake, ensure that `.git-branches.toml`/`.git-town.toml`/`git-town.toml` is valid."

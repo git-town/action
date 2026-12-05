@@ -30,7 +30,18 @@ CONFIG_FILE_NAMES.forEach((file) => {
   }
 })
 
-const parsed = configSchema.safeParse(toml.parse(configFile ?? ""))
+function parseToml(content: string): unknown {
+  try {
+    return toml.parse(content)
+  } catch (error) {
+    core.warning(
+      `Invalid TOML in Git Town config: ${error instanceof Error ? error.message : String(error)}`,
+    )
+    return undefined
+  }
+}
+
+const parsed = configSchema.safeParse(parseToml(configFile ?? ""))
 
 if (!parsed.success) {
   core.warning(
