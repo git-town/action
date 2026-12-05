@@ -16,8 +16,8 @@ permissions:
   contents: read
 
 jobs:
-  eslint:
-    name: Lint - ESLint
+  test:
+    name: Lint
     runs-on: ubuntu-latest
 
     steps:
@@ -31,38 +31,7 @@ jobs:
 
       - name: Lint
         id: lint
-        run: |
-          npm run lint:eslint
-
-  editorconfig:
-    name: Lint - EditorConfig
-    runs-on: ubuntu-latest
-
-    steps:
-      - name: Checkout
-        id: checkout
-        uses: actions/checkout@v6
-
-      - name: Setup Env
-        id: setup-env
-        uses: ./.github/actions/setup-env
-
-      - name: Lint
-        id: lint
-        run: npm run lint:ec
-
-  tests:
-    name: Tests
-    runs-on: ubuntu-latest
-
-    steps:
-      - name: Checkout
-        id: checkout
-        uses: actions/checkout@v6
-
-      - name: Setup Env
-        id: setup-env
-        uses: ./.github/actions/setup-env
+        run: npm run lint
 
       - name: Tests
         id: tests
