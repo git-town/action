@@ -4,7 +4,7 @@ To release a new version of this action:
 
 - in a branch:
   - update `1.3.3` everywhere
-  - make sure the tests pass locally (see [developer instructions](DEVELOPMENT.md))
+  - run `npm run pitstop` to fix, format, and test everything
   - ship into the main branch
 - push a new tag
 
