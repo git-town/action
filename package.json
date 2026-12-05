@@ -11,6 +11,7 @@
     "dev": "npm run build -- --watch",
     "build": "esbuild src/index.ts --outfile=dist/index.js --bundle --platform=node --target=node20",
     "fix": "biome check --write --unsafe && biome format --write",
+    "pitstop": "npm run fix && npm run lint && npm run test:ci",
     "test": "vitest",
     "test:ci": "vitest run",
     "lint": "biome check",
