@@ -1,3 +1,3 @@
 module.exports = {
-  "src/**/*.{ts,tsx}": "npm run lint",
+  "src/**/*.{ts,tsx,cjs}": "npm run pitstop",
 }
