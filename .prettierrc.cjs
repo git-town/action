@@ -6,9 +6,9 @@ module.exports = {
   useTabs: false,
   semi: false,
   singleQuote: true,
-  quoteProps: 'as-needed',
-  trailingComma: 'es5',
-  arrowParens: 'always',
-  endOfLine: 'lf',
-  singleAttributePerLine: false
+  quoteProps: "as-needed",
+  trailingComma: "es5",
+  arrowParens: "always",
+  endOfLine: "lf",
+  singleAttributePerLine: false,
 }

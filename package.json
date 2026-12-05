@@ -10,10 +10,10 @@
   "scripts": {
     "dev": "npm run build -- --watch",
     "build": "esbuild src/index.ts --outfile=dist/index.js --bundle --platform=node --target=node20",
+    "fix": "biome format --write",
     "test": "vitest",
     "test:ci": "vitest run",
-    "lint:eslint": "eslint src --max-warnings=0",
-    "lint:ec": "ec -config .editorconfig-checker",
+    "lint": "eslint src --max-warnings=0 && biome check",
     "prepare": "husky"
   },
   "dependencies": {
@@ -29,6 +29,7 @@
     "zod": "^3.22.4"
   },
   "devDependencies": {
+    "@biomejs/biome": "2.6.10",
     "@octokit/types": "^13.6.2",
     "@types/mdast": "^4.0.4",
     "@types/node": "20.19.14",

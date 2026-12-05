@@ -36,7 +36,7 @@ name: Git Town
 on:
   pull_request:
     branches:
-      - '**'
+      - "**"
 
 jobs:
   git-town:
@@ -121,6 +121,7 @@ If you don't want the stack visualization to appear on pull requests which are *
 of a stack, add `skip-single-stacks: true` to the action's inputs.
 
 A pull request is considered to be **not** a part of a stack if:
+
 - It has no child pull requests.
 - It's parent is the main branch or a perennial branch.
 
@@ -165,11 +166,11 @@ with write access to pull requests, store it as a repository secret, and then pa
 it into the actions's `github-token` input to grant it sufficient permissions:
 
 ```yaml
-  steps:
-    - uses: actions/checkout@v6
-    - uses: git-town/action@v1
-      with:
-        github-token: ${{ secrets.GIT_TOWN_PAT }} # 👈 Add this to `git-town.yml`
+steps:
+  - uses: actions/checkout@v6
+  - uses: git-town/action@v1
+    with:
+      github-token: ${{ secrets.GIT_TOWN_PAT }} # 👈 Add this to `git-town.yml`
 ```
 
 ## Manual Configuration
@@ -206,7 +207,7 @@ be done with the `perennial-branches` and `perennial-regex` inputs respectively:
       dev
       staging
       prod
-    perennial-regex: '^release-.*$'
+    perennial-regex: "^release-.*$"
 ```
 
 Both inputs can be used at the same time. The action will merge the perennial
@@ -221,22 +222,22 @@ inputs:
     default: ${{ github.token }}
   main-branch:
     required: false
-    default: ''
+    default: ""
   perennial-branches:
     required: false
-    default: ''
+    default: ""
   perennial-regex:
     required: false
-    default: ''
+    default: ""
   location:
     required: false
-    default: 'description'
+    default: "description"
   skip-single-stacks:
     required: false
     default: false
   history-limit:
     required: false
-    default: '0'
+    default: "0"
 ```
 
 ## License

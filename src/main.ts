@@ -1,8 +1,8 @@
-import { DirectedGraph } from 'graphology'
-import { bfsFromNode, dfsFromNode } from 'graphology-traversal'
-import type { PullRequest, Context, StackNodeAttributes } from './types'
-import { renderVisualization } from './renderer'
-import { createLocationAdapter } from './locations/factory'
+import { DirectedGraph } from "graphology"
+import { bfsFromNode, dfsFromNode } from "graphology-traversal"
+import type { PullRequest, Context, StackNodeAttributes } from "./types"
+import { renderVisualization } from "./renderer"
+import { createLocationAdapter } from "./locations/factory"
 
 export async function main(context: Context) {
   const {
@@ -16,25 +16,25 @@ export async function main(context: Context) {
 
   // Add main branch as node to repo graph
   repoGraph.mergeNode(mainBranch, {
-    type: 'perennial',
+    type: "perennial",
     ref: mainBranch,
   })
 
   // Add all known perennial branches as nodes to repo graph
   perennialBranches.forEach((perennialBranch) => {
     repoGraph.mergeNode(perennialBranch, {
-      type: 'perennial',
+      type: "perennial",
       ref: perennialBranch,
     })
   })
 
   // Add open pull requests as nodes to repo graph
   const openPullRequests = pullRequests.filter(
-    (pullRequest) => pullRequest.state === 'open'
+    (pullRequest) => pullRequest.state === "open",
   )
   openPullRequests.forEach((openPullRequest) => {
     repoGraph.mergeNode(openPullRequest.head.ref, {
-      type: 'pull-request',
+      type: "pull-request",
       ...openPullRequest,
     })
   })
@@ -43,7 +43,10 @@ export async function main(context: Context) {
   openPullRequests.forEach((openPullRequest) => {
     const hasExistingBase = repoGraph.hasNode(openPullRequest.base.ref)
     if (hasExistingBase) {
-      repoGraph.mergeDirectedEdge(openPullRequest.base.ref, openPullRequest.head.ref)
+      repoGraph.mergeDirectedEdge(
+        openPullRequest.base.ref,
+        openPullRequest.head.ref,
+      )
 
       return
     }
@@ -52,23 +55,30 @@ export async function main(context: Context) {
     // This may fail if the `history-limit` input is set and the base is not
     // present in the action's retrieved pull requests.
     const basePullRequest = pullRequests.find(
-      (basePullRequest) => basePullRequest.head.ref === openPullRequest.base.ref
+      (basePullRequest) =>
+        basePullRequest.head.ref === openPullRequest.base.ref,
     )
-    if (basePullRequest?.state === 'closed') {
+    if (basePullRequest?.state === "closed") {
       repoGraph.mergeNode(openPullRequest.base.ref, {
-        type: 'pull-request',
+        type: "pull-request",
         ...basePullRequest,
       })
-      repoGraph.mergeDirectedEdge(openPullRequest.base.ref, openPullRequest.head.ref)
+      repoGraph.mergeDirectedEdge(
+        openPullRequest.base.ref,
+        openPullRequest.head.ref,
+      )
 
       return
     }
 
     repoGraph.mergeNode(openPullRequest.base.ref, {
-      type: 'orphan-branch',
+      type: "orphan-branch",
       ref: openPullRequest.base.ref,
     })
-    repoGraph.mergeDirectedEdge(openPullRequest.base.ref, openPullRequest.head.ref)
+    repoGraph.mergeDirectedEdge(
+      openPullRequest.base.ref,
+      openPullRequest.head.ref,
+    )
   })
 
   const terminatingRefs = [mainBranch, ...perennialBranches]
@@ -78,13 +88,13 @@ export async function main(context: Context) {
   const shouldSkip = () => {
     const neighbors = stackGraph.neighbors(currentPullRequest.head.ref)
     const allPerennialBranches = stackGraph.filterNodes(
-      (_, nodeAttributes) => nodeAttributes.type === 'perennial'
+      (_, nodeAttributes) => nodeAttributes.type === "perennial",
     )
 
     return (
       skipSingleStacks &&
       neighbors.length === 1 &&
-      allPerennialBranches.includes(neighbors.at(0) || '')
+      allPerennialBranches.includes(neighbors.at(0) || "")
     )
   }
 
@@ -95,7 +105,7 @@ export async function main(context: Context) {
   const jobs: Array<() => Promise<void>> = []
 
   stackGraph.forEachNode((_, stackNode) => {
-    if (stackNode.type !== 'pull-request' || !stackNode.shouldPrint) {
+    if (stackNode.type !== "pull-request" || !stackNode.shouldPrint) {
       return
     }
 
@@ -113,28 +123,30 @@ export async function main(context: Context) {
 
 export function getStackGraph(
   pullRequest: PullRequest,
-  repoGraph: DirectedGraph<StackNodeAttributes>
+  repoGraph: DirectedGraph<StackNodeAttributes>,
 ) {
   const stackGraph = repoGraph.copy() as DirectedGraph<StackNodeAttributes>
-  stackGraph.setNodeAttribute(pullRequest.head.ref, 'isCurrent', true)
+  stackGraph.setNodeAttribute(pullRequest.head.ref, "isCurrent", true)
 
   bfsFromNode(
     stackGraph,
     pullRequest.head.ref,
     (ref, attributes) => {
-      stackGraph.setNodeAttribute(ref, 'shouldPrint', true)
-      return attributes.type === 'perennial' || attributes.type === 'orphan-branch'
+      stackGraph.setNodeAttribute(ref, "shouldPrint", true)
+      return (
+        attributes.type === "perennial" || attributes.type === "orphan-branch"
+      )
     },
-    { mode: 'inbound' }
+    { mode: "inbound" },
   )
 
   dfsFromNode(
     stackGraph,
     pullRequest.head.ref,
     (ref) => {
-      stackGraph.setNodeAttribute(ref, 'shouldPrint', true)
+      stackGraph.setNodeAttribute(ref, "shouldPrint", true)
     },
-    { mode: 'outbound' }
+    { mode: "outbound" },
   )
 
   stackGraph.forEachNode((ref, stackNode) => {

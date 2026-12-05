@@ -1,7 +1,5 @@
 ## Description
 
-
-
 ## Stack
 
 <!-- branch-stack -->

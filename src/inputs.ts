@@ -1,18 +1,24 @@
-import * as core from '@actions/core'
-import type * as github from '@actions/github'
-import type { Endpoints } from '@octokit/types'
-import { pullRequestSchema } from './types'
-import type { PullRequest, Octokit } from './types'
-import type { Config } from './config'
-import { locationInputSchema, type LocationInput } from './locations/types'
+import * as core from "@actions/core"
+import type * as github from "@actions/github"
+import type { Endpoints } from "@octokit/types"
+import { pullRequestSchema } from "./types"
+import type { PullRequest, Octokit } from "./types"
+import type { Config } from "./config"
+import { locationInputSchema, type LocationInput } from "./locations/types"
 
 export const inputs = {
   getToken() {
-    return core.getInput('github-token', { required: true, trimWhitespace: true })
+    return core.getInput("github-token", {
+      required: true,
+      trimWhitespace: true,
+    })
   },
 
   getLocation(): LocationInput {
-    const location = core.getInput('location', { required: false, trimWhitespace: true })
+    const location = core.getInput("location", {
+      required: false,
+      trimWhitespace: true,
+    })
 
     try {
       return locationInputSchema.parse(location)
@@ -23,12 +29,12 @@ export const inputs = {
   },
 
   getSkipSingleStacks() {
-    const input = core.getBooleanInput('skip-single-stacks', {
+    const input = core.getBooleanInput("skip-single-stacks", {
       required: false,
       trimWhitespace: true,
     })
 
-    core.startGroup('Inputs: Skip single stacks')
+    core.startGroup("Inputs: Skip single stacks")
     core.info(input.toString())
     core.endGroup()
 
@@ -36,13 +42,13 @@ export const inputs = {
   },
 
   getHistoryLimit(): number {
-    const input = core.getInput('history-limit', {
+    const input = core.getInput("history-limit", {
       required: false,
       trimWhitespace: true,
     })
     const historyLimit = Number.parseInt(input, 10)
 
-    core.startGroup('Inputs: History limit')
+    core.startGroup("Inputs: History limit")
     core.info(input)
     core.endGroup()
 
@@ -52,7 +58,7 @@ export const inputs = {
   async getMainBranch(
     octokit: Octokit,
     config: Config | undefined,
-    context: typeof github.context
+    context: typeof github.context,
   ): Promise<string> {
     const {
       data: { default_branch: defaultBranch },
@@ -60,33 +66,33 @@ export const inputs = {
       ...context.repo,
     })
 
-    const mainBranchInput = core.getInput('main-branch', {
+    const mainBranchInput = core.getInput("main-branch", {
       required: false,
       trimWhitespace: true,
     })
 
-    core.startGroup('Inputs: Main branch from input')
+    core.startGroup("Inputs: Main branch from input")
     core.info(mainBranchInput)
     core.endGroup()
 
     let mainBranch = defaultBranch
     mainBranch = config?.branches?.main ?? mainBranch
-    mainBranch = mainBranchInput !== '' ? mainBranchInput : mainBranch
+    mainBranch = mainBranchInput !== "" ? mainBranchInput : mainBranch
 
     return mainBranch
   },
 
   async getRemoteBranches(octokit: Octokit, context: typeof github.context) {
     const remoteBranches = await octokit.paginate(
-      'GET /repos/{owner}/{repo}/branches',
+      "GET /repos/{owner}/{repo}/branches",
       {
         ...context.repo,
         per_page: 100,
       },
-      (response) => response.data.map((branch) => branch.name)
+      (response) => response.data.map((branch) => branch.name),
     )
 
-    core.startGroup('Inputs: Remote branches')
+    core.startGroup("Inputs: Remote branches")
     core.info(JSON.stringify(remoteBranches))
     core.endGroup()
 
@@ -95,37 +101,43 @@ export const inputs = {
 
   async getPerennialBranches(
     config: Config | undefined,
-    remoteBranches: string[]
+    remoteBranches: string[],
   ): Promise<string[]> {
     let explicitBranches: string[] = []
     explicitBranches = config?.branches?.perennials ?? explicitBranches
-    const perennialBranchesInput = core.getMultilineInput('perennial-branches', {
-      required: false,
-      trimWhitespace: true,
-    })
+    const perennialBranchesInput = core.getMultilineInput(
+      "perennial-branches",
+      {
+        required: false,
+        trimWhitespace: true,
+      },
+    )
     explicitBranches =
-      perennialBranchesInput.length > 0 ? perennialBranchesInput : explicitBranches
+      perennialBranchesInput.length > 0
+        ? perennialBranchesInput
+        : explicitBranches
 
-    core.startGroup('Inputs: Explicit branches')
+    core.startGroup("Inputs: Explicit branches")
     core.info(JSON.stringify(explicitBranches))
     core.endGroup()
 
     let perennialRegex: string | undefined
-    perennialRegex = config?.branches?.['perennial-regex'] ?? perennialRegex
-    const perennialRegexInput = core.getInput('perennial-regex', {
+    perennialRegex = config?.branches?.["perennial-regex"] ?? perennialRegex
+    const perennialRegexInput = core.getInput("perennial-regex", {
       required: false,
       trimWhitespace: true,
     })
-    perennialRegex = perennialRegexInput !== '' ? perennialRegexInput : perennialRegex
+    perennialRegex =
+      perennialRegexInput !== "" ? perennialRegexInput : perennialRegex
 
     const perennialBranches = [
       ...explicitBranches,
       ...remoteBranches.filter((branch) =>
-        perennialRegex ? RegExp(perennialRegex).test(branch) : false
+        perennialRegex ? RegExp(perennialRegex).test(branch) : false,
       ),
     ]
 
-    core.startGroup('Inputs: Perennial branches')
+    core.startGroup("Inputs: Perennial branches")
     core.info(JSON.stringify(perennialBranches))
     core.endGroup()
 
@@ -137,13 +149,15 @@ export const inputs = {
     try {
       const pullRequest = pullRequestSchema.parse(context.payload.pull_request)
 
-      core.startGroup('Inputs: Current pull request')
+      core.startGroup("Inputs: Current pull request")
       core.info(JSON.stringify(pullRequest))
       core.endGroup()
 
       return pullRequest
     } catch (error) {
-      core.setFailed(`Unable to determine current pull request from action payload`)
+      core.setFailed(
+        `Unable to determine current pull request from action payload`,
+      )
       throw error
     }
   },
@@ -151,10 +165,10 @@ export const inputs = {
   async getPullRequests(
     octokit: Octokit,
     context: typeof github.context,
-    historyLimit: number
+    historyLimit: number,
   ) {
     function toPullRequest(
-      item: Endpoints['GET /repos/{owner}/{repo}/pulls']['response']['data'][number]
+      item: Endpoints["GET /repos/{owner}/{repo}/pulls"]["response"]["data"][number],
     ): PullRequest {
       return {
         number: item.number,
@@ -170,20 +184,20 @@ export const inputs = {
 
     const [openPullRequests, closedPullRequests] = await Promise.all([
       octokit.paginate(
-        'GET /repos/{owner}/{repo}/pulls',
+        "GET /repos/{owner}/{repo}/pulls",
         {
           ...context.repo,
-          state: 'open',
+          state: "open",
           per_page: 100,
         },
-        (response) => response.data.map(toPullRequest)
+        (response) => response.data.map(toPullRequest),
       ),
 
       octokit.paginate(
-        'GET /repos/{owner}/{repo}/pulls',
+        "GET /repos/{owner}/{repo}/pulls",
         {
           ...context.repo,
-          state: 'closed',
+          state: "closed",
           per_page: 100,
         },
         (response, done) => {
@@ -194,16 +208,18 @@ export const inputs = {
           }
 
           return response.data.map(toPullRequest)
-        }
+        },
       ),
     ])
 
     const pullRequests = [...openPullRequests, ...closedPullRequests]
     pullRequests.sort((a, b) => b.number - a.number)
 
-    core.startGroup('Inputs: Pull requests')
+    core.startGroup("Inputs: Pull requests")
     core.info(
-      JSON.stringify(pullRequests.map(({ body: _, ...pullRequest }) => pullRequest))
+      JSON.stringify(
+        pullRequests.map(({ body: _, ...pullRequest }) => pullRequest),
+      ),
     )
     core.endGroup()
 

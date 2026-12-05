@@ -1,19 +1,19 @@
-import * as core from '@actions/core'
-import * as github from '@actions/github'
-import { main } from './main'
-import { inputs } from './inputs'
-import { config } from './config'
-import type { Context } from './types'
+import * as core from "@actions/core"
+import * as github from "@actions/github"
+import { main } from "./main"
+import { inputs } from "./inputs"
+import { config } from "./config"
+import type { Context } from "./types"
 
 void run()
 
 async function run() {
   try {
-    const validTriggers = ['pull_request', 'pull_request_target']
+    const validTriggers = ["pull_request", "pull_request_target"]
 
     if (!validTriggers.includes(github.context.eventName)) {
       core.setFailed(
-        `Action only supports the following triggers: ${validTriggers.map((trigger) => `\`${trigger}\``).join(', ')}`
+        `Action only supports the following triggers: ${validTriggers.map((trigger) => `\`${trigger}\``).join(", ")}`,
       )
       return
     }
@@ -28,7 +28,10 @@ async function run() {
       inputs.getRemoteBranches(octokit, github.context),
       inputs.getPullRequests(octokit, github.context, historyLimit),
     ])
-    const perennialBranches = await inputs.getPerennialBranches(config, remoteBranches)
+    const perennialBranches = await inputs.getPerennialBranches(
+      config,
+      remoteBranches,
+    )
 
     const context = {
       octokit,

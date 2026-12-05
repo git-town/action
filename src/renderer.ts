@@ -1,21 +1,21 @@
-import type { DirectedGraph } from 'graphology'
-import { remark as createRemark } from 'remark'
-import gfm from 'remark-gfm'
-import { topologicalSort } from 'graphology-dag'
-import { dfsFromNode } from 'graphology-traversal'
-import type { ListItem, Root } from 'mdast'
-import { type StackNodeAttributes } from './types'
+import type { DirectedGraph } from "graphology"
+import { remark as createRemark } from "remark"
+import gfm from "remark-gfm"
+import { topologicalSort } from "graphology-dag"
+import { dfsFromNode } from "graphology-traversal"
+import type { ListItem, Root } from "mdast"
+import { type StackNodeAttributes } from "./types"
 
-export const ANCHOR = '<!-- branch-stack -->'
+export const ANCHOR = "<!-- branch-stack -->"
 export const PULL_REQUEST_NODE_REGEX = /#\d+ :point_left:/
 
-export const remark = createRemark().use(gfm).data('settings', {
-  bullet: '-',
+export const remark = createRemark().use(gfm).data("settings", {
+  bullet: "-",
 })
 
 export function renderVisualization(
   graph: DirectedGraph<StackNodeAttributes>,
-  terminatingRefs: string[]
+  terminatingRefs: string[],
 ) {
   const lines: string[] = []
 
@@ -31,22 +31,25 @@ export function renderVisualization(
       if (!stackNode.shouldPrint) return
 
       const tabSize = depth * 2
-      const indentation = new Array(tabSize).fill(' ').join('')
+      const indentation = new Array(tabSize).fill(" ").join("")
 
       let line = indentation
 
-      if (stackNode.type === 'orphan-branch') {
+      if (stackNode.type === "orphan-branch") {
         line += `- \`${stackNode.ref}\` - :warning: No PR associated with branch`
       }
 
-      if (stackNode.type === 'perennial' && terminatingRefs.includes(stackNode.ref)) {
+      if (
+        stackNode.type === "perennial" &&
+        terminatingRefs.includes(stackNode.ref)
+      ) {
         line += `- \`${stackNode.ref}\``
       }
 
-      if (stackNode.type === 'pull-request') {
+      if (stackNode.type === "pull-request") {
         if (stackNode.isCurrent) {
           line += `- **${stackNode.title}**`
-          line += ' :point_left:'
+          line += " :point_left:"
         } else {
           line += `- #${stackNode.number}`
         }
@@ -60,10 +63,10 @@ export function renderVisualization(
 
       lines.push(line)
     },
-    { mode: 'directed' }
+    { mode: "directed" },
   )
 
-  return lines.join('\n')
+  return lines.join("\n")
 }
 
 export function injectVisualization(visualization: string, content: string) {
@@ -71,13 +74,17 @@ export function injectVisualization(visualization: string, content: string) {
   const visualizationAst = remark.parse(visualization)
 
   const standaloneAnchorIndex = contentAst.children.findIndex(
-    (node) => node.type === 'html' && node.value === ANCHOR
+    (node) => node.type === "html" && node.value === ANCHOR,
   )
 
   if (standaloneAnchorIndex >= 0) {
     removeUnanchoredBranchStack(contentAst)
 
-    contentAst.children.splice(standaloneAnchorIndex, 1, ...visualizationAst.children)
+    contentAst.children.splice(
+      standaloneAnchorIndex,
+      1,
+      ...visualizationAst.children,
+    )
     return remark.stringify(contentAst)
   }
 
@@ -98,7 +105,7 @@ export function injectVisualization(visualization: string, content: string) {
 function removeUnanchoredBranchStack(descriptionAst: Root) {
   const branchStackIndex = descriptionAst.children.findIndex(
     function matchesBranchStackHeuristic(node) {
-      if (node.type !== 'list') {
+      if (node.type !== "list") {
         return false
       }
 
@@ -110,7 +117,7 @@ function removeUnanchoredBranchStack(descriptionAst: Root) {
       const result = containsPullRequestNode(child)
 
       return result
-    }
+    },
   )
 
   if (branchStackIndex === -1) {
@@ -122,16 +129,17 @@ function removeUnanchoredBranchStack(descriptionAst: Root) {
 
 function containsPullRequestNode(listItem: ListItem) {
   return listItem.children.some((node) => {
-    if (node.type === 'list' && node.children.length > 0) {
+    if (node.type === "list" && node.children.length > 0) {
       return node.children.some(containsPullRequestNode)
     }
 
-    if (node.type !== 'paragraph') {
+    if (node.type !== "paragraph") {
       return false
     }
 
     const result = node.children.some(
-      (child) => child.type === 'text' && PULL_REQUEST_NODE_REGEX.test(child.value)
+      (child) =>
+        child.type === "text" && PULL_REQUEST_NODE_REGEX.test(child.value),
     )
 
     return result
@@ -140,7 +148,7 @@ function containsPullRequestNode(listItem: ListItem) {
 
 function findInlineAnchor(descriptionAst: Root): number {
   return descriptionAst.children.findIndex((node) => {
-    if (node.type !== 'list') {
+    if (node.type !== "list") {
       return
     }
 
@@ -150,16 +158,16 @@ function findInlineAnchor(descriptionAst: Root): number {
 
 function containsAnchor(listItem: ListItem): boolean {
   return listItem.children.some((node) => {
-    if (node.type === 'list') {
+    if (node.type === "list") {
       return node.children.some(containsAnchor)
     }
 
-    if (node.type !== 'paragraph') {
+    if (node.type !== "paragraph") {
       return false
     }
 
     const result = node.children.some(
-      (child) => child.type === 'html' && child.value === ANCHOR
+      (child) => child.type === "html" && child.value === ANCHOR,
     )
 
     return result
