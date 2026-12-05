@@ -33,6 +33,10 @@ jobs:
         id: lint
         run: npm run lint
 
+      - name: Typecheck
+        id: typecheck
+        run: npm run typecheck
+
       - name: Tests
         id: tests
         run: npm run test:ci

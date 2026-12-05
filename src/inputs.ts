@@ -1,6 +1,5 @@
 import * as core from "@actions/core"
 import type * as github from "@actions/github"
-import type { Endpoints } from "@octokit/types"
 import type { Config } from "./config"
 import { type LocationInput, locationInputSchema } from "./locations/types"
 import type { Octokit, PullRequest } from "./types"
@@ -168,7 +167,9 @@ export const inputs = {
     historyLimit: number,
   ) {
     function toPullRequest(
-      item: Endpoints["GET /repos/{owner}/{repo}/pulls"]["response"]["data"][number],
+      item: Awaited<
+        ReturnType<Octokit["rest"]["pulls"]["list"]>
+      >["data"][number],
     ): PullRequest {
       return {
         number: item.number,
