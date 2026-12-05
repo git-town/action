@@ -23053,3862 +23053,6 @@ var require_github = __commonJS({
   }
 });
 
-// node_modules/obliterator/iterator.js
-var require_iterator = __commonJS({
-  "node_modules/obliterator/iterator.js"(exports2, module2) {
-    function Iterator(next) {
-      if (typeof next !== "function")
-        throw new Error("obliterator/iterator: expecting a function!");
-      this.next = next;
-    }
-    if (typeof Symbol !== "undefined")
-      Iterator.prototype[Symbol.iterator] = function() {
-        return this;
-      };
-    Iterator.of = function() {
-      var args = arguments, l = args.length, i = 0;
-      return new Iterator(function() {
-        if (i >= l) return { done: true };
-        return { done: false, value: args[i++] };
-      });
-    };
-    Iterator.empty = function() {
-      var iterator = new Iterator(function() {
-        return { done: true };
-      });
-      return iterator;
-    };
-    Iterator.fromSequence = function(sequence) {
-      var i = 0, l = sequence.length;
-      return new Iterator(function() {
-        if (i >= l) return { done: true };
-        return { done: false, value: sequence[i++] };
-      });
-    };
-    Iterator.is = function(value) {
-      if (value instanceof Iterator) return true;
-      return typeof value === "object" && value !== null && typeof value.next === "function";
-    };
-    module2.exports = Iterator;
-  }
-});
-
-// node_modules/obliterator/support.js
-var require_support = __commonJS({
-  "node_modules/obliterator/support.js"(exports2) {
-    exports2.ARRAY_BUFFER_SUPPORT = typeof ArrayBuffer !== "undefined";
-    exports2.SYMBOL_SUPPORT = typeof Symbol !== "undefined";
-  }
-});
-
-// node_modules/obliterator/iter.js
-var require_iter = __commonJS({
-  "node_modules/obliterator/iter.js"(exports2, module2) {
-    var Iterator = require_iterator();
-    var support = require_support();
-    var ARRAY_BUFFER_SUPPORT = support.ARRAY_BUFFER_SUPPORT;
-    var SYMBOL_SUPPORT = support.SYMBOL_SUPPORT;
-    function iterOrNull(target) {
-      if (typeof target === "string" || Array.isArray(target) || ARRAY_BUFFER_SUPPORT && ArrayBuffer.isView(target))
-        return Iterator.fromSequence(target);
-      if (typeof target !== "object" || target === null) return null;
-      if (SYMBOL_SUPPORT && typeof target[Symbol.iterator] === "function")
-        return target[Symbol.iterator]();
-      if (typeof target.next === "function") return target;
-      return null;
-    }
-    module2.exports = function iter(target) {
-      var iterator = iterOrNull(target);
-      if (!iterator)
-        throw new Error(
-          "obliterator: target is not iterable nor a valid iterator."
-        );
-      return iterator;
-    };
-  }
-});
-
-// node_modules/obliterator/take.js
-var require_take = __commonJS({
-  "node_modules/obliterator/take.js"(exports2, module2) {
-    var iter = require_iter();
-    module2.exports = function take(iterable, n) {
-      var l = arguments.length > 1 ? n : Infinity, array2 = l !== Infinity ? new Array(l) : [], step, i = 0;
-      var iterator = iter(iterable);
-      while (true) {
-        if (i === l) return array2;
-        step = iterator.next();
-        if (step.done) {
-          if (i !== n) array2.length = i;
-          return array2;
-        }
-        array2[i++] = step.value;
-      }
-    };
-  }
-});
-
-// node_modules/obliterator/chain.js
-var require_chain = __commonJS({
-  "node_modules/obliterator/chain.js"(exports2, module2) {
-    var Iterator = require_iterator();
-    var iter = require_iter();
-    module2.exports = function chain() {
-      var iterables = arguments;
-      var current = null;
-      var i = -1;
-      return new Iterator(function next() {
-        var step = null;
-        do {
-          if (current === null) {
-            i++;
-            if (i >= iterables.length) return { done: true };
-            current = iter(iterables[i]);
-          }
-          step = current.next();
-          if (step.done === true) {
-            current = null;
-            continue;
-          }
-          break;
-        } while (true);
-        return step;
-      });
-    };
-  }
-});
-
-// node_modules/graphology/dist/graphology.cjs.js
-var require_graphology_cjs = __commonJS({
-  "node_modules/graphology/dist/graphology.cjs.js"(exports2, module2) {
-    "use strict";
-    var events = require("events");
-    var Iterator = require_iterator();
-    var take = require_take();
-    var chain = require_chain();
-    function _interopDefaultLegacy(e) {
-      return e && typeof e === "object" && "default" in e ? e : { "default": e };
-    }
-    var Iterator__default = /* @__PURE__ */ _interopDefaultLegacy(Iterator);
-    var take__default = /* @__PURE__ */ _interopDefaultLegacy(take);
-    var chain__default = /* @__PURE__ */ _interopDefaultLegacy(chain);
-    function _typeof(obj) {
-      "@babel/helpers - typeof";
-      return _typeof = "function" == typeof Symbol && "symbol" == typeof Symbol.iterator ? function(obj2) {
-        return typeof obj2;
-      } : function(obj2) {
-        return obj2 && "function" == typeof Symbol && obj2.constructor === Symbol && obj2 !== Symbol.prototype ? "symbol" : typeof obj2;
-      }, _typeof(obj);
-    }
-    function _inheritsLoose(subClass, superClass) {
-      subClass.prototype = Object.create(superClass.prototype);
-      subClass.prototype.constructor = subClass;
-      _setPrototypeOf(subClass, superClass);
-    }
-    function _getPrototypeOf(o) {
-      _getPrototypeOf = Object.setPrototypeOf ? Object.getPrototypeOf.bind() : function _getPrototypeOf2(o2) {
-        return o2.__proto__ || Object.getPrototypeOf(o2);
-      };
-      return _getPrototypeOf(o);
-    }
-    function _setPrototypeOf(o, p) {
-      _setPrototypeOf = Object.setPrototypeOf ? Object.setPrototypeOf.bind() : function _setPrototypeOf2(o2, p2) {
-        o2.__proto__ = p2;
-        return o2;
-      };
-      return _setPrototypeOf(o, p);
-    }
-    function _isNativeReflectConstruct() {
-      if (typeof Reflect === "undefined" || !Reflect.construct) return false;
-      if (Reflect.construct.sham) return false;
-      if (typeof Proxy === "function") return true;
-      try {
-        Boolean.prototype.valueOf.call(Reflect.construct(Boolean, [], function() {
-        }));
-        return true;
-      } catch (e) {
-        return false;
-      }
-    }
-    function _construct(Parent, args, Class) {
-      if (_isNativeReflectConstruct()) {
-        _construct = Reflect.construct.bind();
-      } else {
-        _construct = function _construct2(Parent2, args2, Class2) {
-          var a = [null];
-          a.push.apply(a, args2);
-          var Constructor = Function.bind.apply(Parent2, a);
-          var instance = new Constructor();
-          if (Class2) _setPrototypeOf(instance, Class2.prototype);
-          return instance;
-        };
-      }
-      return _construct.apply(null, arguments);
-    }
-    function _isNativeFunction(fn) {
-      return Function.toString.call(fn).indexOf("[native code]") !== -1;
-    }
-    function _wrapNativeSuper(Class) {
-      var _cache = typeof Map === "function" ? /* @__PURE__ */ new Map() : void 0;
-      _wrapNativeSuper = function _wrapNativeSuper2(Class2) {
-        if (Class2 === null || !_isNativeFunction(Class2)) return Class2;
-        if (typeof Class2 !== "function") {
-          throw new TypeError("Super expression must either be null or a function");
-        }
-        if (typeof _cache !== "undefined") {
-          if (_cache.has(Class2)) return _cache.get(Class2);
-          _cache.set(Class2, Wrapper);
-        }
-        function Wrapper() {
-          return _construct(Class2, arguments, _getPrototypeOf(this).constructor);
-        }
-        Wrapper.prototype = Object.create(Class2.prototype, {
-          constructor: {
-            value: Wrapper,
-            enumerable: false,
-            writable: true,
-            configurable: true
-          }
-        });
-        return _setPrototypeOf(Wrapper, Class2);
-      };
-      return _wrapNativeSuper(Class);
-    }
-    function _assertThisInitialized(self) {
-      if (self === void 0) {
-        throw new ReferenceError("this hasn't been initialised - super() hasn't been called");
-      }
-      return self;
-    }
-    function assignPolyfill() {
-      var target = arguments[0];
-      for (var i = 1, l = arguments.length; i < l; i++) {
-        if (!arguments[i]) continue;
-        for (var k in arguments[i]) {
-          target[k] = arguments[i][k];
-        }
-      }
-      return target;
-    }
-    var assign = assignPolyfill;
-    if (typeof Object.assign === "function") assign = Object.assign;
-    function getMatchingEdge(graph, source, target, type) {
-      var sourceData = graph._nodes.get(source);
-      var edge = null;
-      if (!sourceData) return edge;
-      if (type === "mixed") {
-        edge = sourceData.out && sourceData.out[target] || sourceData.undirected && sourceData.undirected[target];
-      } else if (type === "directed") {
-        edge = sourceData.out && sourceData.out[target];
-      } else {
-        edge = sourceData.undirected && sourceData.undirected[target];
-      }
-      return edge;
-    }
-    function isPlainObject2(value) {
-      return _typeof(value) === "object" && value !== null;
-    }
-    function isEmpty(o) {
-      var k;
-      for (k in o) {
-        return false;
-      }
-      return true;
-    }
-    function privateProperty(target, name, value) {
-      Object.defineProperty(target, name, {
-        enumerable: false,
-        configurable: false,
-        writable: true,
-        value
-      });
-    }
-    function readOnlyProperty(target, name, value) {
-      var descriptor = {
-        enumerable: true,
-        configurable: true
-      };
-      if (typeof value === "function") {
-        descriptor.get = value;
-      } else {
-        descriptor.value = value;
-        descriptor.writable = false;
-      }
-      Object.defineProperty(target, name, descriptor);
-    }
-    function validateHints(hints) {
-      if (!isPlainObject2(hints)) return false;
-      if (hints.attributes && !Array.isArray(hints.attributes)) return false;
-      return true;
-    }
-    function incrementalIdStartingFromRandomByte() {
-      var i = Math.floor(Math.random() * 256) & 255;
-      return function() {
-        return i++;
-      };
-    }
-    var GraphError = /* @__PURE__ */ (function(_Error) {
-      _inheritsLoose(GraphError2, _Error);
-      function GraphError2(message) {
-        var _this;
-        _this = _Error.call(this) || this;
-        _this.name = "GraphError";
-        _this.message = message;
-        return _this;
-      }
-      return GraphError2;
-    })(/* @__PURE__ */ _wrapNativeSuper(Error));
-    var InvalidArgumentsGraphError = /* @__PURE__ */ (function(_GraphError) {
-      _inheritsLoose(InvalidArgumentsGraphError2, _GraphError);
-      function InvalidArgumentsGraphError2(message) {
-        var _this2;
-        _this2 = _GraphError.call(this, message) || this;
-        _this2.name = "InvalidArgumentsGraphError";
-        if (typeof Error.captureStackTrace === "function") Error.captureStackTrace(_assertThisInitialized(_this2), InvalidArgumentsGraphError2.prototype.constructor);
-        return _this2;
-      }
-      return InvalidArgumentsGraphError2;
-    })(GraphError);
-    var NotFoundGraphError = /* @__PURE__ */ (function(_GraphError2) {
-      _inheritsLoose(NotFoundGraphError2, _GraphError2);
-      function NotFoundGraphError2(message) {
-        var _this3;
-        _this3 = _GraphError2.call(this, message) || this;
-        _this3.name = "NotFoundGraphError";
-        if (typeof Error.captureStackTrace === "function") Error.captureStackTrace(_assertThisInitialized(_this3), NotFoundGraphError2.prototype.constructor);
-        return _this3;
-      }
-      return NotFoundGraphError2;
-    })(GraphError);
-    var UsageGraphError = /* @__PURE__ */ (function(_GraphError3) {
-      _inheritsLoose(UsageGraphError2, _GraphError3);
-      function UsageGraphError2(message) {
-        var _this4;
-        _this4 = _GraphError3.call(this, message) || this;
-        _this4.name = "UsageGraphError";
-        if (typeof Error.captureStackTrace === "function") Error.captureStackTrace(_assertThisInitialized(_this4), UsageGraphError2.prototype.constructor);
-        return _this4;
-      }
-      return UsageGraphError2;
-    })(GraphError);
-    function MixedNodeData(key, attributes) {
-      this.key = key;
-      this.attributes = attributes;
-      this.clear();
-    }
-    MixedNodeData.prototype.clear = function() {
-      this.inDegree = 0;
-      this.outDegree = 0;
-      this.undirectedDegree = 0;
-      this.undirectedLoops = 0;
-      this.directedLoops = 0;
-      this["in"] = {};
-      this.out = {};
-      this.undirected = {};
-    };
-    function DirectedNodeData(key, attributes) {
-      this.key = key;
-      this.attributes = attributes;
-      this.clear();
-    }
-    DirectedNodeData.prototype.clear = function() {
-      this.inDegree = 0;
-      this.outDegree = 0;
-      this.directedLoops = 0;
-      this["in"] = {};
-      this.out = {};
-    };
-    function UndirectedNodeData(key, attributes) {
-      this.key = key;
-      this.attributes = attributes;
-      this.clear();
-    }
-    UndirectedNodeData.prototype.clear = function() {
-      this.undirectedDegree = 0;
-      this.undirectedLoops = 0;
-      this.undirected = {};
-    };
-    function EdgeData(undirected, key, source, target, attributes) {
-      this.key = key;
-      this.attributes = attributes;
-      this.undirected = undirected;
-      this.source = source;
-      this.target = target;
-    }
-    EdgeData.prototype.attach = function() {
-      var outKey = "out";
-      var inKey = "in";
-      if (this.undirected) outKey = inKey = "undirected";
-      var source = this.source.key;
-      var target = this.target.key;
-      this.source[outKey][target] = this;
-      if (this.undirected && source === target) return;
-      this.target[inKey][source] = this;
-    };
-    EdgeData.prototype.attachMulti = function() {
-      var outKey = "out";
-      var inKey = "in";
-      var source = this.source.key;
-      var target = this.target.key;
-      if (this.undirected) outKey = inKey = "undirected";
-      var adj = this.source[outKey];
-      var head = adj[target];
-      if (typeof head === "undefined") {
-        adj[target] = this;
-        if (!(this.undirected && source === target)) {
-          this.target[inKey][source] = this;
-        }
-        return;
-      }
-      head.previous = this;
-      this.next = head;
-      adj[target] = this;
-      this.target[inKey][source] = this;
-    };
-    EdgeData.prototype.detach = function() {
-      var source = this.source.key;
-      var target = this.target.key;
-      var outKey = "out";
-      var inKey = "in";
-      if (this.undirected) outKey = inKey = "undirected";
-      delete this.source[outKey][target];
-      delete this.target[inKey][source];
-    };
-    EdgeData.prototype.detachMulti = function() {
-      var source = this.source.key;
-      var target = this.target.key;
-      var outKey = "out";
-      var inKey = "in";
-      if (this.undirected) outKey = inKey = "undirected";
-      if (this.previous === void 0) {
-        if (this.next === void 0) {
-          delete this.source[outKey][target];
-          delete this.target[inKey][source];
-        } else {
-          this.next.previous = void 0;
-          this.source[outKey][target] = this.next;
-          this.target[inKey][source] = this.next;
-        }
-      } else {
-        this.previous.next = this.next;
-        if (this.next !== void 0) {
-          this.next.previous = this.previous;
-        }
-      }
-    };
-    var NODE = 0;
-    var SOURCE = 1;
-    var TARGET = 2;
-    var OPPOSITE = 3;
-    function findRelevantNodeData(graph, method, mode, nodeOrEdge, nameOrEdge, add1, add2) {
-      var nodeData, edgeData, arg1, arg2;
-      nodeOrEdge = "" + nodeOrEdge;
-      if (mode === NODE) {
-        nodeData = graph._nodes.get(nodeOrEdge);
-        if (!nodeData) throw new NotFoundGraphError("Graph.".concat(method, ': could not find the "').concat(nodeOrEdge, '" node in the graph.'));
-        arg1 = nameOrEdge;
-        arg2 = add1;
-      } else if (mode === OPPOSITE) {
-        nameOrEdge = "" + nameOrEdge;
-        edgeData = graph._edges.get(nameOrEdge);
-        if (!edgeData) throw new NotFoundGraphError("Graph.".concat(method, ': could not find the "').concat(nameOrEdge, '" edge in the graph.'));
-        var source = edgeData.source.key;
-        var target = edgeData.target.key;
-        if (nodeOrEdge === source) {
-          nodeData = edgeData.target;
-        } else if (nodeOrEdge === target) {
-          nodeData = edgeData.source;
-        } else {
-          throw new NotFoundGraphError("Graph.".concat(method, ': the "').concat(nodeOrEdge, '" node is not attached to the "').concat(nameOrEdge, '" edge (').concat(source, ", ").concat(target, ")."));
-        }
-        arg1 = add1;
-        arg2 = add2;
-      } else {
-        edgeData = graph._edges.get(nodeOrEdge);
-        if (!edgeData) throw new NotFoundGraphError("Graph.".concat(method, ': could not find the "').concat(nodeOrEdge, '" edge in the graph.'));
-        if (mode === SOURCE) {
-          nodeData = edgeData.source;
-        } else {
-          nodeData = edgeData.target;
-        }
-        arg1 = nameOrEdge;
-        arg2 = add1;
-      }
-      return [nodeData, arg1, arg2];
-    }
-    function attachNodeAttributeGetter(Class, method, mode) {
-      Class.prototype[method] = function(nodeOrEdge, nameOrEdge, add1) {
-        var _findRelevantNodeData = findRelevantNodeData(this, method, mode, nodeOrEdge, nameOrEdge, add1), data = _findRelevantNodeData[0], name = _findRelevantNodeData[1];
-        return data.attributes[name];
-      };
-    }
-    function attachNodeAttributesGetter(Class, method, mode) {
-      Class.prototype[method] = function(nodeOrEdge, nameOrEdge) {
-        var _findRelevantNodeData2 = findRelevantNodeData(this, method, mode, nodeOrEdge, nameOrEdge), data = _findRelevantNodeData2[0];
-        return data.attributes;
-      };
-    }
-    function attachNodeAttributeChecker(Class, method, mode) {
-      Class.prototype[method] = function(nodeOrEdge, nameOrEdge, add1) {
-        var _findRelevantNodeData3 = findRelevantNodeData(this, method, mode, nodeOrEdge, nameOrEdge, add1), data = _findRelevantNodeData3[0], name = _findRelevantNodeData3[1];
-        return data.attributes.hasOwnProperty(name);
-      };
-    }
-    function attachNodeAttributeSetter(Class, method, mode) {
-      Class.prototype[method] = function(nodeOrEdge, nameOrEdge, add1, add2) {
-        var _findRelevantNodeData4 = findRelevantNodeData(this, method, mode, nodeOrEdge, nameOrEdge, add1, add2), data = _findRelevantNodeData4[0], name = _findRelevantNodeData4[1], value = _findRelevantNodeData4[2];
-        data.attributes[name] = value;
-        this.emit("nodeAttributesUpdated", {
-          key: data.key,
-          type: "set",
-          attributes: data.attributes,
-          name
-        });
-        return this;
-      };
-    }
-    function attachNodeAttributeUpdater(Class, method, mode) {
-      Class.prototype[method] = function(nodeOrEdge, nameOrEdge, add1, add2) {
-        var _findRelevantNodeData5 = findRelevantNodeData(this, method, mode, nodeOrEdge, nameOrEdge, add1, add2), data = _findRelevantNodeData5[0], name = _findRelevantNodeData5[1], updater = _findRelevantNodeData5[2];
-        if (typeof updater !== "function") throw new InvalidArgumentsGraphError("Graph.".concat(method, ": updater should be a function."));
-        var attributes = data.attributes;
-        var value = updater(attributes[name]);
-        attributes[name] = value;
-        this.emit("nodeAttributesUpdated", {
-          key: data.key,
-          type: "set",
-          attributes: data.attributes,
-          name
-        });
-        return this;
-      };
-    }
-    function attachNodeAttributeRemover(Class, method, mode) {
-      Class.prototype[method] = function(nodeOrEdge, nameOrEdge, add1) {
-        var _findRelevantNodeData6 = findRelevantNodeData(this, method, mode, nodeOrEdge, nameOrEdge, add1), data = _findRelevantNodeData6[0], name = _findRelevantNodeData6[1];
-        delete data.attributes[name];
-        this.emit("nodeAttributesUpdated", {
-          key: data.key,
-          type: "remove",
-          attributes: data.attributes,
-          name
-        });
-        return this;
-      };
-    }
-    function attachNodeAttributesReplacer(Class, method, mode) {
-      Class.prototype[method] = function(nodeOrEdge, nameOrEdge, add1) {
-        var _findRelevantNodeData7 = findRelevantNodeData(this, method, mode, nodeOrEdge, nameOrEdge, add1), data = _findRelevantNodeData7[0], attributes = _findRelevantNodeData7[1];
-        if (!isPlainObject2(attributes)) throw new InvalidArgumentsGraphError("Graph.".concat(method, ": provided attributes are not a plain object."));
-        data.attributes = attributes;
-        this.emit("nodeAttributesUpdated", {
-          key: data.key,
-          type: "replace",
-          attributes: data.attributes
-        });
-        return this;
-      };
-    }
-    function attachNodeAttributesMerger(Class, method, mode) {
-      Class.prototype[method] = function(nodeOrEdge, nameOrEdge, add1) {
-        var _findRelevantNodeData8 = findRelevantNodeData(this, method, mode, nodeOrEdge, nameOrEdge, add1), data = _findRelevantNodeData8[0], attributes = _findRelevantNodeData8[1];
-        if (!isPlainObject2(attributes)) throw new InvalidArgumentsGraphError("Graph.".concat(method, ": provided attributes are not a plain object."));
-        assign(data.attributes, attributes);
-        this.emit("nodeAttributesUpdated", {
-          key: data.key,
-          type: "merge",
-          attributes: data.attributes,
-          data: attributes
-        });
-        return this;
-      };
-    }
-    function attachNodeAttributesUpdater(Class, method, mode) {
-      Class.prototype[method] = function(nodeOrEdge, nameOrEdge, add1) {
-        var _findRelevantNodeData9 = findRelevantNodeData(this, method, mode, nodeOrEdge, nameOrEdge, add1), data = _findRelevantNodeData9[0], updater = _findRelevantNodeData9[1];
-        if (typeof updater !== "function") throw new InvalidArgumentsGraphError("Graph.".concat(method, ": provided updater is not a function."));
-        data.attributes = updater(data.attributes);
-        this.emit("nodeAttributesUpdated", {
-          key: data.key,
-          type: "update",
-          attributes: data.attributes
-        });
-        return this;
-      };
-    }
-    var NODE_ATTRIBUTES_METHODS = [{
-      name: function name(element) {
-        return "get".concat(element, "Attribute");
-      },
-      attacher: attachNodeAttributeGetter
-    }, {
-      name: function name(element) {
-        return "get".concat(element, "Attributes");
-      },
-      attacher: attachNodeAttributesGetter
-    }, {
-      name: function name(element) {
-        return "has".concat(element, "Attribute");
-      },
-      attacher: attachNodeAttributeChecker
-    }, {
-      name: function name(element) {
-        return "set".concat(element, "Attribute");
-      },
-      attacher: attachNodeAttributeSetter
-    }, {
-      name: function name(element) {
-        return "update".concat(element, "Attribute");
-      },
-      attacher: attachNodeAttributeUpdater
-    }, {
-      name: function name(element) {
-        return "remove".concat(element, "Attribute");
-      },
-      attacher: attachNodeAttributeRemover
-    }, {
-      name: function name(element) {
-        return "replace".concat(element, "Attributes");
-      },
-      attacher: attachNodeAttributesReplacer
-    }, {
-      name: function name(element) {
-        return "merge".concat(element, "Attributes");
-      },
-      attacher: attachNodeAttributesMerger
-    }, {
-      name: function name(element) {
-        return "update".concat(element, "Attributes");
-      },
-      attacher: attachNodeAttributesUpdater
-    }];
-    function attachNodeAttributesMethods(Graph2) {
-      NODE_ATTRIBUTES_METHODS.forEach(function(_ref) {
-        var name = _ref.name, attacher = _ref.attacher;
-        attacher(Graph2, name("Node"), NODE);
-        attacher(Graph2, name("Source"), SOURCE);
-        attacher(Graph2, name("Target"), TARGET);
-        attacher(Graph2, name("Opposite"), OPPOSITE);
-      });
-    }
-    function attachEdgeAttributeGetter(Class, method, type) {
-      Class.prototype[method] = function(element, name) {
-        var data;
-        if (this.type !== "mixed" && type !== "mixed" && type !== this.type) throw new UsageGraphError("Graph.".concat(method, ": cannot find this type of edges in your ").concat(this.type, " graph."));
-        if (arguments.length > 2) {
-          if (this.multi) throw new UsageGraphError("Graph.".concat(method, ": cannot use a {source,target} combo when asking about an edge's attributes in a MultiGraph since we cannot infer the one you want information about."));
-          var source = "" + element;
-          var target = "" + name;
-          name = arguments[2];
-          data = getMatchingEdge(this, source, target, type);
-          if (!data) throw new NotFoundGraphError("Graph.".concat(method, ': could not find an edge for the given path ("').concat(source, '" - "').concat(target, '").'));
-        } else {
-          if (type !== "mixed") throw new UsageGraphError("Graph.".concat(method, ": calling this method with only a key (vs. a source and target) does not make sense since an edge with this key could have the other type."));
-          element = "" + element;
-          data = this._edges.get(element);
-          if (!data) throw new NotFoundGraphError("Graph.".concat(method, ': could not find the "').concat(element, '" edge in the graph.'));
-        }
-        return data.attributes[name];
-      };
-    }
-    function attachEdgeAttributesGetter(Class, method, type) {
-      Class.prototype[method] = function(element) {
-        var data;
-        if (this.type !== "mixed" && type !== "mixed" && type !== this.type) throw new UsageGraphError("Graph.".concat(method, ": cannot find this type of edges in your ").concat(this.type, " graph."));
-        if (arguments.length > 1) {
-          if (this.multi) throw new UsageGraphError("Graph.".concat(method, ": cannot use a {source,target} combo when asking about an edge's attributes in a MultiGraph since we cannot infer the one you want information about."));
-          var source = "" + element, target = "" + arguments[1];
-          data = getMatchingEdge(this, source, target, type);
-          if (!data) throw new NotFoundGraphError("Graph.".concat(method, ': could not find an edge for the given path ("').concat(source, '" - "').concat(target, '").'));
-        } else {
-          if (type !== "mixed") throw new UsageGraphError("Graph.".concat(method, ": calling this method with only a key (vs. a source and target) does not make sense since an edge with this key could have the other type."));
-          element = "" + element;
-          data = this._edges.get(element);
-          if (!data) throw new NotFoundGraphError("Graph.".concat(method, ': could not find the "').concat(element, '" edge in the graph.'));
-        }
-        return data.attributes;
-      };
-    }
-    function attachEdgeAttributeChecker(Class, method, type) {
-      Class.prototype[method] = function(element, name) {
-        var data;
-        if (this.type !== "mixed" && type !== "mixed" && type !== this.type) throw new UsageGraphError("Graph.".concat(method, ": cannot find this type of edges in your ").concat(this.type, " graph."));
-        if (arguments.length > 2) {
-          if (this.multi) throw new UsageGraphError("Graph.".concat(method, ": cannot use a {source,target} combo when asking about an edge's attributes in a MultiGraph since we cannot infer the one you want information about."));
-          var source = "" + element;
-          var target = "" + name;
-          name = arguments[2];
-          data = getMatchingEdge(this, source, target, type);
-          if (!data) throw new NotFoundGraphError("Graph.".concat(method, ': could not find an edge for the given path ("').concat(source, '" - "').concat(target, '").'));
-        } else {
-          if (type !== "mixed") throw new UsageGraphError("Graph.".concat(method, ": calling this method with only a key (vs. a source and target) does not make sense since an edge with this key could have the other type."));
-          element = "" + element;
-          data = this._edges.get(element);
-          if (!data) throw new NotFoundGraphError("Graph.".concat(method, ': could not find the "').concat(element, '" edge in the graph.'));
-        }
-        return data.attributes.hasOwnProperty(name);
-      };
-    }
-    function attachEdgeAttributeSetter(Class, method, type) {
-      Class.prototype[method] = function(element, name, value) {
-        var data;
-        if (this.type !== "mixed" && type !== "mixed" && type !== this.type) throw new UsageGraphError("Graph.".concat(method, ": cannot find this type of edges in your ").concat(this.type, " graph."));
-        if (arguments.length > 3) {
-          if (this.multi) throw new UsageGraphError("Graph.".concat(method, ": cannot use a {source,target} combo when asking about an edge's attributes in a MultiGraph since we cannot infer the one you want information about."));
-          var source = "" + element;
-          var target = "" + name;
-          name = arguments[2];
-          value = arguments[3];
-          data = getMatchingEdge(this, source, target, type);
-          if (!data) throw new NotFoundGraphError("Graph.".concat(method, ': could not find an edge for the given path ("').concat(source, '" - "').concat(target, '").'));
-        } else {
-          if (type !== "mixed") throw new UsageGraphError("Graph.".concat(method, ": calling this method with only a key (vs. a source and target) does not make sense since an edge with this key could have the other type."));
-          element = "" + element;
-          data = this._edges.get(element);
-          if (!data) throw new NotFoundGraphError("Graph.".concat(method, ': could not find the "').concat(element, '" edge in the graph.'));
-        }
-        data.attributes[name] = value;
-        this.emit("edgeAttributesUpdated", {
-          key: data.key,
-          type: "set",
-          attributes: data.attributes,
-          name
-        });
-        return this;
-      };
-    }
-    function attachEdgeAttributeUpdater(Class, method, type) {
-      Class.prototype[method] = function(element, name, updater) {
-        var data;
-        if (this.type !== "mixed" && type !== "mixed" && type !== this.type) throw new UsageGraphError("Graph.".concat(method, ": cannot find this type of edges in your ").concat(this.type, " graph."));
-        if (arguments.length > 3) {
-          if (this.multi) throw new UsageGraphError("Graph.".concat(method, ": cannot use a {source,target} combo when asking about an edge's attributes in a MultiGraph since we cannot infer the one you want information about."));
-          var source = "" + element;
-          var target = "" + name;
-          name = arguments[2];
-          updater = arguments[3];
-          data = getMatchingEdge(this, source, target, type);
-          if (!data) throw new NotFoundGraphError("Graph.".concat(method, ': could not find an edge for the given path ("').concat(source, '" - "').concat(target, '").'));
-        } else {
-          if (type !== "mixed") throw new UsageGraphError("Graph.".concat(method, ": calling this method with only a key (vs. a source and target) does not make sense since an edge with this key could have the other type."));
-          element = "" + element;
-          data = this._edges.get(element);
-          if (!data) throw new NotFoundGraphError("Graph.".concat(method, ': could not find the "').concat(element, '" edge in the graph.'));
-        }
-        if (typeof updater !== "function") throw new InvalidArgumentsGraphError("Graph.".concat(method, ": updater should be a function."));
-        data.attributes[name] = updater(data.attributes[name]);
-        this.emit("edgeAttributesUpdated", {
-          key: data.key,
-          type: "set",
-          attributes: data.attributes,
-          name
-        });
-        return this;
-      };
-    }
-    function attachEdgeAttributeRemover(Class, method, type) {
-      Class.prototype[method] = function(element, name) {
-        var data;
-        if (this.type !== "mixed" && type !== "mixed" && type !== this.type) throw new UsageGraphError("Graph.".concat(method, ": cannot find this type of edges in your ").concat(this.type, " graph."));
-        if (arguments.length > 2) {
-          if (this.multi) throw new UsageGraphError("Graph.".concat(method, ": cannot use a {source,target} combo when asking about an edge's attributes in a MultiGraph since we cannot infer the one you want information about."));
-          var source = "" + element;
-          var target = "" + name;
-          name = arguments[2];
-          data = getMatchingEdge(this, source, target, type);
-          if (!data) throw new NotFoundGraphError("Graph.".concat(method, ': could not find an edge for the given path ("').concat(source, '" - "').concat(target, '").'));
-        } else {
-          if (type !== "mixed") throw new UsageGraphError("Graph.".concat(method, ": calling this method with only a key (vs. a source and target) does not make sense since an edge with this key could have the other type."));
-          element = "" + element;
-          data = this._edges.get(element);
-          if (!data) throw new NotFoundGraphError("Graph.".concat(method, ': could not find the "').concat(element, '" edge in the graph.'));
-        }
-        delete data.attributes[name];
-        this.emit("edgeAttributesUpdated", {
-          key: data.key,
-          type: "remove",
-          attributes: data.attributes,
-          name
-        });
-        return this;
-      };
-    }
-    function attachEdgeAttributesReplacer(Class, method, type) {
-      Class.prototype[method] = function(element, attributes) {
-        var data;
-        if (this.type !== "mixed" && type !== "mixed" && type !== this.type) throw new UsageGraphError("Graph.".concat(method, ": cannot find this type of edges in your ").concat(this.type, " graph."));
-        if (arguments.length > 2) {
-          if (this.multi) throw new UsageGraphError("Graph.".concat(method, ": cannot use a {source,target} combo when asking about an edge's attributes in a MultiGraph since we cannot infer the one you want information about."));
-          var source = "" + element, target = "" + attributes;
-          attributes = arguments[2];
-          data = getMatchingEdge(this, source, target, type);
-          if (!data) throw new NotFoundGraphError("Graph.".concat(method, ': could not find an edge for the given path ("').concat(source, '" - "').concat(target, '").'));
-        } else {
-          if (type !== "mixed") throw new UsageGraphError("Graph.".concat(method, ": calling this method with only a key (vs. a source and target) does not make sense since an edge with this key could have the other type."));
-          element = "" + element;
-          data = this._edges.get(element);
-          if (!data) throw new NotFoundGraphError("Graph.".concat(method, ': could not find the "').concat(element, '" edge in the graph.'));
-        }
-        if (!isPlainObject2(attributes)) throw new InvalidArgumentsGraphError("Graph.".concat(method, ": provided attributes are not a plain object."));
-        data.attributes = attributes;
-        this.emit("edgeAttributesUpdated", {
-          key: data.key,
-          type: "replace",
-          attributes: data.attributes
-        });
-        return this;
-      };
-    }
-    function attachEdgeAttributesMerger(Class, method, type) {
-      Class.prototype[method] = function(element, attributes) {
-        var data;
-        if (this.type !== "mixed" && type !== "mixed" && type !== this.type) throw new UsageGraphError("Graph.".concat(method, ": cannot find this type of edges in your ").concat(this.type, " graph."));
-        if (arguments.length > 2) {
-          if (this.multi) throw new UsageGraphError("Graph.".concat(method, ": cannot use a {source,target} combo when asking about an edge's attributes in a MultiGraph since we cannot infer the one you want information about."));
-          var source = "" + element, target = "" + attributes;
-          attributes = arguments[2];
-          data = getMatchingEdge(this, source, target, type);
-          if (!data) throw new NotFoundGraphError("Graph.".concat(method, ': could not find an edge for the given path ("').concat(source, '" - "').concat(target, '").'));
-        } else {
-          if (type !== "mixed") throw new UsageGraphError("Graph.".concat(method, ": calling this method with only a key (vs. a source and target) does not make sense since an edge with this key could have the other type."));
-          element = "" + element;
-          data = this._edges.get(element);
-          if (!data) throw new NotFoundGraphError("Graph.".concat(method, ': could not find the "').concat(element, '" edge in the graph.'));
-        }
-        if (!isPlainObject2(attributes)) throw new InvalidArgumentsGraphError("Graph.".concat(method, ": provided attributes are not a plain object."));
-        assign(data.attributes, attributes);
-        this.emit("edgeAttributesUpdated", {
-          key: data.key,
-          type: "merge",
-          attributes: data.attributes,
-          data: attributes
-        });
-        return this;
-      };
-    }
-    function attachEdgeAttributesUpdater(Class, method, type) {
-      Class.prototype[method] = function(element, updater) {
-        var data;
-        if (this.type !== "mixed" && type !== "mixed" && type !== this.type) throw new UsageGraphError("Graph.".concat(method, ": cannot find this type of edges in your ").concat(this.type, " graph."));
-        if (arguments.length > 2) {
-          if (this.multi) throw new UsageGraphError("Graph.".concat(method, ": cannot use a {source,target} combo when asking about an edge's attributes in a MultiGraph since we cannot infer the one you want information about."));
-          var source = "" + element, target = "" + updater;
-          updater = arguments[2];
-          data = getMatchingEdge(this, source, target, type);
-          if (!data) throw new NotFoundGraphError("Graph.".concat(method, ': could not find an edge for the given path ("').concat(source, '" - "').concat(target, '").'));
-        } else {
-          if (type !== "mixed") throw new UsageGraphError("Graph.".concat(method, ": calling this method with only a key (vs. a source and target) does not make sense since an edge with this key could have the other type."));
-          element = "" + element;
-          data = this._edges.get(element);
-          if (!data) throw new NotFoundGraphError("Graph.".concat(method, ': could not find the "').concat(element, '" edge in the graph.'));
-        }
-        if (typeof updater !== "function") throw new InvalidArgumentsGraphError("Graph.".concat(method, ": provided updater is not a function."));
-        data.attributes = updater(data.attributes);
-        this.emit("edgeAttributesUpdated", {
-          key: data.key,
-          type: "update",
-          attributes: data.attributes
-        });
-        return this;
-      };
-    }
-    var EDGE_ATTRIBUTES_METHODS = [{
-      name: function name(element) {
-        return "get".concat(element, "Attribute");
-      },
-      attacher: attachEdgeAttributeGetter
-    }, {
-      name: function name(element) {
-        return "get".concat(element, "Attributes");
-      },
-      attacher: attachEdgeAttributesGetter
-    }, {
-      name: function name(element) {
-        return "has".concat(element, "Attribute");
-      },
-      attacher: attachEdgeAttributeChecker
-    }, {
-      name: function name(element) {
-        return "set".concat(element, "Attribute");
-      },
-      attacher: attachEdgeAttributeSetter
-    }, {
-      name: function name(element) {
-        return "update".concat(element, "Attribute");
-      },
-      attacher: attachEdgeAttributeUpdater
-    }, {
-      name: function name(element) {
-        return "remove".concat(element, "Attribute");
-      },
-      attacher: attachEdgeAttributeRemover
-    }, {
-      name: function name(element) {
-        return "replace".concat(element, "Attributes");
-      },
-      attacher: attachEdgeAttributesReplacer
-    }, {
-      name: function name(element) {
-        return "merge".concat(element, "Attributes");
-      },
-      attacher: attachEdgeAttributesMerger
-    }, {
-      name: function name(element) {
-        return "update".concat(element, "Attributes");
-      },
-      attacher: attachEdgeAttributesUpdater
-    }];
-    function attachEdgeAttributesMethods(Graph2) {
-      EDGE_ATTRIBUTES_METHODS.forEach(function(_ref) {
-        var name = _ref.name, attacher = _ref.attacher;
-        attacher(Graph2, name("Edge"), "mixed");
-        attacher(Graph2, name("DirectedEdge"), "directed");
-        attacher(Graph2, name("UndirectedEdge"), "undirected");
-      });
-    }
-    var EDGES_ITERATION = [{
-      name: "edges",
-      type: "mixed"
-    }, {
-      name: "inEdges",
-      type: "directed",
-      direction: "in"
-    }, {
-      name: "outEdges",
-      type: "directed",
-      direction: "out"
-    }, {
-      name: "inboundEdges",
-      type: "mixed",
-      direction: "in"
-    }, {
-      name: "outboundEdges",
-      type: "mixed",
-      direction: "out"
-    }, {
-      name: "directedEdges",
-      type: "directed"
-    }, {
-      name: "undirectedEdges",
-      type: "undirected"
-    }];
-    function forEachSimple(breakable, object2, callback, avoid) {
-      var shouldBreak = false;
-      for (var k in object2) {
-        if (k === avoid) continue;
-        var edgeData = object2[k];
-        shouldBreak = callback(edgeData.key, edgeData.attributes, edgeData.source.key, edgeData.target.key, edgeData.source.attributes, edgeData.target.attributes, edgeData.undirected);
-        if (breakable && shouldBreak) return edgeData.key;
-      }
-      return;
-    }
-    function forEachMulti(breakable, object2, callback, avoid) {
-      var edgeData, source, target;
-      var shouldBreak = false;
-      for (var k in object2) {
-        if (k === avoid) continue;
-        edgeData = object2[k];
-        do {
-          source = edgeData.source;
-          target = edgeData.target;
-          shouldBreak = callback(edgeData.key, edgeData.attributes, source.key, target.key, source.attributes, target.attributes, edgeData.undirected);
-          if (breakable && shouldBreak) return edgeData.key;
-          edgeData = edgeData.next;
-        } while (edgeData !== void 0);
-      }
-      return;
-    }
-    function createIterator(object2, avoid) {
-      var keys = Object.keys(object2);
-      var l = keys.length;
-      var edgeData;
-      var i = 0;
-      return new Iterator__default["default"](function next() {
-        do {
-          if (!edgeData) {
-            if (i >= l) return {
-              done: true
-            };
-            var k = keys[i++];
-            if (k === avoid) {
-              edgeData = void 0;
-              continue;
-            }
-            edgeData = object2[k];
-          } else {
-            edgeData = edgeData.next;
-          }
-        } while (!edgeData);
-        return {
-          done: false,
-          value: {
-            edge: edgeData.key,
-            attributes: edgeData.attributes,
-            source: edgeData.source.key,
-            target: edgeData.target.key,
-            sourceAttributes: edgeData.source.attributes,
-            targetAttributes: edgeData.target.attributes,
-            undirected: edgeData.undirected
-          }
-        };
-      });
-    }
-    function forEachForKeySimple(breakable, object2, k, callback) {
-      var edgeData = object2[k];
-      if (!edgeData) return;
-      var sourceData = edgeData.source;
-      var targetData = edgeData.target;
-      if (callback(edgeData.key, edgeData.attributes, sourceData.key, targetData.key, sourceData.attributes, targetData.attributes, edgeData.undirected) && breakable) return edgeData.key;
-    }
-    function forEachForKeyMulti(breakable, object2, k, callback) {
-      var edgeData = object2[k];
-      if (!edgeData) return;
-      var shouldBreak = false;
-      do {
-        shouldBreak = callback(edgeData.key, edgeData.attributes, edgeData.source.key, edgeData.target.key, edgeData.source.attributes, edgeData.target.attributes, edgeData.undirected);
-        if (breakable && shouldBreak) return edgeData.key;
-        edgeData = edgeData.next;
-      } while (edgeData !== void 0);
-      return;
-    }
-    function createIteratorForKey(object2, k) {
-      var edgeData = object2[k];
-      if (edgeData.next !== void 0) {
-        return new Iterator__default["default"](function() {
-          if (!edgeData) return {
-            done: true
-          };
-          var value = {
-            edge: edgeData.key,
-            attributes: edgeData.attributes,
-            source: edgeData.source.key,
-            target: edgeData.target.key,
-            sourceAttributes: edgeData.source.attributes,
-            targetAttributes: edgeData.target.attributes,
-            undirected: edgeData.undirected
-          };
-          edgeData = edgeData.next;
-          return {
-            done: false,
-            value
-          };
-        });
-      }
-      return Iterator__default["default"].of({
-        edge: edgeData.key,
-        attributes: edgeData.attributes,
-        source: edgeData.source.key,
-        target: edgeData.target.key,
-        sourceAttributes: edgeData.source.attributes,
-        targetAttributes: edgeData.target.attributes,
-        undirected: edgeData.undirected
-      });
-    }
-    function createEdgeArray(graph, type) {
-      if (graph.size === 0) return [];
-      if (type === "mixed" || type === graph.type) {
-        if (typeof Array.from === "function") return Array.from(graph._edges.keys());
-        return take__default["default"](graph._edges.keys(), graph._edges.size);
-      }
-      var size = type === "undirected" ? graph.undirectedSize : graph.directedSize;
-      var list4 = new Array(size), mask = type === "undirected";
-      var iterator = graph._edges.values();
-      var i = 0;
-      var step, data;
-      while (step = iterator.next(), step.done !== true) {
-        data = step.value;
-        if (data.undirected === mask) list4[i++] = data.key;
-      }
-      return list4;
-    }
-    function forEachEdge(breakable, graph, type, callback) {
-      if (graph.size === 0) return;
-      var shouldFilter = type !== "mixed" && type !== graph.type;
-      var mask = type === "undirected";
-      var step, data;
-      var shouldBreak = false;
-      var iterator = graph._edges.values();
-      while (step = iterator.next(), step.done !== true) {
-        data = step.value;
-        if (shouldFilter && data.undirected !== mask) continue;
-        var _data = data, key = _data.key, attributes = _data.attributes, source = _data.source, target = _data.target;
-        shouldBreak = callback(key, attributes, source.key, target.key, source.attributes, target.attributes, data.undirected);
-        if (breakable && shouldBreak) return key;
-      }
-      return;
-    }
-    function createEdgeIterator(graph, type) {
-      if (graph.size === 0) return Iterator__default["default"].empty();
-      var shouldFilter = type !== "mixed" && type !== graph.type;
-      var mask = type === "undirected";
-      var iterator = graph._edges.values();
-      return new Iterator__default["default"](function next() {
-        var step, data;
-        while (true) {
-          step = iterator.next();
-          if (step.done) return step;
-          data = step.value;
-          if (shouldFilter && data.undirected !== mask) continue;
-          break;
-        }
-        var value = {
-          edge: data.key,
-          attributes: data.attributes,
-          source: data.source.key,
-          target: data.target.key,
-          sourceAttributes: data.source.attributes,
-          targetAttributes: data.target.attributes,
-          undirected: data.undirected
-        };
-        return {
-          value,
-          done: false
-        };
-      });
-    }
-    function forEachEdgeForNode(breakable, multi, type, direction, nodeData, callback) {
-      var fn = multi ? forEachMulti : forEachSimple;
-      var found;
-      if (type !== "undirected") {
-        if (direction !== "out") {
-          found = fn(breakable, nodeData["in"], callback);
-          if (breakable && found) return found;
-        }
-        if (direction !== "in") {
-          found = fn(breakable, nodeData.out, callback, !direction ? nodeData.key : void 0);
-          if (breakable && found) return found;
-        }
-      }
-      if (type !== "directed") {
-        found = fn(breakable, nodeData.undirected, callback);
-        if (breakable && found) return found;
-      }
-      return;
-    }
-    function createEdgeArrayForNode(multi, type, direction, nodeData) {
-      var edges = [];
-      forEachEdgeForNode(false, multi, type, direction, nodeData, function(key) {
-        edges.push(key);
-      });
-      return edges;
-    }
-    function createEdgeIteratorForNode(type, direction, nodeData) {
-      var iterator = Iterator__default["default"].empty();
-      if (type !== "undirected") {
-        if (direction !== "out" && typeof nodeData["in"] !== "undefined") iterator = chain__default["default"](iterator, createIterator(nodeData["in"]));
-        if (direction !== "in" && typeof nodeData.out !== "undefined") iterator = chain__default["default"](iterator, createIterator(nodeData.out, !direction ? nodeData.key : void 0));
-      }
-      if (type !== "directed" && typeof nodeData.undirected !== "undefined") {
-        iterator = chain__default["default"](iterator, createIterator(nodeData.undirected));
-      }
-      return iterator;
-    }
-    function forEachEdgeForPath(breakable, type, multi, direction, sourceData, target, callback) {
-      var fn = multi ? forEachForKeyMulti : forEachForKeySimple;
-      var found;
-      if (type !== "undirected") {
-        if (typeof sourceData["in"] !== "undefined" && direction !== "out") {
-          found = fn(breakable, sourceData["in"], target, callback);
-          if (breakable && found) return found;
-        }
-        if (typeof sourceData.out !== "undefined" && direction !== "in" && (direction || sourceData.key !== target)) {
-          found = fn(breakable, sourceData.out, target, callback);
-          if (breakable && found) return found;
-        }
-      }
-      if (type !== "directed") {
-        if (typeof sourceData.undirected !== "undefined") {
-          found = fn(breakable, sourceData.undirected, target, callback);
-          if (breakable && found) return found;
-        }
-      }
-      return;
-    }
-    function createEdgeArrayForPath(type, multi, direction, sourceData, target) {
-      var edges = [];
-      forEachEdgeForPath(false, type, multi, direction, sourceData, target, function(key) {
-        edges.push(key);
-      });
-      return edges;
-    }
-    function createEdgeIteratorForPath(type, direction, sourceData, target) {
-      var iterator = Iterator__default["default"].empty();
-      if (type !== "undirected") {
-        if (typeof sourceData["in"] !== "undefined" && direction !== "out" && target in sourceData["in"]) iterator = chain__default["default"](iterator, createIteratorForKey(sourceData["in"], target));
-        if (typeof sourceData.out !== "undefined" && direction !== "in" && target in sourceData.out && (direction || sourceData.key !== target)) iterator = chain__default["default"](iterator, createIteratorForKey(sourceData.out, target));
-      }
-      if (type !== "directed") {
-        if (typeof sourceData.undirected !== "undefined" && target in sourceData.undirected) iterator = chain__default["default"](iterator, createIteratorForKey(sourceData.undirected, target));
-      }
-      return iterator;
-    }
-    function attachEdgeArrayCreator(Class, description) {
-      var name = description.name, type = description.type, direction = description.direction;
-      Class.prototype[name] = function(source, target) {
-        if (type !== "mixed" && this.type !== "mixed" && type !== this.type) return [];
-        if (!arguments.length) return createEdgeArray(this, type);
-        if (arguments.length === 1) {
-          source = "" + source;
-          var nodeData = this._nodes.get(source);
-          if (typeof nodeData === "undefined") throw new NotFoundGraphError("Graph.".concat(name, ': could not find the "').concat(source, '" node in the graph.'));
-          return createEdgeArrayForNode(this.multi, type === "mixed" ? this.type : type, direction, nodeData);
-        }
-        if (arguments.length === 2) {
-          source = "" + source;
-          target = "" + target;
-          var sourceData = this._nodes.get(source);
-          if (!sourceData) throw new NotFoundGraphError("Graph.".concat(name, ':  could not find the "').concat(source, '" source node in the graph.'));
-          if (!this._nodes.has(target)) throw new NotFoundGraphError("Graph.".concat(name, ':  could not find the "').concat(target, '" target node in the graph.'));
-          return createEdgeArrayForPath(type, this.multi, direction, sourceData, target);
-        }
-        throw new InvalidArgumentsGraphError("Graph.".concat(name, ": too many arguments (expecting 0, 1 or 2 and got ").concat(arguments.length, ")."));
-      };
-    }
-    function attachForEachEdge(Class, description) {
-      var name = description.name, type = description.type, direction = description.direction;
-      var forEachName = "forEach" + name[0].toUpperCase() + name.slice(1, -1);
-      Class.prototype[forEachName] = function(source, target, callback) {
-        if (type !== "mixed" && this.type !== "mixed" && type !== this.type) return;
-        if (arguments.length === 1) {
-          callback = source;
-          return forEachEdge(false, this, type, callback);
-        }
-        if (arguments.length === 2) {
-          source = "" + source;
-          callback = target;
-          var nodeData = this._nodes.get(source);
-          if (typeof nodeData === "undefined") throw new NotFoundGraphError("Graph.".concat(forEachName, ': could not find the "').concat(source, '" node in the graph.'));
-          return forEachEdgeForNode(false, this.multi, type === "mixed" ? this.type : type, direction, nodeData, callback);
-        }
-        if (arguments.length === 3) {
-          source = "" + source;
-          target = "" + target;
-          var sourceData = this._nodes.get(source);
-          if (!sourceData) throw new NotFoundGraphError("Graph.".concat(forEachName, ':  could not find the "').concat(source, '" source node in the graph.'));
-          if (!this._nodes.has(target)) throw new NotFoundGraphError("Graph.".concat(forEachName, ':  could not find the "').concat(target, '" target node in the graph.'));
-          return forEachEdgeForPath(false, type, this.multi, direction, sourceData, target, callback);
-        }
-        throw new InvalidArgumentsGraphError("Graph.".concat(forEachName, ": too many arguments (expecting 1, 2 or 3 and got ").concat(arguments.length, ")."));
-      };
-      var mapName = "map" + name[0].toUpperCase() + name.slice(1);
-      Class.prototype[mapName] = function() {
-        var args = Array.prototype.slice.call(arguments);
-        var callback = args.pop();
-        var result;
-        if (args.length === 0) {
-          var length = 0;
-          if (type !== "directed") length += this.undirectedSize;
-          if (type !== "undirected") length += this.directedSize;
-          result = new Array(length);
-          var i = 0;
-          args.push(function(e, ea, s, t, sa, ta, u) {
-            result[i++] = callback(e, ea, s, t, sa, ta, u);
-          });
-        } else {
-          result = [];
-          args.push(function(e, ea, s, t, sa, ta, u) {
-            result.push(callback(e, ea, s, t, sa, ta, u));
-          });
-        }
-        this[forEachName].apply(this, args);
-        return result;
-      };
-      var filterName = "filter" + name[0].toUpperCase() + name.slice(1);
-      Class.prototype[filterName] = function() {
-        var args = Array.prototype.slice.call(arguments);
-        var callback = args.pop();
-        var result = [];
-        args.push(function(e, ea, s, t, sa, ta, u) {
-          if (callback(e, ea, s, t, sa, ta, u)) result.push(e);
-        });
-        this[forEachName].apply(this, args);
-        return result;
-      };
-      var reduceName = "reduce" + name[0].toUpperCase() + name.slice(1);
-      Class.prototype[reduceName] = function() {
-        var args = Array.prototype.slice.call(arguments);
-        if (args.length < 2 || args.length > 4) {
-          throw new InvalidArgumentsGraphError("Graph.".concat(reduceName, ": invalid number of arguments (expecting 2, 3 or 4 and got ").concat(args.length, ")."));
-        }
-        if (typeof args[args.length - 1] === "function" && typeof args[args.length - 2] !== "function") {
-          throw new InvalidArgumentsGraphError("Graph.".concat(reduceName, ": missing initial value. You must provide it because the callback takes more than one argument and we cannot infer the initial value from the first iteration, as you could with a simple array."));
-        }
-        var callback;
-        var initialValue;
-        if (args.length === 2) {
-          callback = args[0];
-          initialValue = args[1];
-          args = [];
-        } else if (args.length === 3) {
-          callback = args[1];
-          initialValue = args[2];
-          args = [args[0]];
-        } else if (args.length === 4) {
-          callback = args[2];
-          initialValue = args[3];
-          args = [args[0], args[1]];
-        }
-        var accumulator = initialValue;
-        args.push(function(e, ea, s, t, sa, ta, u) {
-          accumulator = callback(accumulator, e, ea, s, t, sa, ta, u);
-        });
-        this[forEachName].apply(this, args);
-        return accumulator;
-      };
-    }
-    function attachFindEdge(Class, description) {
-      var name = description.name, type = description.type, direction = description.direction;
-      var findEdgeName = "find" + name[0].toUpperCase() + name.slice(1, -1);
-      Class.prototype[findEdgeName] = function(source, target, callback) {
-        if (type !== "mixed" && this.type !== "mixed" && type !== this.type) return false;
-        if (arguments.length === 1) {
-          callback = source;
-          return forEachEdge(true, this, type, callback);
-        }
-        if (arguments.length === 2) {
-          source = "" + source;
-          callback = target;
-          var nodeData = this._nodes.get(source);
-          if (typeof nodeData === "undefined") throw new NotFoundGraphError("Graph.".concat(findEdgeName, ': could not find the "').concat(source, '" node in the graph.'));
-          return forEachEdgeForNode(true, this.multi, type === "mixed" ? this.type : type, direction, nodeData, callback);
-        }
-        if (arguments.length === 3) {
-          source = "" + source;
-          target = "" + target;
-          var sourceData = this._nodes.get(source);
-          if (!sourceData) throw new NotFoundGraphError("Graph.".concat(findEdgeName, ':  could not find the "').concat(source, '" source node in the graph.'));
-          if (!this._nodes.has(target)) throw new NotFoundGraphError("Graph.".concat(findEdgeName, ':  could not find the "').concat(target, '" target node in the graph.'));
-          return forEachEdgeForPath(true, type, this.multi, direction, sourceData, target, callback);
-        }
-        throw new InvalidArgumentsGraphError("Graph.".concat(findEdgeName, ": too many arguments (expecting 1, 2 or 3 and got ").concat(arguments.length, ")."));
-      };
-      var someName = "some" + name[0].toUpperCase() + name.slice(1, -1);
-      Class.prototype[someName] = function() {
-        var args = Array.prototype.slice.call(arguments);
-        var callback = args.pop();
-        args.push(function(e, ea, s, t, sa, ta, u) {
-          return callback(e, ea, s, t, sa, ta, u);
-        });
-        var found = this[findEdgeName].apply(this, args);
-        if (found) return true;
-        return false;
-      };
-      var everyName = "every" + name[0].toUpperCase() + name.slice(1, -1);
-      Class.prototype[everyName] = function() {
-        var args = Array.prototype.slice.call(arguments);
-        var callback = args.pop();
-        args.push(function(e, ea, s, t, sa, ta, u) {
-          return !callback(e, ea, s, t, sa, ta, u);
-        });
-        var found = this[findEdgeName].apply(this, args);
-        if (found) return false;
-        return true;
-      };
-    }
-    function attachEdgeIteratorCreator(Class, description) {
-      var originalName = description.name, type = description.type, direction = description.direction;
-      var name = originalName.slice(0, -1) + "Entries";
-      Class.prototype[name] = function(source, target) {
-        if (type !== "mixed" && this.type !== "mixed" && type !== this.type) return Iterator__default["default"].empty();
-        if (!arguments.length) return createEdgeIterator(this, type);
-        if (arguments.length === 1) {
-          source = "" + source;
-          var sourceData = this._nodes.get(source);
-          if (!sourceData) throw new NotFoundGraphError("Graph.".concat(name, ': could not find the "').concat(source, '" node in the graph.'));
-          return createEdgeIteratorForNode(type, direction, sourceData);
-        }
-        if (arguments.length === 2) {
-          source = "" + source;
-          target = "" + target;
-          var _sourceData = this._nodes.get(source);
-          if (!_sourceData) throw new NotFoundGraphError("Graph.".concat(name, ':  could not find the "').concat(source, '" source node in the graph.'));
-          if (!this._nodes.has(target)) throw new NotFoundGraphError("Graph.".concat(name, ':  could not find the "').concat(target, '" target node in the graph.'));
-          return createEdgeIteratorForPath(type, direction, _sourceData, target);
-        }
-        throw new InvalidArgumentsGraphError("Graph.".concat(name, ": too many arguments (expecting 0, 1 or 2 and got ").concat(arguments.length, ")."));
-      };
-    }
-    function attachEdgeIterationMethods(Graph2) {
-      EDGES_ITERATION.forEach(function(description) {
-        attachEdgeArrayCreator(Graph2, description);
-        attachForEachEdge(Graph2, description);
-        attachFindEdge(Graph2, description);
-        attachEdgeIteratorCreator(Graph2, description);
-      });
-    }
-    var NEIGHBORS_ITERATION = [{
-      name: "neighbors",
-      type: "mixed"
-    }, {
-      name: "inNeighbors",
-      type: "directed",
-      direction: "in"
-    }, {
-      name: "outNeighbors",
-      type: "directed",
-      direction: "out"
-    }, {
-      name: "inboundNeighbors",
-      type: "mixed",
-      direction: "in"
-    }, {
-      name: "outboundNeighbors",
-      type: "mixed",
-      direction: "out"
-    }, {
-      name: "directedNeighbors",
-      type: "directed"
-    }, {
-      name: "undirectedNeighbors",
-      type: "undirected"
-    }];
-    function CompositeSetWrapper() {
-      this.A = null;
-      this.B = null;
-    }
-    CompositeSetWrapper.prototype.wrap = function(set) {
-      if (this.A === null) this.A = set;
-      else if (this.B === null) this.B = set;
-    };
-    CompositeSetWrapper.prototype.has = function(key) {
-      if (this.A !== null && key in this.A) return true;
-      if (this.B !== null && key in this.B) return true;
-      return false;
-    };
-    function forEachInObjectOnce(breakable, visited, nodeData, object2, callback) {
-      for (var k in object2) {
-        var edgeData = object2[k];
-        var sourceData = edgeData.source;
-        var targetData = edgeData.target;
-        var neighborData = sourceData === nodeData ? targetData : sourceData;
-        if (visited && visited.has(neighborData.key)) continue;
-        var shouldBreak = callback(neighborData.key, neighborData.attributes);
-        if (breakable && shouldBreak) return neighborData.key;
-      }
-      return;
-    }
-    function forEachNeighbor(breakable, type, direction, nodeData, callback) {
-      if (type !== "mixed") {
-        if (type === "undirected") return forEachInObjectOnce(breakable, null, nodeData, nodeData.undirected, callback);
-        if (typeof direction === "string") return forEachInObjectOnce(breakable, null, nodeData, nodeData[direction], callback);
-      }
-      var visited = new CompositeSetWrapper();
-      var found;
-      if (type !== "undirected") {
-        if (direction !== "out") {
-          found = forEachInObjectOnce(breakable, null, nodeData, nodeData["in"], callback);
-          if (breakable && found) return found;
-          visited.wrap(nodeData["in"]);
-        }
-        if (direction !== "in") {
-          found = forEachInObjectOnce(breakable, visited, nodeData, nodeData.out, callback);
-          if (breakable && found) return found;
-          visited.wrap(nodeData.out);
-        }
-      }
-      if (type !== "directed") {
-        found = forEachInObjectOnce(breakable, visited, nodeData, nodeData.undirected, callback);
-        if (breakable && found) return found;
-      }
-      return;
-    }
-    function createNeighborArrayForNode(type, direction, nodeData) {
-      if (type !== "mixed") {
-        if (type === "undirected") return Object.keys(nodeData.undirected);
-        if (typeof direction === "string") return Object.keys(nodeData[direction]);
-      }
-      var neighbors = [];
-      forEachNeighbor(false, type, direction, nodeData, function(key) {
-        neighbors.push(key);
-      });
-      return neighbors;
-    }
-    function createDedupedObjectIterator(visited, nodeData, object2) {
-      var keys = Object.keys(object2);
-      var l = keys.length;
-      var i = 0;
-      return new Iterator__default["default"](function next() {
-        var neighborData = null;
-        do {
-          if (i >= l) {
-            if (visited) visited.wrap(object2);
-            return {
-              done: true
-            };
-          }
-          var edgeData = object2[keys[i++]];
-          var sourceData = edgeData.source;
-          var targetData = edgeData.target;
-          neighborData = sourceData === nodeData ? targetData : sourceData;
-          if (visited && visited.has(neighborData.key)) {
-            neighborData = null;
-            continue;
-          }
-        } while (neighborData === null);
-        return {
-          done: false,
-          value: {
-            neighbor: neighborData.key,
-            attributes: neighborData.attributes
-          }
-        };
-      });
-    }
-    function createNeighborIterator(type, direction, nodeData) {
-      if (type !== "mixed") {
-        if (type === "undirected") return createDedupedObjectIterator(null, nodeData, nodeData.undirected);
-        if (typeof direction === "string") return createDedupedObjectIterator(null, nodeData, nodeData[direction]);
-      }
-      var iterator = Iterator__default["default"].empty();
-      var visited = new CompositeSetWrapper();
-      if (type !== "undirected") {
-        if (direction !== "out") {
-          iterator = chain__default["default"](iterator, createDedupedObjectIterator(visited, nodeData, nodeData["in"]));
-        }
-        if (direction !== "in") {
-          iterator = chain__default["default"](iterator, createDedupedObjectIterator(visited, nodeData, nodeData.out));
-        }
-      }
-      if (type !== "directed") {
-        iterator = chain__default["default"](iterator, createDedupedObjectIterator(visited, nodeData, nodeData.undirected));
-      }
-      return iterator;
-    }
-    function attachNeighborArrayCreator(Class, description) {
-      var name = description.name, type = description.type, direction = description.direction;
-      Class.prototype[name] = function(node2) {
-        if (type !== "mixed" && this.type !== "mixed" && type !== this.type) return [];
-        node2 = "" + node2;
-        var nodeData = this._nodes.get(node2);
-        if (typeof nodeData === "undefined") throw new NotFoundGraphError("Graph.".concat(name, ': could not find the "').concat(node2, '" node in the graph.'));
-        return createNeighborArrayForNode(type === "mixed" ? this.type : type, direction, nodeData);
-      };
-    }
-    function attachForEachNeighbor(Class, description) {
-      var name = description.name, type = description.type, direction = description.direction;
-      var forEachName = "forEach" + name[0].toUpperCase() + name.slice(1, -1);
-      Class.prototype[forEachName] = function(node2, callback) {
-        if (type !== "mixed" && this.type !== "mixed" && type !== this.type) return;
-        node2 = "" + node2;
-        var nodeData = this._nodes.get(node2);
-        if (typeof nodeData === "undefined") throw new NotFoundGraphError("Graph.".concat(forEachName, ': could not find the "').concat(node2, '" node in the graph.'));
-        forEachNeighbor(false, type === "mixed" ? this.type : type, direction, nodeData, callback);
-      };
-      var mapName = "map" + name[0].toUpperCase() + name.slice(1);
-      Class.prototype[mapName] = function(node2, callback) {
-        var result = [];
-        this[forEachName](node2, function(n, a) {
-          result.push(callback(n, a));
-        });
-        return result;
-      };
-      var filterName = "filter" + name[0].toUpperCase() + name.slice(1);
-      Class.prototype[filterName] = function(node2, callback) {
-        var result = [];
-        this[forEachName](node2, function(n, a) {
-          if (callback(n, a)) result.push(n);
-        });
-        return result;
-      };
-      var reduceName = "reduce" + name[0].toUpperCase() + name.slice(1);
-      Class.prototype[reduceName] = function(node2, callback, initialValue) {
-        if (arguments.length < 3) throw new InvalidArgumentsGraphError("Graph.".concat(reduceName, ": missing initial value. You must provide it because the callback takes more than one argument and we cannot infer the initial value from the first iteration, as you could with a simple array."));
-        var accumulator = initialValue;
-        this[forEachName](node2, function(n, a) {
-          accumulator = callback(accumulator, n, a);
-        });
-        return accumulator;
-      };
-    }
-    function attachFindNeighbor(Class, description) {
-      var name = description.name, type = description.type, direction = description.direction;
-      var capitalizedSingular = name[0].toUpperCase() + name.slice(1, -1);
-      var findName = "find" + capitalizedSingular;
-      Class.prototype[findName] = function(node2, callback) {
-        if (type !== "mixed" && this.type !== "mixed" && type !== this.type) return;
-        node2 = "" + node2;
-        var nodeData = this._nodes.get(node2);
-        if (typeof nodeData === "undefined") throw new NotFoundGraphError("Graph.".concat(findName, ': could not find the "').concat(node2, '" node in the graph.'));
-        return forEachNeighbor(true, type === "mixed" ? this.type : type, direction, nodeData, callback);
-      };
-      var someName = "some" + capitalizedSingular;
-      Class.prototype[someName] = function(node2, callback) {
-        var found = this[findName](node2, callback);
-        if (found) return true;
-        return false;
-      };
-      var everyName = "every" + capitalizedSingular;
-      Class.prototype[everyName] = function(node2, callback) {
-        var found = this[findName](node2, function(n, a) {
-          return !callback(n, a);
-        });
-        if (found) return false;
-        return true;
-      };
-    }
-    function attachNeighborIteratorCreator(Class, description) {
-      var name = description.name, type = description.type, direction = description.direction;
-      var iteratorName = name.slice(0, -1) + "Entries";
-      Class.prototype[iteratorName] = function(node2) {
-        if (type !== "mixed" && this.type !== "mixed" && type !== this.type) return Iterator__default["default"].empty();
-        node2 = "" + node2;
-        var nodeData = this._nodes.get(node2);
-        if (typeof nodeData === "undefined") throw new NotFoundGraphError("Graph.".concat(iteratorName, ': could not find the "').concat(node2, '" node in the graph.'));
-        return createNeighborIterator(type === "mixed" ? this.type : type, direction, nodeData);
-      };
-    }
-    function attachNeighborIterationMethods(Graph2) {
-      NEIGHBORS_ITERATION.forEach(function(description) {
-        attachNeighborArrayCreator(Graph2, description);
-        attachForEachNeighbor(Graph2, description);
-        attachFindNeighbor(Graph2, description);
-        attachNeighborIteratorCreator(Graph2, description);
-      });
-    }
-    function forEachAdjacency(breakable, assymetric, disconnectedNodes, graph, callback) {
-      var iterator = graph._nodes.values();
-      var type = graph.type;
-      var step, sourceData, neighbor, adj, edgeData, targetData, shouldBreak;
-      while (step = iterator.next(), step.done !== true) {
-        var hasEdges = false;
-        sourceData = step.value;
-        if (type !== "undirected") {
-          adj = sourceData.out;
-          for (neighbor in adj) {
-            edgeData = adj[neighbor];
-            do {
-              targetData = edgeData.target;
-              hasEdges = true;
-              shouldBreak = callback(sourceData.key, targetData.key, sourceData.attributes, targetData.attributes, edgeData.key, edgeData.attributes, edgeData.undirected);
-              if (breakable && shouldBreak) return edgeData;
-              edgeData = edgeData.next;
-            } while (edgeData);
-          }
-        }
-        if (type !== "directed") {
-          adj = sourceData.undirected;
-          for (neighbor in adj) {
-            if (assymetric && sourceData.key > neighbor) continue;
-            edgeData = adj[neighbor];
-            do {
-              targetData = edgeData.target;
-              if (targetData.key !== neighbor) targetData = edgeData.source;
-              hasEdges = true;
-              shouldBreak = callback(sourceData.key, targetData.key, sourceData.attributes, targetData.attributes, edgeData.key, edgeData.attributes, edgeData.undirected);
-              if (breakable && shouldBreak) return edgeData;
-              edgeData = edgeData.next;
-            } while (edgeData);
-          }
-        }
-        if (disconnectedNodes && !hasEdges) {
-          shouldBreak = callback(sourceData.key, null, sourceData.attributes, null, null, null, null);
-          if (breakable && shouldBreak) return null;
-        }
-      }
-      return;
-    }
-    function serializeNode(key, data) {
-      var serialized = {
-        key
-      };
-      if (!isEmpty(data.attributes)) serialized.attributes = assign({}, data.attributes);
-      return serialized;
-    }
-    function serializeEdge(type, key, data) {
-      var serialized = {
-        key,
-        source: data.source.key,
-        target: data.target.key
-      };
-      if (!isEmpty(data.attributes)) serialized.attributes = assign({}, data.attributes);
-      if (type === "mixed" && data.undirected) serialized.undirected = true;
-      return serialized;
-    }
-    function validateSerializedNode(value) {
-      if (!isPlainObject2(value)) throw new InvalidArgumentsGraphError('Graph.import: invalid serialized node. A serialized node should be a plain object with at least a "key" property.');
-      if (!("key" in value)) throw new InvalidArgumentsGraphError("Graph.import: serialized node is missing its key.");
-      if ("attributes" in value && (!isPlainObject2(value.attributes) || value.attributes === null)) throw new InvalidArgumentsGraphError("Graph.import: invalid attributes. Attributes should be a plain object, null or omitted.");
-    }
-    function validateSerializedEdge(value) {
-      if (!isPlainObject2(value)) throw new InvalidArgumentsGraphError('Graph.import: invalid serialized edge. A serialized edge should be a plain object with at least a "source" & "target" property.');
-      if (!("source" in value)) throw new InvalidArgumentsGraphError("Graph.import: serialized edge is missing its source.");
-      if (!("target" in value)) throw new InvalidArgumentsGraphError("Graph.import: serialized edge is missing its target.");
-      if ("attributes" in value && (!isPlainObject2(value.attributes) || value.attributes === null)) throw new InvalidArgumentsGraphError("Graph.import: invalid attributes. Attributes should be a plain object, null or omitted.");
-      if ("undirected" in value && typeof value.undirected !== "boolean") throw new InvalidArgumentsGraphError("Graph.import: invalid undirectedness information. Undirected should be boolean or omitted.");
-    }
-    var INSTANCE_ID = incrementalIdStartingFromRandomByte();
-    var TYPES = /* @__PURE__ */ new Set(["directed", "undirected", "mixed"]);
-    var EMITTER_PROPS = /* @__PURE__ */ new Set(["domain", "_events", "_eventsCount", "_maxListeners"]);
-    var EDGE_ADD_METHODS = [{
-      name: function name(verb) {
-        return "".concat(verb, "Edge");
-      },
-      generateKey: true
-    }, {
-      name: function name(verb) {
-        return "".concat(verb, "DirectedEdge");
-      },
-      generateKey: true,
-      type: "directed"
-    }, {
-      name: function name(verb) {
-        return "".concat(verb, "UndirectedEdge");
-      },
-      generateKey: true,
-      type: "undirected"
-    }, {
-      name: function name(verb) {
-        return "".concat(verb, "EdgeWithKey");
-      }
-    }, {
-      name: function name(verb) {
-        return "".concat(verb, "DirectedEdgeWithKey");
-      },
-      type: "directed"
-    }, {
-      name: function name(verb) {
-        return "".concat(verb, "UndirectedEdgeWithKey");
-      },
-      type: "undirected"
-    }];
-    var DEFAULTS = {
-      allowSelfLoops: true,
-      multi: false,
-      type: "mixed"
-    };
-    function _addNode(graph, node2, attributes) {
-      if (attributes && !isPlainObject2(attributes)) throw new InvalidArgumentsGraphError('Graph.addNode: invalid attributes. Expecting an object but got "'.concat(attributes, '"'));
-      node2 = "" + node2;
-      attributes = attributes || {};
-      if (graph._nodes.has(node2)) throw new UsageGraphError('Graph.addNode: the "'.concat(node2, '" node already exist in the graph.'));
-      var data = new graph.NodeDataClass(node2, attributes);
-      graph._nodes.set(node2, data);
-      graph.emit("nodeAdded", {
-        key: node2,
-        attributes
-      });
-      return data;
-    }
-    function unsafeAddNode(graph, node2, attributes) {
-      var data = new graph.NodeDataClass(node2, attributes);
-      graph._nodes.set(node2, data);
-      graph.emit("nodeAdded", {
-        key: node2,
-        attributes
-      });
-      return data;
-    }
-    function addEdge(graph, name, mustGenerateKey, undirected, edge, source, target, attributes) {
-      if (!undirected && graph.type === "undirected") throw new UsageGraphError("Graph.".concat(name, ": you cannot add a directed edge to an undirected graph. Use the #.addEdge or #.addUndirectedEdge instead."));
-      if (undirected && graph.type === "directed") throw new UsageGraphError("Graph.".concat(name, ": you cannot add an undirected edge to a directed graph. Use the #.addEdge or #.addDirectedEdge instead."));
-      if (attributes && !isPlainObject2(attributes)) throw new InvalidArgumentsGraphError("Graph.".concat(name, ': invalid attributes. Expecting an object but got "').concat(attributes, '"'));
-      source = "" + source;
-      target = "" + target;
-      attributes = attributes || {};
-      if (!graph.allowSelfLoops && source === target) throw new UsageGraphError("Graph.".concat(name, ': source & target are the same ("').concat(source, `"), thus creating a loop explicitly forbidden by this graph 'allowSelfLoops' option set to false.`));
-      var sourceData = graph._nodes.get(source), targetData = graph._nodes.get(target);
-      if (!sourceData) throw new NotFoundGraphError("Graph.".concat(name, ': source node "').concat(source, '" not found.'));
-      if (!targetData) throw new NotFoundGraphError("Graph.".concat(name, ': target node "').concat(target, '" not found.'));
-      var eventData = {
-        key: null,
-        undirected,
-        source,
-        target,
-        attributes
-      };
-      if (mustGenerateKey) {
-        edge = graph._edgeKeyGenerator();
-      } else {
-        edge = "" + edge;
-        if (graph._edges.has(edge)) throw new UsageGraphError("Graph.".concat(name, ': the "').concat(edge, '" edge already exists in the graph.'));
-      }
-      if (!graph.multi && (undirected ? typeof sourceData.undirected[target] !== "undefined" : typeof sourceData.out[target] !== "undefined")) {
-        throw new UsageGraphError("Graph.".concat(name, ': an edge linking "').concat(source, '" to "').concat(target, `" already exists. If you really want to add multiple edges linking those nodes, you should create a multi graph by using the 'multi' option.`));
-      }
-      var edgeData = new EdgeData(undirected, edge, sourceData, targetData, attributes);
-      graph._edges.set(edge, edgeData);
-      var isSelfLoop = source === target;
-      if (undirected) {
-        sourceData.undirectedDegree++;
-        targetData.undirectedDegree++;
-        if (isSelfLoop) {
-          sourceData.undirectedLoops++;
-          graph._undirectedSelfLoopCount++;
-        }
-      } else {
-        sourceData.outDegree++;
-        targetData.inDegree++;
-        if (isSelfLoop) {
-          sourceData.directedLoops++;
-          graph._directedSelfLoopCount++;
-        }
-      }
-      if (graph.multi) edgeData.attachMulti();
-      else edgeData.attach();
-      if (undirected) graph._undirectedSize++;
-      else graph._directedSize++;
-      eventData.key = edge;
-      graph.emit("edgeAdded", eventData);
-      return edge;
-    }
-    function mergeEdge(graph, name, mustGenerateKey, undirected, edge, source, target, attributes, asUpdater) {
-      if (!undirected && graph.type === "undirected") throw new UsageGraphError("Graph.".concat(name, ": you cannot merge/update a directed edge to an undirected graph. Use the #.mergeEdge/#.updateEdge or #.addUndirectedEdge instead."));
-      if (undirected && graph.type === "directed") throw new UsageGraphError("Graph.".concat(name, ": you cannot merge/update an undirected edge to a directed graph. Use the #.mergeEdge/#.updateEdge or #.addDirectedEdge instead."));
-      if (attributes) {
-        if (asUpdater) {
-          if (typeof attributes !== "function") throw new InvalidArgumentsGraphError("Graph.".concat(name, ': invalid updater function. Expecting a function but got "').concat(attributes, '"'));
-        } else {
-          if (!isPlainObject2(attributes)) throw new InvalidArgumentsGraphError("Graph.".concat(name, ': invalid attributes. Expecting an object but got "').concat(attributes, '"'));
-        }
-      }
-      source = "" + source;
-      target = "" + target;
-      var updater;
-      if (asUpdater) {
-        updater = attributes;
-        attributes = void 0;
-      }
-      if (!graph.allowSelfLoops && source === target) throw new UsageGraphError("Graph.".concat(name, ': source & target are the same ("').concat(source, `"), thus creating a loop explicitly forbidden by this graph 'allowSelfLoops' option set to false.`));
-      var sourceData = graph._nodes.get(source);
-      var targetData = graph._nodes.get(target);
-      var edgeData;
-      var alreadyExistingEdgeData;
-      if (!mustGenerateKey) {
-        edgeData = graph._edges.get(edge);
-        if (edgeData) {
-          if (edgeData.source.key !== source || edgeData.target.key !== target) {
-            if (!undirected || edgeData.source.key !== target || edgeData.target.key !== source) {
-              throw new UsageGraphError("Graph.".concat(name, ': inconsistency detected when attempting to merge the "').concat(edge, '" edge with "').concat(source, '" source & "').concat(target, '" target vs. ("').concat(edgeData.source.key, '", "').concat(edgeData.target.key, '").'));
-            }
-          }
-          alreadyExistingEdgeData = edgeData;
-        }
-      }
-      if (!alreadyExistingEdgeData && !graph.multi && sourceData) {
-        alreadyExistingEdgeData = undirected ? sourceData.undirected[target] : sourceData.out[target];
-      }
-      if (alreadyExistingEdgeData) {
-        var info5 = [alreadyExistingEdgeData.key, false, false, false];
-        if (asUpdater ? !updater : !attributes) return info5;
-        if (asUpdater) {
-          var oldAttributes = alreadyExistingEdgeData.attributes;
-          alreadyExistingEdgeData.attributes = updater(oldAttributes);
-          graph.emit("edgeAttributesUpdated", {
-            type: "replace",
-            key: alreadyExistingEdgeData.key,
-            attributes: alreadyExistingEdgeData.attributes
-          });
-        } else {
-          assign(alreadyExistingEdgeData.attributes, attributes);
-          graph.emit("edgeAttributesUpdated", {
-            type: "merge",
-            key: alreadyExistingEdgeData.key,
-            attributes: alreadyExistingEdgeData.attributes,
-            data: attributes
-          });
-        }
-        return info5;
-      }
-      attributes = attributes || {};
-      if (asUpdater && updater) attributes = updater(attributes);
-      var eventData = {
-        key: null,
-        undirected,
-        source,
-        target,
-        attributes
-      };
-      if (mustGenerateKey) {
-        edge = graph._edgeKeyGenerator();
-      } else {
-        edge = "" + edge;
-        if (graph._edges.has(edge)) throw new UsageGraphError("Graph.".concat(name, ': the "').concat(edge, '" edge already exists in the graph.'));
-      }
-      var sourceWasAdded = false;
-      var targetWasAdded = false;
-      if (!sourceData) {
-        sourceData = unsafeAddNode(graph, source, {});
-        sourceWasAdded = true;
-        if (source === target) {
-          targetData = sourceData;
-          targetWasAdded = true;
-        }
-      }
-      if (!targetData) {
-        targetData = unsafeAddNode(graph, target, {});
-        targetWasAdded = true;
-      }
-      edgeData = new EdgeData(undirected, edge, sourceData, targetData, attributes);
-      graph._edges.set(edge, edgeData);
-      var isSelfLoop = source === target;
-      if (undirected) {
-        sourceData.undirectedDegree++;
-        targetData.undirectedDegree++;
-        if (isSelfLoop) {
-          sourceData.undirectedLoops++;
-          graph._undirectedSelfLoopCount++;
-        }
-      } else {
-        sourceData.outDegree++;
-        targetData.inDegree++;
-        if (isSelfLoop) {
-          sourceData.directedLoops++;
-          graph._directedSelfLoopCount++;
-        }
-      }
-      if (graph.multi) edgeData.attachMulti();
-      else edgeData.attach();
-      if (undirected) graph._undirectedSize++;
-      else graph._directedSize++;
-      eventData.key = edge;
-      graph.emit("edgeAdded", eventData);
-      return [edge, true, sourceWasAdded, targetWasAdded];
-    }
-    function dropEdgeFromData(graph, edgeData) {
-      graph._edges["delete"](edgeData.key);
-      var sourceData = edgeData.source, targetData = edgeData.target, attributes = edgeData.attributes;
-      var undirected = edgeData.undirected;
-      var isSelfLoop = sourceData === targetData;
-      if (undirected) {
-        sourceData.undirectedDegree--;
-        targetData.undirectedDegree--;
-        if (isSelfLoop) {
-          sourceData.undirectedLoops--;
-          graph._undirectedSelfLoopCount--;
-        }
-      } else {
-        sourceData.outDegree--;
-        targetData.inDegree--;
-        if (isSelfLoop) {
-          sourceData.directedLoops--;
-          graph._directedSelfLoopCount--;
-        }
-      }
-      if (graph.multi) edgeData.detachMulti();
-      else edgeData.detach();
-      if (undirected) graph._undirectedSize--;
-      else graph._directedSize--;
-      graph.emit("edgeDropped", {
-        key: edgeData.key,
-        attributes,
-        source: sourceData.key,
-        target: targetData.key,
-        undirected
-      });
-    }
-    var Graph = /* @__PURE__ */ (function(_EventEmitter) {
-      _inheritsLoose(Graph2, _EventEmitter);
-      function Graph2(options) {
-        var _this;
-        _this = _EventEmitter.call(this) || this;
-        options = assign({}, DEFAULTS, options);
-        if (typeof options.multi !== "boolean") throw new InvalidArgumentsGraphError(`Graph.constructor: invalid 'multi' option. Expecting a boolean but got "`.concat(options.multi, '".'));
-        if (!TYPES.has(options.type)) throw new InvalidArgumentsGraphError(`Graph.constructor: invalid 'type' option. Should be one of "mixed", "directed" or "undirected" but got "`.concat(options.type, '".'));
-        if (typeof options.allowSelfLoops !== "boolean") throw new InvalidArgumentsGraphError(`Graph.constructor: invalid 'allowSelfLoops' option. Expecting a boolean but got "`.concat(options.allowSelfLoops, '".'));
-        var NodeDataClass = options.type === "mixed" ? MixedNodeData : options.type === "directed" ? DirectedNodeData : UndirectedNodeData;
-        privateProperty(_assertThisInitialized(_this), "NodeDataClass", NodeDataClass);
-        var instancePrefix = "geid_" + INSTANCE_ID() + "_";
-        var edgeId = 0;
-        var edgeKeyGenerator = function edgeKeyGenerator2() {
-          var availableEdgeKey;
-          do {
-            availableEdgeKey = instancePrefix + edgeId++;
-          } while (_this._edges.has(availableEdgeKey));
-          return availableEdgeKey;
-        };
-        privateProperty(_assertThisInitialized(_this), "_attributes", {});
-        privateProperty(_assertThisInitialized(_this), "_nodes", /* @__PURE__ */ new Map());
-        privateProperty(_assertThisInitialized(_this), "_edges", /* @__PURE__ */ new Map());
-        privateProperty(_assertThisInitialized(_this), "_directedSize", 0);
-        privateProperty(_assertThisInitialized(_this), "_undirectedSize", 0);
-        privateProperty(_assertThisInitialized(_this), "_directedSelfLoopCount", 0);
-        privateProperty(_assertThisInitialized(_this), "_undirectedSelfLoopCount", 0);
-        privateProperty(_assertThisInitialized(_this), "_edgeKeyGenerator", edgeKeyGenerator);
-        privateProperty(_assertThisInitialized(_this), "_options", options);
-        EMITTER_PROPS.forEach(function(prop) {
-          return privateProperty(_assertThisInitialized(_this), prop, _this[prop]);
-        });
-        readOnlyProperty(_assertThisInitialized(_this), "order", function() {
-          return _this._nodes.size;
-        });
-        readOnlyProperty(_assertThisInitialized(_this), "size", function() {
-          return _this._edges.size;
-        });
-        readOnlyProperty(_assertThisInitialized(_this), "directedSize", function() {
-          return _this._directedSize;
-        });
-        readOnlyProperty(_assertThisInitialized(_this), "undirectedSize", function() {
-          return _this._undirectedSize;
-        });
-        readOnlyProperty(_assertThisInitialized(_this), "selfLoopCount", function() {
-          return _this._directedSelfLoopCount + _this._undirectedSelfLoopCount;
-        });
-        readOnlyProperty(_assertThisInitialized(_this), "directedSelfLoopCount", function() {
-          return _this._directedSelfLoopCount;
-        });
-        readOnlyProperty(_assertThisInitialized(_this), "undirectedSelfLoopCount", function() {
-          return _this._undirectedSelfLoopCount;
-        });
-        readOnlyProperty(_assertThisInitialized(_this), "multi", _this._options.multi);
-        readOnlyProperty(_assertThisInitialized(_this), "type", _this._options.type);
-        readOnlyProperty(_assertThisInitialized(_this), "allowSelfLoops", _this._options.allowSelfLoops);
-        readOnlyProperty(_assertThisInitialized(_this), "implementation", function() {
-          return "graphology";
-        });
-        return _this;
-      }
-      var _proto = Graph2.prototype;
-      _proto._resetInstanceCounters = function _resetInstanceCounters() {
-        this._directedSize = 0;
-        this._undirectedSize = 0;
-        this._directedSelfLoopCount = 0;
-        this._undirectedSelfLoopCount = 0;
-      };
-      _proto.hasNode = function hasNode(node2) {
-        return this._nodes.has("" + node2);
-      };
-      _proto.hasDirectedEdge = function hasDirectedEdge(source, target) {
-        if (this.type === "undirected") return false;
-        if (arguments.length === 1) {
-          var edge = "" + source;
-          var edgeData = this._edges.get(edge);
-          return !!edgeData && !edgeData.undirected;
-        } else if (arguments.length === 2) {
-          source = "" + source;
-          target = "" + target;
-          var nodeData = this._nodes.get(source);
-          if (!nodeData) return false;
-          return nodeData.out.hasOwnProperty(target);
-        }
-        throw new InvalidArgumentsGraphError("Graph.hasDirectedEdge: invalid arity (".concat(arguments.length, ", instead of 1 or 2). You can either ask for an edge id or for the existence of an edge between a source & a target."));
-      };
-      _proto.hasUndirectedEdge = function hasUndirectedEdge(source, target) {
-        if (this.type === "directed") return false;
-        if (arguments.length === 1) {
-          var edge = "" + source;
-          var edgeData = this._edges.get(edge);
-          return !!edgeData && edgeData.undirected;
-        } else if (arguments.length === 2) {
-          source = "" + source;
-          target = "" + target;
-          var nodeData = this._nodes.get(source);
-          if (!nodeData) return false;
-          return nodeData.undirected.hasOwnProperty(target);
-        }
-        throw new InvalidArgumentsGraphError("Graph.hasDirectedEdge: invalid arity (".concat(arguments.length, ", instead of 1 or 2). You can either ask for an edge id or for the existence of an edge between a source & a target."));
-      };
-      _proto.hasEdge = function hasEdge(source, target) {
-        if (arguments.length === 1) {
-          var edge = "" + source;
-          return this._edges.has(edge);
-        } else if (arguments.length === 2) {
-          source = "" + source;
-          target = "" + target;
-          var nodeData = this._nodes.get(source);
-          if (!nodeData) return false;
-          return typeof nodeData.out !== "undefined" && nodeData.out.hasOwnProperty(target) || typeof nodeData.undirected !== "undefined" && nodeData.undirected.hasOwnProperty(target);
-        }
-        throw new InvalidArgumentsGraphError("Graph.hasEdge: invalid arity (".concat(arguments.length, ", instead of 1 or 2). You can either ask for an edge id or for the existence of an edge between a source & a target."));
-      };
-      _proto.directedEdge = function directedEdge(source, target) {
-        if (this.type === "undirected") return;
-        source = "" + source;
-        target = "" + target;
-        if (this.multi) throw new UsageGraphError("Graph.directedEdge: this method is irrelevant with multigraphs since there might be multiple edges between source & target. See #.directedEdges instead.");
-        var sourceData = this._nodes.get(source);
-        if (!sourceData) throw new NotFoundGraphError('Graph.directedEdge: could not find the "'.concat(source, '" source node in the graph.'));
-        if (!this._nodes.has(target)) throw new NotFoundGraphError('Graph.directedEdge: could not find the "'.concat(target, '" target node in the graph.'));
-        var edgeData = sourceData.out && sourceData.out[target] || void 0;
-        if (edgeData) return edgeData.key;
-      };
-      _proto.undirectedEdge = function undirectedEdge(source, target) {
-        if (this.type === "directed") return;
-        source = "" + source;
-        target = "" + target;
-        if (this.multi) throw new UsageGraphError("Graph.undirectedEdge: this method is irrelevant with multigraphs since there might be multiple edges between source & target. See #.undirectedEdges instead.");
-        var sourceData = this._nodes.get(source);
-        if (!sourceData) throw new NotFoundGraphError('Graph.undirectedEdge: could not find the "'.concat(source, '" source node in the graph.'));
-        if (!this._nodes.has(target)) throw new NotFoundGraphError('Graph.undirectedEdge: could not find the "'.concat(target, '" target node in the graph.'));
-        var edgeData = sourceData.undirected && sourceData.undirected[target] || void 0;
-        if (edgeData) return edgeData.key;
-      };
-      _proto.edge = function edge(source, target) {
-        if (this.multi) throw new UsageGraphError("Graph.edge: this method is irrelevant with multigraphs since there might be multiple edges between source & target. See #.edges instead.");
-        source = "" + source;
-        target = "" + target;
-        var sourceData = this._nodes.get(source);
-        if (!sourceData) throw new NotFoundGraphError('Graph.edge: could not find the "'.concat(source, '" source node in the graph.'));
-        if (!this._nodes.has(target)) throw new NotFoundGraphError('Graph.edge: could not find the "'.concat(target, '" target node in the graph.'));
-        var edgeData = sourceData.out && sourceData.out[target] || sourceData.undirected && sourceData.undirected[target] || void 0;
-        if (edgeData) return edgeData.key;
-      };
-      _proto.areDirectedNeighbors = function areDirectedNeighbors(node2, neighbor) {
-        node2 = "" + node2;
-        neighbor = "" + neighbor;
-        var nodeData = this._nodes.get(node2);
-        if (!nodeData) throw new NotFoundGraphError('Graph.areDirectedNeighbors: could not find the "'.concat(node2, '" node in the graph.'));
-        if (this.type === "undirected") return false;
-        return neighbor in nodeData["in"] || neighbor in nodeData.out;
-      };
-      _proto.areOutNeighbors = function areOutNeighbors(node2, neighbor) {
-        node2 = "" + node2;
-        neighbor = "" + neighbor;
-        var nodeData = this._nodes.get(node2);
-        if (!nodeData) throw new NotFoundGraphError('Graph.areOutNeighbors: could not find the "'.concat(node2, '" node in the graph.'));
-        if (this.type === "undirected") return false;
-        return neighbor in nodeData.out;
-      };
-      _proto.areInNeighbors = function areInNeighbors(node2, neighbor) {
-        node2 = "" + node2;
-        neighbor = "" + neighbor;
-        var nodeData = this._nodes.get(node2);
-        if (!nodeData) throw new NotFoundGraphError('Graph.areInNeighbors: could not find the "'.concat(node2, '" node in the graph.'));
-        if (this.type === "undirected") return false;
-        return neighbor in nodeData["in"];
-      };
-      _proto.areUndirectedNeighbors = function areUndirectedNeighbors(node2, neighbor) {
-        node2 = "" + node2;
-        neighbor = "" + neighbor;
-        var nodeData = this._nodes.get(node2);
-        if (!nodeData) throw new NotFoundGraphError('Graph.areUndirectedNeighbors: could not find the "'.concat(node2, '" node in the graph.'));
-        if (this.type === "directed") return false;
-        return neighbor in nodeData.undirected;
-      };
-      _proto.areNeighbors = function areNeighbors(node2, neighbor) {
-        node2 = "" + node2;
-        neighbor = "" + neighbor;
-        var nodeData = this._nodes.get(node2);
-        if (!nodeData) throw new NotFoundGraphError('Graph.areNeighbors: could not find the "'.concat(node2, '" node in the graph.'));
-        if (this.type !== "undirected") {
-          if (neighbor in nodeData["in"] || neighbor in nodeData.out) return true;
-        }
-        if (this.type !== "directed") {
-          if (neighbor in nodeData.undirected) return true;
-        }
-        return false;
-      };
-      _proto.areInboundNeighbors = function areInboundNeighbors(node2, neighbor) {
-        node2 = "" + node2;
-        neighbor = "" + neighbor;
-        var nodeData = this._nodes.get(node2);
-        if (!nodeData) throw new NotFoundGraphError('Graph.areInboundNeighbors: could not find the "'.concat(node2, '" node in the graph.'));
-        if (this.type !== "undirected") {
-          if (neighbor in nodeData["in"]) return true;
-        }
-        if (this.type !== "directed") {
-          if (neighbor in nodeData.undirected) return true;
-        }
-        return false;
-      };
-      _proto.areOutboundNeighbors = function areOutboundNeighbors(node2, neighbor) {
-        node2 = "" + node2;
-        neighbor = "" + neighbor;
-        var nodeData = this._nodes.get(node2);
-        if (!nodeData) throw new NotFoundGraphError('Graph.areOutboundNeighbors: could not find the "'.concat(node2, '" node in the graph.'));
-        if (this.type !== "undirected") {
-          if (neighbor in nodeData.out) return true;
-        }
-        if (this.type !== "directed") {
-          if (neighbor in nodeData.undirected) return true;
-        }
-        return false;
-      };
-      _proto.inDegree = function inDegree(node2) {
-        node2 = "" + node2;
-        var nodeData = this._nodes.get(node2);
-        if (!nodeData) throw new NotFoundGraphError('Graph.inDegree: could not find the "'.concat(node2, '" node in the graph.'));
-        if (this.type === "undirected") return 0;
-        return nodeData.inDegree;
-      };
-      _proto.outDegree = function outDegree(node2) {
-        node2 = "" + node2;
-        var nodeData = this._nodes.get(node2);
-        if (!nodeData) throw new NotFoundGraphError('Graph.outDegree: could not find the "'.concat(node2, '" node in the graph.'));
-        if (this.type === "undirected") return 0;
-        return nodeData.outDegree;
-      };
-      _proto.directedDegree = function directedDegree(node2) {
-        node2 = "" + node2;
-        var nodeData = this._nodes.get(node2);
-        if (!nodeData) throw new NotFoundGraphError('Graph.directedDegree: could not find the "'.concat(node2, '" node in the graph.'));
-        if (this.type === "undirected") return 0;
-        return nodeData.inDegree + nodeData.outDegree;
-      };
-      _proto.undirectedDegree = function undirectedDegree(node2) {
-        node2 = "" + node2;
-        var nodeData = this._nodes.get(node2);
-        if (!nodeData) throw new NotFoundGraphError('Graph.undirectedDegree: could not find the "'.concat(node2, '" node in the graph.'));
-        if (this.type === "directed") return 0;
-        return nodeData.undirectedDegree;
-      };
-      _proto.inboundDegree = function inboundDegree(node2) {
-        node2 = "" + node2;
-        var nodeData = this._nodes.get(node2);
-        if (!nodeData) throw new NotFoundGraphError('Graph.inboundDegree: could not find the "'.concat(node2, '" node in the graph.'));
-        var degree = 0;
-        if (this.type !== "directed") {
-          degree += nodeData.undirectedDegree;
-        }
-        if (this.type !== "undirected") {
-          degree += nodeData.inDegree;
-        }
-        return degree;
-      };
-      _proto.outboundDegree = function outboundDegree(node2) {
-        node2 = "" + node2;
-        var nodeData = this._nodes.get(node2);
-        if (!nodeData) throw new NotFoundGraphError('Graph.outboundDegree: could not find the "'.concat(node2, '" node in the graph.'));
-        var degree = 0;
-        if (this.type !== "directed") {
-          degree += nodeData.undirectedDegree;
-        }
-        if (this.type !== "undirected") {
-          degree += nodeData.outDegree;
-        }
-        return degree;
-      };
-      _proto.degree = function degree(node2) {
-        node2 = "" + node2;
-        var nodeData = this._nodes.get(node2);
-        if (!nodeData) throw new NotFoundGraphError('Graph.degree: could not find the "'.concat(node2, '" node in the graph.'));
-        var degree2 = 0;
-        if (this.type !== "directed") {
-          degree2 += nodeData.undirectedDegree;
-        }
-        if (this.type !== "undirected") {
-          degree2 += nodeData.inDegree + nodeData.outDegree;
-        }
-        return degree2;
-      };
-      _proto.inDegreeWithoutSelfLoops = function inDegreeWithoutSelfLoops(node2) {
-        node2 = "" + node2;
-        var nodeData = this._nodes.get(node2);
-        if (!nodeData) throw new NotFoundGraphError('Graph.inDegreeWithoutSelfLoops: could not find the "'.concat(node2, '" node in the graph.'));
-        if (this.type === "undirected") return 0;
-        return nodeData.inDegree - nodeData.directedLoops;
-      };
-      _proto.outDegreeWithoutSelfLoops = function outDegreeWithoutSelfLoops(node2) {
-        node2 = "" + node2;
-        var nodeData = this._nodes.get(node2);
-        if (!nodeData) throw new NotFoundGraphError('Graph.outDegreeWithoutSelfLoops: could not find the "'.concat(node2, '" node in the graph.'));
-        if (this.type === "undirected") return 0;
-        return nodeData.outDegree - nodeData.directedLoops;
-      };
-      _proto.directedDegreeWithoutSelfLoops = function directedDegreeWithoutSelfLoops(node2) {
-        node2 = "" + node2;
-        var nodeData = this._nodes.get(node2);
-        if (!nodeData) throw new NotFoundGraphError('Graph.directedDegreeWithoutSelfLoops: could not find the "'.concat(node2, '" node in the graph.'));
-        if (this.type === "undirected") return 0;
-        return nodeData.inDegree + nodeData.outDegree - nodeData.directedLoops * 2;
-      };
-      _proto.undirectedDegreeWithoutSelfLoops = function undirectedDegreeWithoutSelfLoops(node2) {
-        node2 = "" + node2;
-        var nodeData = this._nodes.get(node2);
-        if (!nodeData) throw new NotFoundGraphError('Graph.undirectedDegreeWithoutSelfLoops: could not find the "'.concat(node2, '" node in the graph.'));
-        if (this.type === "directed") return 0;
-        return nodeData.undirectedDegree - nodeData.undirectedLoops * 2;
-      };
-      _proto.inboundDegreeWithoutSelfLoops = function inboundDegreeWithoutSelfLoops(node2) {
-        node2 = "" + node2;
-        var nodeData = this._nodes.get(node2);
-        if (!nodeData) throw new NotFoundGraphError('Graph.inboundDegreeWithoutSelfLoops: could not find the "'.concat(node2, '" node in the graph.'));
-        var degree = 0;
-        var loops = 0;
-        if (this.type !== "directed") {
-          degree += nodeData.undirectedDegree;
-          loops += nodeData.undirectedLoops * 2;
-        }
-        if (this.type !== "undirected") {
-          degree += nodeData.inDegree;
-          loops += nodeData.directedLoops;
-        }
-        return degree - loops;
-      };
-      _proto.outboundDegreeWithoutSelfLoops = function outboundDegreeWithoutSelfLoops(node2) {
-        node2 = "" + node2;
-        var nodeData = this._nodes.get(node2);
-        if (!nodeData) throw new NotFoundGraphError('Graph.outboundDegreeWithoutSelfLoops: could not find the "'.concat(node2, '" node in the graph.'));
-        var degree = 0;
-        var loops = 0;
-        if (this.type !== "directed") {
-          degree += nodeData.undirectedDegree;
-          loops += nodeData.undirectedLoops * 2;
-        }
-        if (this.type !== "undirected") {
-          degree += nodeData.outDegree;
-          loops += nodeData.directedLoops;
-        }
-        return degree - loops;
-      };
-      _proto.degreeWithoutSelfLoops = function degreeWithoutSelfLoops(node2) {
-        node2 = "" + node2;
-        var nodeData = this._nodes.get(node2);
-        if (!nodeData) throw new NotFoundGraphError('Graph.degreeWithoutSelfLoops: could not find the "'.concat(node2, '" node in the graph.'));
-        var degree = 0;
-        var loops = 0;
-        if (this.type !== "directed") {
-          degree += nodeData.undirectedDegree;
-          loops += nodeData.undirectedLoops * 2;
-        }
-        if (this.type !== "undirected") {
-          degree += nodeData.inDegree + nodeData.outDegree;
-          loops += nodeData.directedLoops * 2;
-        }
-        return degree - loops;
-      };
-      _proto.source = function source(edge) {
-        edge = "" + edge;
-        var data = this._edges.get(edge);
-        if (!data) throw new NotFoundGraphError('Graph.source: could not find the "'.concat(edge, '" edge in the graph.'));
-        return data.source.key;
-      };
-      _proto.target = function target(edge) {
-        edge = "" + edge;
-        var data = this._edges.get(edge);
-        if (!data) throw new NotFoundGraphError('Graph.target: could not find the "'.concat(edge, '" edge in the graph.'));
-        return data.target.key;
-      };
-      _proto.extremities = function extremities(edge) {
-        edge = "" + edge;
-        var edgeData = this._edges.get(edge);
-        if (!edgeData) throw new NotFoundGraphError('Graph.extremities: could not find the "'.concat(edge, '" edge in the graph.'));
-        return [edgeData.source.key, edgeData.target.key];
-      };
-      _proto.opposite = function opposite(node2, edge) {
-        node2 = "" + node2;
-        edge = "" + edge;
-        var data = this._edges.get(edge);
-        if (!data) throw new NotFoundGraphError('Graph.opposite: could not find the "'.concat(edge, '" edge in the graph.'));
-        var source = data.source.key;
-        var target = data.target.key;
-        if (node2 === source) return target;
-        if (node2 === target) return source;
-        throw new NotFoundGraphError('Graph.opposite: the "'.concat(node2, '" node is not attached to the "').concat(edge, '" edge (').concat(source, ", ").concat(target, ")."));
-      };
-      _proto.hasExtremity = function hasExtremity(edge, node2) {
-        edge = "" + edge;
-        node2 = "" + node2;
-        var data = this._edges.get(edge);
-        if (!data) throw new NotFoundGraphError('Graph.hasExtremity: could not find the "'.concat(edge, '" edge in the graph.'));
-        return data.source.key === node2 || data.target.key === node2;
-      };
-      _proto.isUndirected = function isUndirected(edge) {
-        edge = "" + edge;
-        var data = this._edges.get(edge);
-        if (!data) throw new NotFoundGraphError('Graph.isUndirected: could not find the "'.concat(edge, '" edge in the graph.'));
-        return data.undirected;
-      };
-      _proto.isDirected = function isDirected(edge) {
-        edge = "" + edge;
-        var data = this._edges.get(edge);
-        if (!data) throw new NotFoundGraphError('Graph.isDirected: could not find the "'.concat(edge, '" edge in the graph.'));
-        return !data.undirected;
-      };
-      _proto.isSelfLoop = function isSelfLoop(edge) {
-        edge = "" + edge;
-        var data = this._edges.get(edge);
-        if (!data) throw new NotFoundGraphError('Graph.isSelfLoop: could not find the "'.concat(edge, '" edge in the graph.'));
-        return data.source === data.target;
-      };
-      _proto.addNode = function addNode(node2, attributes) {
-        var nodeData = _addNode(this, node2, attributes);
-        return nodeData.key;
-      };
-      _proto.mergeNode = function mergeNode(node2, attributes) {
-        if (attributes && !isPlainObject2(attributes)) throw new InvalidArgumentsGraphError('Graph.mergeNode: invalid attributes. Expecting an object but got "'.concat(attributes, '"'));
-        node2 = "" + node2;
-        attributes = attributes || {};
-        var data = this._nodes.get(node2);
-        if (data) {
-          if (attributes) {
-            assign(data.attributes, attributes);
-            this.emit("nodeAttributesUpdated", {
-              type: "merge",
-              key: node2,
-              attributes: data.attributes,
-              data: attributes
-            });
-          }
-          return [node2, false];
-        }
-        data = new this.NodeDataClass(node2, attributes);
-        this._nodes.set(node2, data);
-        this.emit("nodeAdded", {
-          key: node2,
-          attributes
-        });
-        return [node2, true];
-      };
-      _proto.updateNode = function updateNode(node2, updater) {
-        if (updater && typeof updater !== "function") throw new InvalidArgumentsGraphError('Graph.updateNode: invalid updater function. Expecting a function but got "'.concat(updater, '"'));
-        node2 = "" + node2;
-        var data = this._nodes.get(node2);
-        if (data) {
-          if (updater) {
-            var oldAttributes = data.attributes;
-            data.attributes = updater(oldAttributes);
-            this.emit("nodeAttributesUpdated", {
-              type: "replace",
-              key: node2,
-              attributes: data.attributes
-            });
-          }
-          return [node2, false];
-        }
-        var attributes = updater ? updater({}) : {};
-        data = new this.NodeDataClass(node2, attributes);
-        this._nodes.set(node2, data);
-        this.emit("nodeAdded", {
-          key: node2,
-          attributes
-        });
-        return [node2, true];
-      };
-      _proto.dropNode = function dropNode(node2) {
-        node2 = "" + node2;
-        var nodeData = this._nodes.get(node2);
-        if (!nodeData) throw new NotFoundGraphError('Graph.dropNode: could not find the "'.concat(node2, '" node in the graph.'));
-        var edgeData;
-        if (this.type !== "undirected") {
-          for (var neighbor in nodeData.out) {
-            edgeData = nodeData.out[neighbor];
-            do {
-              dropEdgeFromData(this, edgeData);
-              edgeData = edgeData.next;
-            } while (edgeData);
-          }
-          for (var _neighbor in nodeData["in"]) {
-            edgeData = nodeData["in"][_neighbor];
-            do {
-              dropEdgeFromData(this, edgeData);
-              edgeData = edgeData.next;
-            } while (edgeData);
-          }
-        }
-        if (this.type !== "directed") {
-          for (var _neighbor2 in nodeData.undirected) {
-            edgeData = nodeData.undirected[_neighbor2];
-            do {
-              dropEdgeFromData(this, edgeData);
-              edgeData = edgeData.next;
-            } while (edgeData);
-          }
-        }
-        this._nodes["delete"](node2);
-        this.emit("nodeDropped", {
-          key: node2,
-          attributes: nodeData.attributes
-        });
-      };
-      _proto.dropEdge = function dropEdge(edge) {
-        var edgeData;
-        if (arguments.length > 1) {
-          var source = "" + arguments[0];
-          var target = "" + arguments[1];
-          edgeData = getMatchingEdge(this, source, target, this.type);
-          if (!edgeData) throw new NotFoundGraphError('Graph.dropEdge: could not find the "'.concat(source, '" -> "').concat(target, '" edge in the graph.'));
-        } else {
-          edge = "" + edge;
-          edgeData = this._edges.get(edge);
-          if (!edgeData) throw new NotFoundGraphError('Graph.dropEdge: could not find the "'.concat(edge, '" edge in the graph.'));
-        }
-        dropEdgeFromData(this, edgeData);
-        return this;
-      };
-      _proto.dropDirectedEdge = function dropDirectedEdge(source, target) {
-        if (arguments.length < 2) throw new UsageGraphError("Graph.dropDirectedEdge: it does not make sense to try and drop a directed edge by key. What if the edge with this key is undirected? Use #.dropEdge for this purpose instead.");
-        if (this.multi) throw new UsageGraphError("Graph.dropDirectedEdge: cannot use a {source,target} combo when dropping an edge in a MultiGraph since we cannot infer the one you want to delete as there could be multiple ones.");
-        source = "" + source;
-        target = "" + target;
-        var edgeData = getMatchingEdge(this, source, target, "directed");
-        if (!edgeData) throw new NotFoundGraphError('Graph.dropDirectedEdge: could not find a "'.concat(source, '" -> "').concat(target, '" edge in the graph.'));
-        dropEdgeFromData(this, edgeData);
-        return this;
-      };
-      _proto.dropUndirectedEdge = function dropUndirectedEdge(source, target) {
-        if (arguments.length < 2) throw new UsageGraphError("Graph.dropUndirectedEdge: it does not make sense to drop a directed edge by key. What if the edge with this key is undirected? Use #.dropEdge for this purpose instead.");
-        if (this.multi) throw new UsageGraphError("Graph.dropUndirectedEdge: cannot use a {source,target} combo when dropping an edge in a MultiGraph since we cannot infer the one you want to delete as there could be multiple ones.");
-        var edgeData = getMatchingEdge(this, source, target, "undirected");
-        if (!edgeData) throw new NotFoundGraphError('Graph.dropUndirectedEdge: could not find a "'.concat(source, '" -> "').concat(target, '" edge in the graph.'));
-        dropEdgeFromData(this, edgeData);
-        return this;
-      };
-      _proto.clear = function clear() {
-        this._edges.clear();
-        this._nodes.clear();
-        this._resetInstanceCounters();
-        this.emit("cleared");
-      };
-      _proto.clearEdges = function clearEdges() {
-        var iterator = this._nodes.values();
-        var step;
-        while (step = iterator.next(), step.done !== true) {
-          step.value.clear();
-        }
-        this._edges.clear();
-        this._resetInstanceCounters();
-        this.emit("edgesCleared");
-      };
-      _proto.getAttribute = function getAttribute(name) {
-        return this._attributes[name];
-      };
-      _proto.getAttributes = function getAttributes() {
-        return this._attributes;
-      };
-      _proto.hasAttribute = function hasAttribute(name) {
-        return this._attributes.hasOwnProperty(name);
-      };
-      _proto.setAttribute = function setAttribute(name, value) {
-        this._attributes[name] = value;
-        this.emit("attributesUpdated", {
-          type: "set",
-          attributes: this._attributes,
-          name
-        });
-        return this;
-      };
-      _proto.updateAttribute = function updateAttribute(name, updater) {
-        if (typeof updater !== "function") throw new InvalidArgumentsGraphError("Graph.updateAttribute: updater should be a function.");
-        var value = this._attributes[name];
-        this._attributes[name] = updater(value);
-        this.emit("attributesUpdated", {
-          type: "set",
-          attributes: this._attributes,
-          name
-        });
-        return this;
-      };
-      _proto.removeAttribute = function removeAttribute(name) {
-        delete this._attributes[name];
-        this.emit("attributesUpdated", {
-          type: "remove",
-          attributes: this._attributes,
-          name
-        });
-        return this;
-      };
-      _proto.replaceAttributes = function replaceAttributes(attributes) {
-        if (!isPlainObject2(attributes)) throw new InvalidArgumentsGraphError("Graph.replaceAttributes: provided attributes are not a plain object.");
-        this._attributes = attributes;
-        this.emit("attributesUpdated", {
-          type: "replace",
-          attributes: this._attributes
-        });
-        return this;
-      };
-      _proto.mergeAttributes = function mergeAttributes(attributes) {
-        if (!isPlainObject2(attributes)) throw new InvalidArgumentsGraphError("Graph.mergeAttributes: provided attributes are not a plain object.");
-        assign(this._attributes, attributes);
-        this.emit("attributesUpdated", {
-          type: "merge",
-          attributes: this._attributes,
-          data: attributes
-        });
-        return this;
-      };
-      _proto.updateAttributes = function updateAttributes(updater) {
-        if (typeof updater !== "function") throw new InvalidArgumentsGraphError("Graph.updateAttributes: provided updater is not a function.");
-        this._attributes = updater(this._attributes);
-        this.emit("attributesUpdated", {
-          type: "update",
-          attributes: this._attributes
-        });
-        return this;
-      };
-      _proto.updateEachNodeAttributes = function updateEachNodeAttributes(updater, hints) {
-        if (typeof updater !== "function") throw new InvalidArgumentsGraphError("Graph.updateEachNodeAttributes: expecting an updater function.");
-        if (hints && !validateHints(hints)) throw new InvalidArgumentsGraphError("Graph.updateEachNodeAttributes: invalid hints. Expecting an object having the following shape: {attributes?: [string]}");
-        var iterator = this._nodes.values();
-        var step, nodeData;
-        while (step = iterator.next(), step.done !== true) {
-          nodeData = step.value;
-          nodeData.attributes = updater(nodeData.key, nodeData.attributes);
-        }
-        this.emit("eachNodeAttributesUpdated", {
-          hints: hints ? hints : null
-        });
-      };
-      _proto.updateEachEdgeAttributes = function updateEachEdgeAttributes(updater, hints) {
-        if (typeof updater !== "function") throw new InvalidArgumentsGraphError("Graph.updateEachEdgeAttributes: expecting an updater function.");
-        if (hints && !validateHints(hints)) throw new InvalidArgumentsGraphError("Graph.updateEachEdgeAttributes: invalid hints. Expecting an object having the following shape: {attributes?: [string]}");
-        var iterator = this._edges.values();
-        var step, edgeData, sourceData, targetData;
-        while (step = iterator.next(), step.done !== true) {
-          edgeData = step.value;
-          sourceData = edgeData.source;
-          targetData = edgeData.target;
-          edgeData.attributes = updater(edgeData.key, edgeData.attributes, sourceData.key, targetData.key, sourceData.attributes, targetData.attributes, edgeData.undirected);
-        }
-        this.emit("eachEdgeAttributesUpdated", {
-          hints: hints ? hints : null
-        });
-      };
-      _proto.forEachAdjacencyEntry = function forEachAdjacencyEntry(callback) {
-        if (typeof callback !== "function") throw new InvalidArgumentsGraphError("Graph.forEachAdjacencyEntry: expecting a callback.");
-        forEachAdjacency(false, false, false, this, callback);
-      };
-      _proto.forEachAdjacencyEntryWithOrphans = function forEachAdjacencyEntryWithOrphans(callback) {
-        if (typeof callback !== "function") throw new InvalidArgumentsGraphError("Graph.forEachAdjacencyEntryWithOrphans: expecting a callback.");
-        forEachAdjacency(false, false, true, this, callback);
-      };
-      _proto.forEachAssymetricAdjacencyEntry = function forEachAssymetricAdjacencyEntry(callback) {
-        if (typeof callback !== "function") throw new InvalidArgumentsGraphError("Graph.forEachAssymetricAdjacencyEntry: expecting a callback.");
-        forEachAdjacency(false, true, false, this, callback);
-      };
-      _proto.forEachAssymetricAdjacencyEntryWithOrphans = function forEachAssymetricAdjacencyEntryWithOrphans(callback) {
-        if (typeof callback !== "function") throw new InvalidArgumentsGraphError("Graph.forEachAssymetricAdjacencyEntryWithOrphans: expecting a callback.");
-        forEachAdjacency(false, true, true, this, callback);
-      };
-      _proto.nodes = function nodes() {
-        if (typeof Array.from === "function") return Array.from(this._nodes.keys());
-        return take__default["default"](this._nodes.keys(), this._nodes.size);
-      };
-      _proto.forEachNode = function forEachNode(callback) {
-        if (typeof callback !== "function") throw new InvalidArgumentsGraphError("Graph.forEachNode: expecting a callback.");
-        var iterator = this._nodes.values();
-        var step, nodeData;
-        while (step = iterator.next(), step.done !== true) {
-          nodeData = step.value;
-          callback(nodeData.key, nodeData.attributes);
-        }
-      };
-      _proto.findNode = function findNode(callback) {
-        if (typeof callback !== "function") throw new InvalidArgumentsGraphError("Graph.findNode: expecting a callback.");
-        var iterator = this._nodes.values();
-        var step, nodeData;
-        while (step = iterator.next(), step.done !== true) {
-          nodeData = step.value;
-          if (callback(nodeData.key, nodeData.attributes)) return nodeData.key;
-        }
-        return;
-      };
-      _proto.mapNodes = function mapNodes(callback) {
-        if (typeof callback !== "function") throw new InvalidArgumentsGraphError("Graph.mapNode: expecting a callback.");
-        var iterator = this._nodes.values();
-        var step, nodeData;
-        var result = new Array(this.order);
-        var i = 0;
-        while (step = iterator.next(), step.done !== true) {
-          nodeData = step.value;
-          result[i++] = callback(nodeData.key, nodeData.attributes);
-        }
-        return result;
-      };
-      _proto.someNode = function someNode(callback) {
-        if (typeof callback !== "function") throw new InvalidArgumentsGraphError("Graph.someNode: expecting a callback.");
-        var iterator = this._nodes.values();
-        var step, nodeData;
-        while (step = iterator.next(), step.done !== true) {
-          nodeData = step.value;
-          if (callback(nodeData.key, nodeData.attributes)) return true;
-        }
-        return false;
-      };
-      _proto.everyNode = function everyNode(callback) {
-        if (typeof callback !== "function") throw new InvalidArgumentsGraphError("Graph.everyNode: expecting a callback.");
-        var iterator = this._nodes.values();
-        var step, nodeData;
-        while (step = iterator.next(), step.done !== true) {
-          nodeData = step.value;
-          if (!callback(nodeData.key, nodeData.attributes)) return false;
-        }
-        return true;
-      };
-      _proto.filterNodes = function filterNodes(callback) {
-        if (typeof callback !== "function") throw new InvalidArgumentsGraphError("Graph.filterNodes: expecting a callback.");
-        var iterator = this._nodes.values();
-        var step, nodeData;
-        var result = [];
-        while (step = iterator.next(), step.done !== true) {
-          nodeData = step.value;
-          if (callback(nodeData.key, nodeData.attributes)) result.push(nodeData.key);
-        }
-        return result;
-      };
-      _proto.reduceNodes = function reduceNodes(callback, initialValue) {
-        if (typeof callback !== "function") throw new InvalidArgumentsGraphError("Graph.reduceNodes: expecting a callback.");
-        if (arguments.length < 2) throw new InvalidArgumentsGraphError("Graph.reduceNodes: missing initial value. You must provide it because the callback takes more than one argument and we cannot infer the initial value from the first iteration, as you could with a simple array.");
-        var accumulator = initialValue;
-        var iterator = this._nodes.values();
-        var step, nodeData;
-        while (step = iterator.next(), step.done !== true) {
-          nodeData = step.value;
-          accumulator = callback(accumulator, nodeData.key, nodeData.attributes);
-        }
-        return accumulator;
-      };
-      _proto.nodeEntries = function nodeEntries() {
-        var iterator = this._nodes.values();
-        return new Iterator__default["default"](function() {
-          var step = iterator.next();
-          if (step.done) return step;
-          var data = step.value;
-          return {
-            value: {
-              node: data.key,
-              attributes: data.attributes
-            },
-            done: false
-          };
-        });
-      };
-      _proto["export"] = function _export() {
-        var _this2 = this;
-        var nodes = new Array(this._nodes.size);
-        var i = 0;
-        this._nodes.forEach(function(data, key) {
-          nodes[i++] = serializeNode(key, data);
-        });
-        var edges = new Array(this._edges.size);
-        i = 0;
-        this._edges.forEach(function(data, key) {
-          edges[i++] = serializeEdge(_this2.type, key, data);
-        });
-        return {
-          options: {
-            type: this.type,
-            multi: this.multi,
-            allowSelfLoops: this.allowSelfLoops
-          },
-          attributes: this.getAttributes(),
-          nodes,
-          edges
-        };
-      };
-      _proto["import"] = function _import(data) {
-        var _this3 = this;
-        var merge = arguments.length > 1 && arguments[1] !== void 0 ? arguments[1] : false;
-        if (data instanceof Graph2) {
-          data.forEachNode(function(n, a) {
-            if (merge) _this3.mergeNode(n, a);
-            else _this3.addNode(n, a);
-          });
-          data.forEachEdge(function(e, a, s, t, _sa, _ta, u) {
-            if (merge) {
-              if (u) _this3.mergeUndirectedEdgeWithKey(e, s, t, a);
-              else _this3.mergeDirectedEdgeWithKey(e, s, t, a);
-            } else {
-              if (u) _this3.addUndirectedEdgeWithKey(e, s, t, a);
-              else _this3.addDirectedEdgeWithKey(e, s, t, a);
-            }
-          });
-          return this;
-        }
-        if (!isPlainObject2(data)) throw new InvalidArgumentsGraphError("Graph.import: invalid argument. Expecting a serialized graph or, alternatively, a Graph instance.");
-        if (data.attributes) {
-          if (!isPlainObject2(data.attributes)) throw new InvalidArgumentsGraphError("Graph.import: invalid attributes. Expecting a plain object.");
-          if (merge) this.mergeAttributes(data.attributes);
-          else this.replaceAttributes(data.attributes);
-        }
-        var i, l, list4, node2, edge;
-        if (data.nodes) {
-          list4 = data.nodes;
-          if (!Array.isArray(list4)) throw new InvalidArgumentsGraphError("Graph.import: invalid nodes. Expecting an array.");
-          for (i = 0, l = list4.length; i < l; i++) {
-            node2 = list4[i];
-            validateSerializedNode(node2);
-            var _node = node2, key = _node.key, attributes = _node.attributes;
-            if (merge) this.mergeNode(key, attributes);
-            else this.addNode(key, attributes);
-          }
-        }
-        if (data.edges) {
-          var undirectedByDefault = false;
-          if (this.type === "undirected") {
-            undirectedByDefault = true;
-          }
-          list4 = data.edges;
-          if (!Array.isArray(list4)) throw new InvalidArgumentsGraphError("Graph.import: invalid edges. Expecting an array.");
-          for (i = 0, l = list4.length; i < l; i++) {
-            edge = list4[i];
-            validateSerializedEdge(edge);
-            var _edge = edge, source = _edge.source, target = _edge.target, _attributes = _edge.attributes, _edge$undirected = _edge.undirected, undirected = _edge$undirected === void 0 ? undirectedByDefault : _edge$undirected;
-            var method = void 0;
-            if ("key" in edge) {
-              method = merge ? undirected ? this.mergeUndirectedEdgeWithKey : this.mergeDirectedEdgeWithKey : undirected ? this.addUndirectedEdgeWithKey : this.addDirectedEdgeWithKey;
-              method.call(this, edge.key, source, target, _attributes);
-            } else {
-              method = merge ? undirected ? this.mergeUndirectedEdge : this.mergeDirectedEdge : undirected ? this.addUndirectedEdge : this.addDirectedEdge;
-              method.call(this, source, target, _attributes);
-            }
-          }
-        }
-        return this;
-      };
-      _proto.nullCopy = function nullCopy(options) {
-        var graph = new Graph2(assign({}, this._options, options));
-        graph.replaceAttributes(assign({}, this.getAttributes()));
-        return graph;
-      };
-      _proto.emptyCopy = function emptyCopy(options) {
-        var graph = this.nullCopy(options);
-        this._nodes.forEach(function(nodeData, key) {
-          var attributes = assign({}, nodeData.attributes);
-          nodeData = new graph.NodeDataClass(key, attributes);
-          graph._nodes.set(key, nodeData);
-        });
-        return graph;
-      };
-      _proto.copy = function copy(options) {
-        options = options || {};
-        if (typeof options.type === "string" && options.type !== this.type && options.type !== "mixed") throw new UsageGraphError('Graph.copy: cannot create an incompatible copy from "'.concat(this.type, '" type to "').concat(options.type, '" because this would mean losing information about the current graph.'));
-        if (typeof options.multi === "boolean" && options.multi !== this.multi && options.multi !== true) throw new UsageGraphError("Graph.copy: cannot create an incompatible copy by downgrading a multi graph to a simple one because this would mean losing information about the current graph.");
-        if (typeof options.allowSelfLoops === "boolean" && options.allowSelfLoops !== this.allowSelfLoops && options.allowSelfLoops !== true) throw new UsageGraphError("Graph.copy: cannot create an incompatible copy from a graph allowing self loops to one that does not because this would mean losing information about the current graph.");
-        var graph = this.emptyCopy(options);
-        var iterator = this._edges.values();
-        var step, edgeData;
-        while (step = iterator.next(), step.done !== true) {
-          edgeData = step.value;
-          addEdge(graph, "copy", false, edgeData.undirected, edgeData.key, edgeData.source.key, edgeData.target.key, assign({}, edgeData.attributes));
-        }
-        return graph;
-      };
-      _proto.toJSON = function toJSON() {
-        return this["export"]();
-      };
-      _proto.toString = function toString2() {
-        return "[object Graph]";
-      };
-      _proto.inspect = function inspect() {
-        var _this4 = this;
-        var nodes = {};
-        this._nodes.forEach(function(data, key) {
-          nodes[key] = data.attributes;
-        });
-        var edges = {}, multiIndex = {};
-        this._edges.forEach(function(data, key) {
-          var direction = data.undirected ? "--" : "->";
-          var label = "";
-          var source = data.source.key;
-          var target = data.target.key;
-          var tmp;
-          if (data.undirected && source > target) {
-            tmp = source;
-            source = target;
-            target = tmp;
-          }
-          var desc = "(".concat(source, ")").concat(direction, "(").concat(target, ")");
-          if (!key.startsWith("geid_")) {
-            label += "[".concat(key, "]: ");
-          } else if (_this4.multi) {
-            if (typeof multiIndex[desc] === "undefined") {
-              multiIndex[desc] = 0;
-            } else {
-              multiIndex[desc]++;
-            }
-            label += "".concat(multiIndex[desc], ". ");
-          }
-          label += desc;
-          edges[label] = data.attributes;
-        });
-        var dummy = {};
-        for (var k in this) {
-          if (this.hasOwnProperty(k) && !EMITTER_PROPS.has(k) && typeof this[k] !== "function" && _typeof(k) !== "symbol") dummy[k] = this[k];
-        }
-        dummy.attributes = this._attributes;
-        dummy.nodes = nodes;
-        dummy.edges = edges;
-        privateProperty(dummy, "constructor", this.constructor);
-        return dummy;
-      };
-      return Graph2;
-    })(events.EventEmitter);
-    if (typeof Symbol !== "undefined") Graph.prototype[Symbol["for"]("nodejs.util.inspect.custom")] = Graph.prototype.inspect;
-    EDGE_ADD_METHODS.forEach(function(method) {
-      ["add", "merge", "update"].forEach(function(verb) {
-        var name = method.name(verb);
-        var fn = verb === "add" ? addEdge : mergeEdge;
-        if (method.generateKey) {
-          Graph.prototype[name] = function(source, target, attributes) {
-            return fn(this, name, true, (method.type || this.type) === "undirected", null, source, target, attributes, verb === "update");
-          };
-        } else {
-          Graph.prototype[name] = function(edge, source, target, attributes) {
-            return fn(this, name, false, (method.type || this.type) === "undirected", edge, source, target, attributes, verb === "update");
-          };
-        }
-      });
-    });
-    attachNodeAttributesMethods(Graph);
-    attachEdgeAttributesMethods(Graph);
-    attachEdgeIterationMethods(Graph);
-    attachNeighborIterationMethods(Graph);
-    var DirectedGraph2 = /* @__PURE__ */ (function(_Graph) {
-      _inheritsLoose(DirectedGraph3, _Graph);
-      function DirectedGraph3(options) {
-        var finalOptions = assign({
-          type: "directed"
-        }, options);
-        if ("multi" in finalOptions && finalOptions.multi !== false) throw new InvalidArgumentsGraphError("DirectedGraph.from: inconsistent indication that the graph should be multi in given options!");
-        if (finalOptions.type !== "directed") throw new InvalidArgumentsGraphError('DirectedGraph.from: inconsistent "' + finalOptions.type + '" type in given options!');
-        return _Graph.call(this, finalOptions) || this;
-      }
-      return DirectedGraph3;
-    })(Graph);
-    var UndirectedGraph = /* @__PURE__ */ (function(_Graph2) {
-      _inheritsLoose(UndirectedGraph2, _Graph2);
-      function UndirectedGraph2(options) {
-        var finalOptions = assign({
-          type: "undirected"
-        }, options);
-        if ("multi" in finalOptions && finalOptions.multi !== false) throw new InvalidArgumentsGraphError("UndirectedGraph.from: inconsistent indication that the graph should be multi in given options!");
-        if (finalOptions.type !== "undirected") throw new InvalidArgumentsGraphError('UndirectedGraph.from: inconsistent "' + finalOptions.type + '" type in given options!');
-        return _Graph2.call(this, finalOptions) || this;
-      }
-      return UndirectedGraph2;
-    })(Graph);
-    var MultiGraph = /* @__PURE__ */ (function(_Graph3) {
-      _inheritsLoose(MultiGraph2, _Graph3);
-      function MultiGraph2(options) {
-        var finalOptions = assign({
-          multi: true
-        }, options);
-        if ("multi" in finalOptions && finalOptions.multi !== true) throw new InvalidArgumentsGraphError("MultiGraph.from: inconsistent indication that the graph should be simple in given options!");
-        return _Graph3.call(this, finalOptions) || this;
-      }
-      return MultiGraph2;
-    })(Graph);
-    var MultiDirectedGraph = /* @__PURE__ */ (function(_Graph4) {
-      _inheritsLoose(MultiDirectedGraph2, _Graph4);
-      function MultiDirectedGraph2(options) {
-        var finalOptions = assign({
-          type: "directed",
-          multi: true
-        }, options);
-        if ("multi" in finalOptions && finalOptions.multi !== true) throw new InvalidArgumentsGraphError("MultiDirectedGraph.from: inconsistent indication that the graph should be simple in given options!");
-        if (finalOptions.type !== "directed") throw new InvalidArgumentsGraphError('MultiDirectedGraph.from: inconsistent "' + finalOptions.type + '" type in given options!');
-        return _Graph4.call(this, finalOptions) || this;
-      }
-      return MultiDirectedGraph2;
-    })(Graph);
-    var MultiUndirectedGraph = /* @__PURE__ */ (function(_Graph5) {
-      _inheritsLoose(MultiUndirectedGraph2, _Graph5);
-      function MultiUndirectedGraph2(options) {
-        var finalOptions = assign({
-          type: "undirected",
-          multi: true
-        }, options);
-        if ("multi" in finalOptions && finalOptions.multi !== true) throw new InvalidArgumentsGraphError("MultiUndirectedGraph.from: inconsistent indication that the graph should be simple in given options!");
-        if (finalOptions.type !== "undirected") throw new InvalidArgumentsGraphError('MultiUndirectedGraph.from: inconsistent "' + finalOptions.type + '" type in given options!');
-        return _Graph5.call(this, finalOptions) || this;
-      }
-      return MultiUndirectedGraph2;
-    })(Graph);
-    function attachStaticFromMethod(Class) {
-      Class.from = function(data, options) {
-        var finalOptions = assign({}, data.options, options);
-        var instance = new Class(finalOptions);
-        instance["import"](data);
-        return instance;
-      };
-    }
-    attachStaticFromMethod(Graph);
-    attachStaticFromMethod(DirectedGraph2);
-    attachStaticFromMethod(UndirectedGraph);
-    attachStaticFromMethod(MultiGraph);
-    attachStaticFromMethod(MultiDirectedGraph);
-    attachStaticFromMethod(MultiUndirectedGraph);
-    Graph.Graph = Graph;
-    Graph.DirectedGraph = DirectedGraph2;
-    Graph.UndirectedGraph = UndirectedGraph;
-    Graph.MultiGraph = MultiGraph;
-    Graph.MultiDirectedGraph = MultiDirectedGraph;
-    Graph.MultiUndirectedGraph = MultiUndirectedGraph;
-    Graph.InvalidArgumentsGraphError = InvalidArgumentsGraphError;
-    Graph.NotFoundGraphError = NotFoundGraphError;
-    Graph.UsageGraphError = UsageGraphError;
-    module2.exports = Graph;
-  }
-});
-
-// node_modules/graphology-utils/is-graph.js
-var require_is_graph = __commonJS({
-  "node_modules/graphology-utils/is-graph.js"(exports2, module2) {
-    module2.exports = function isGraph(value) {
-      return value !== null && typeof value === "object" && typeof value.addUndirectedEdgeWithKey === "function" && typeof value.dropNode === "function" && typeof value.multi === "boolean";
-    };
-  }
-});
-
-// node_modules/obliterator/foreach.js
-var require_foreach = __commonJS({
-  "node_modules/obliterator/foreach.js"(exports2, module2) {
-    var support = require_support();
-    var ARRAY_BUFFER_SUPPORT = support.ARRAY_BUFFER_SUPPORT;
-    var SYMBOL_SUPPORT = support.SYMBOL_SUPPORT;
-    module2.exports = function forEach(iterable, callback) {
-      var iterator, k, i, l, s;
-      if (!iterable) throw new Error("obliterator/forEach: invalid iterable.");
-      if (typeof callback !== "function")
-        throw new Error("obliterator/forEach: expecting a callback.");
-      if (Array.isArray(iterable) || ARRAY_BUFFER_SUPPORT && ArrayBuffer.isView(iterable) || typeof iterable === "string" || iterable.toString() === "[object Arguments]") {
-        for (i = 0, l = iterable.length; i < l; i++) callback(iterable[i], i);
-        return;
-      }
-      if (typeof iterable.forEach === "function") {
-        iterable.forEach(callback);
-        return;
-      }
-      if (SYMBOL_SUPPORT && Symbol.iterator in iterable && typeof iterable.next !== "function") {
-        iterable = iterable[Symbol.iterator]();
-      }
-      if (typeof iterable.next === "function") {
-        iterator = iterable;
-        i = 0;
-        while (s = iterator.next(), s.done !== true) {
-          callback(s.value, i);
-          i++;
-        }
-        return;
-      }
-      for (k in iterable) {
-        if (iterable.hasOwnProperty(k)) {
-          callback(iterable[k], k);
-        }
-      }
-      return;
-    };
-  }
-});
-
-// node_modules/mnemonist/utils/typed-arrays.js
-var require_typed_arrays = __commonJS({
-  "node_modules/mnemonist/utils/typed-arrays.js"(exports2) {
-    var MAX_8BIT_INTEGER = Math.pow(2, 8) - 1;
-    var MAX_16BIT_INTEGER = Math.pow(2, 16) - 1;
-    var MAX_32BIT_INTEGER = Math.pow(2, 32) - 1;
-    var MAX_SIGNED_8BIT_INTEGER = Math.pow(2, 7) - 1;
-    var MAX_SIGNED_16BIT_INTEGER = Math.pow(2, 15) - 1;
-    var MAX_SIGNED_32BIT_INTEGER = Math.pow(2, 31) - 1;
-    exports2.getPointerArray = function(size) {
-      var maxIndex = size - 1;
-      if (maxIndex <= MAX_8BIT_INTEGER)
-        return Uint8Array;
-      if (maxIndex <= MAX_16BIT_INTEGER)
-        return Uint16Array;
-      if (maxIndex <= MAX_32BIT_INTEGER)
-        return Uint32Array;
-      throw new Error("mnemonist: Pointer Array of size > 4294967295 is not supported.");
-    };
-    exports2.getSignedPointerArray = function(size) {
-      var maxIndex = size - 1;
-      if (maxIndex <= MAX_SIGNED_8BIT_INTEGER)
-        return Int8Array;
-      if (maxIndex <= MAX_SIGNED_16BIT_INTEGER)
-        return Int16Array;
-      if (maxIndex <= MAX_SIGNED_32BIT_INTEGER)
-        return Int32Array;
-      return Float64Array;
-    };
-    exports2.getNumberType = function(value) {
-      if (value === (value | 0)) {
-        if (Math.sign(value) === -1) {
-          if (value <= 127 && value >= -128)
-            return Int8Array;
-          if (value <= 32767 && value >= -32768)
-            return Int16Array;
-          return Int32Array;
-        } else {
-          if (value <= 255)
-            return Uint8Array;
-          if (value <= 65535)
-            return Uint16Array;
-          return Uint32Array;
-        }
-      }
-      return Float64Array;
-    };
-    var TYPE_PRIORITY = {
-      Uint8Array: 1,
-      Int8Array: 2,
-      Uint16Array: 3,
-      Int16Array: 4,
-      Uint32Array: 5,
-      Int32Array: 6,
-      Float32Array: 7,
-      Float64Array: 8
-    };
-    exports2.getMinimalRepresentation = function(array2, getter) {
-      var maxType = null, maxPriority = 0, p, t, v, i, l;
-      for (i = 0, l = array2.length; i < l; i++) {
-        v = getter ? getter(array2[i]) : array2[i];
-        t = exports2.getNumberType(v);
-        p = TYPE_PRIORITY[t.name];
-        if (p > maxPriority) {
-          maxPriority = p;
-          maxType = t;
-        }
-      }
-      return maxType;
-    };
-    exports2.isTypedArray = function(value) {
-      return typeof ArrayBuffer !== "undefined" && ArrayBuffer.isView(value);
-    };
-    exports2.concat = function() {
-      var length = 0, i, o, l;
-      for (i = 0, l = arguments.length; i < l; i++)
-        length += arguments[i].length;
-      var array2 = new arguments[0].constructor(length);
-      for (i = 0, o = 0; i < l; i++) {
-        array2.set(arguments[i], o);
-        o += arguments[i].length;
-      }
-      return array2;
-    };
-    exports2.indices = function(length) {
-      var PointerArray = exports2.getPointerArray(length);
-      var array2 = new PointerArray(length);
-      for (var i = 0; i < length; i++)
-        array2[i] = i;
-      return array2;
-    };
-  }
-});
-
-// node_modules/mnemonist/utils/iterables.js
-var require_iterables = __commonJS({
-  "node_modules/mnemonist/utils/iterables.js"(exports2) {
-    var forEach = require_foreach();
-    var typed = require_typed_arrays();
-    function isArrayLike(target) {
-      return Array.isArray(target) || typed.isTypedArray(target);
-    }
-    function guessLength(target) {
-      if (typeof target.length === "number")
-        return target.length;
-      if (typeof target.size === "number")
-        return target.size;
-      return;
-    }
-    function toArray(target) {
-      var l = guessLength(target);
-      var array2 = typeof l === "number" ? new Array(l) : [];
-      var i = 0;
-      forEach(target, function(value) {
-        array2[i++] = value;
-      });
-      return array2;
-    }
-    function toArrayWithIndices(target) {
-      var l = guessLength(target);
-      var IndexArray = typeof l === "number" ? typed.getPointerArray(l) : Array;
-      var array2 = typeof l === "number" ? new Array(l) : [];
-      var indices = typeof l === "number" ? new IndexArray(l) : [];
-      var i = 0;
-      forEach(target, function(value) {
-        array2[i] = value;
-        indices[i] = i++;
-      });
-      return [array2, indices];
-    }
-    exports2.isArrayLike = isArrayLike;
-    exports2.guessLength = guessLength;
-    exports2.toArray = toArray;
-    exports2.toArrayWithIndices = toArrayWithIndices;
-  }
-});
-
-// node_modules/mnemonist/fixed-deque.js
-var require_fixed_deque = __commonJS({
-  "node_modules/mnemonist/fixed-deque.js"(exports2, module2) {
-    var iterables = require_iterables();
-    var Iterator = require_iterator();
-    function FixedDeque(ArrayClass, capacity) {
-      if (arguments.length < 2)
-        throw new Error("mnemonist/fixed-deque: expecting an Array class and a capacity.");
-      if (typeof capacity !== "number" || capacity <= 0)
-        throw new Error("mnemonist/fixed-deque: `capacity` should be a positive number.");
-      this.ArrayClass = ArrayClass;
-      this.capacity = capacity;
-      this.items = new ArrayClass(this.capacity);
-      this.clear();
-    }
-    FixedDeque.prototype.clear = function() {
-      this.start = 0;
-      this.size = 0;
-    };
-    FixedDeque.prototype.push = function(item) {
-      if (this.size === this.capacity)
-        throw new Error("mnemonist/fixed-deque.push: deque capacity (" + this.capacity + ") exceeded!");
-      var index2 = this.start + this.size;
-      if (index2 >= this.capacity)
-        index2 -= this.capacity;
-      this.items[index2] = item;
-      return ++this.size;
-    };
-    FixedDeque.prototype.unshift = function(item) {
-      if (this.size === this.capacity)
-        throw new Error("mnemonist/fixed-deque.unshift: deque capacity (" + this.capacity + ") exceeded!");
-      var index2 = this.start - 1;
-      if (this.start === 0)
-        index2 = this.capacity - 1;
-      this.items[index2] = item;
-      this.start = index2;
-      return ++this.size;
-    };
-    FixedDeque.prototype.pop = function() {
-      if (this.size === 0)
-        return;
-      this.size--;
-      var index2 = this.start + this.size;
-      if (index2 >= this.capacity)
-        index2 -= this.capacity;
-      return this.items[index2];
-    };
-    FixedDeque.prototype.shift = function() {
-      if (this.size === 0)
-        return;
-      var index2 = this.start;
-      this.size--;
-      this.start++;
-      if (this.start === this.capacity)
-        this.start = 0;
-      return this.items[index2];
-    };
-    FixedDeque.prototype.peekFirst = function() {
-      if (this.size === 0)
-        return;
-      return this.items[this.start];
-    };
-    FixedDeque.prototype.peekLast = function() {
-      if (this.size === 0)
-        return;
-      var index2 = this.start + this.size - 1;
-      if (index2 >= this.capacity)
-        index2 -= this.capacity;
-      return this.items[index2];
-    };
-    FixedDeque.prototype.get = function(index2) {
-      if (this.size === 0 || index2 >= this.capacity)
-        return;
-      index2 = this.start + index2;
-      if (index2 >= this.capacity)
-        index2 -= this.capacity;
-      return this.items[index2];
-    };
-    FixedDeque.prototype.forEach = function(callback, scope) {
-      scope = arguments.length > 1 ? scope : this;
-      var c = this.capacity, l = this.size, i = this.start, j = 0;
-      while (j < l) {
-        callback.call(scope, this.items[i], j, this);
-        i++;
-        j++;
-        if (i === c)
-          i = 0;
-      }
-    };
-    FixedDeque.prototype.toArray = function() {
-      var offset = this.start + this.size;
-      if (offset < this.capacity)
-        return this.items.slice(this.start, offset);
-      var array2 = new this.ArrayClass(this.size), c = this.capacity, l = this.size, i = this.start, j = 0;
-      while (j < l) {
-        array2[j] = this.items[i];
-        i++;
-        j++;
-        if (i === c)
-          i = 0;
-      }
-      return array2;
-    };
-    FixedDeque.prototype.values = function() {
-      var items = this.items, c = this.capacity, l = this.size, i = this.start, j = 0;
-      return new Iterator(function() {
-        if (j >= l)
-          return {
-            done: true
-          };
-        var value = items[i];
-        i++;
-        j++;
-        if (i === c)
-          i = 0;
-        return {
-          value,
-          done: false
-        };
-      });
-    };
-    FixedDeque.prototype.entries = function() {
-      var items = this.items, c = this.capacity, l = this.size, i = this.start, j = 0;
-      return new Iterator(function() {
-        if (j >= l)
-          return {
-            done: true
-          };
-        var value = items[i];
-        i++;
-        if (i === c)
-          i = 0;
-        return {
-          value: [j++, value],
-          done: false
-        };
-      });
-    };
-    if (typeof Symbol !== "undefined")
-      FixedDeque.prototype[Symbol.iterator] = FixedDeque.prototype.values;
-    FixedDeque.prototype.inspect = function() {
-      var array2 = this.toArray();
-      array2.type = this.ArrayClass.name;
-      array2.capacity = this.capacity;
-      Object.defineProperty(array2, "constructor", {
-        value: FixedDeque,
-        enumerable: false
-      });
-      return array2;
-    };
-    if (typeof Symbol !== "undefined")
-      FixedDeque.prototype[Symbol.for("nodejs.util.inspect.custom")] = FixedDeque.prototype.inspect;
-    FixedDeque.from = function(iterable, ArrayClass, capacity) {
-      if (arguments.length < 3) {
-        capacity = iterables.guessLength(iterable);
-        if (typeof capacity !== "number")
-          throw new Error("mnemonist/fixed-deque.from: could not guess iterable length. Please provide desired capacity as last argument.");
-      }
-      var deque = new FixedDeque(ArrayClass, capacity);
-      if (iterables.isArrayLike(iterable)) {
-        var i, l;
-        for (i = 0, l = iterable.length; i < l; i++)
-          deque.items[i] = iterable[i];
-        deque.size = l;
-        return deque;
-      }
-      iterables.forEach(iterable, function(value) {
-        deque.push(value);
-      });
-      return deque;
-    };
-    module2.exports = FixedDeque;
-  }
-});
-
-// node_modules/graphology-indices/bfs-queue.js
-var require_bfs_queue = __commonJS({
-  "node_modules/graphology-indices/bfs-queue.js"(exports2, module2) {
-    var FixedDeque = require_fixed_deque();
-    function BFSQueue(graph) {
-      this.graph = graph;
-      this.queue = new FixedDeque(Array, graph.order);
-      this.seen = /* @__PURE__ */ new Set();
-      this.size = 0;
-    }
-    BFSQueue.prototype.hasAlreadySeenEverything = function() {
-      return this.seen.size === this.graph.order;
-    };
-    BFSQueue.prototype.countUnseenNodes = function() {
-      return this.graph.order - this.seen.size;
-    };
-    BFSQueue.prototype.forEachNodeYetUnseen = function(callback) {
-      var seen = this.seen;
-      var graph = this.graph;
-      graph.someNode(function(node2, attr) {
-        if (seen.size === graph.order) return true;
-        if (seen.has(node2)) return false;
-        var shouldBreak = callback(node2, attr);
-        if (shouldBreak) return true;
-        return false;
-      });
-    };
-    BFSQueue.prototype.has = function(node2) {
-      return this.seen.has(node2);
-    };
-    BFSQueue.prototype.push = function(node2) {
-      var seenSizeBefore = this.seen.size;
-      this.seen.add(node2);
-      if (seenSizeBefore === this.seen.size) return false;
-      this.queue.push(node2);
-      this.size++;
-      return true;
-    };
-    BFSQueue.prototype.pushWith = function(node2, item) {
-      var seenSizeBefore = this.seen.size;
-      this.seen.add(node2);
-      if (seenSizeBefore === this.seen.size) return false;
-      this.queue.push(item);
-      this.size++;
-      return true;
-    };
-    BFSQueue.prototype.shift = function() {
-      var item = this.queue.shift();
-      this.size = this.queue.size;
-      return item;
-    };
-    module2.exports = BFSQueue;
-  }
-});
-
-// node_modules/graphology-traversal/utils.js
-var require_utils5 = __commonJS({
-  "node_modules/graphology-traversal/utils.js"(exports2) {
-    function TraversalRecord(node2, attr, depth) {
-      this.node = node2;
-      this.attributes = attr;
-      this.depth = depth;
-    }
-    function capitalize(string4) {
-      return string4[0].toUpperCase() + string4.slice(1);
-    }
-    exports2.TraversalRecord = TraversalRecord;
-    exports2.capitalize = capitalize;
-  }
-});
-
-// node_modules/graphology-traversal/bfs.js
-var require_bfs = __commonJS({
-  "node_modules/graphology-traversal/bfs.js"(exports2) {
-    var isGraph = require_is_graph();
-    var BFSQueue = require_bfs_queue();
-    var utils = require_utils5();
-    var TraversalRecord = utils.TraversalRecord;
-    var capitalize = utils.capitalize;
-    function abstractBfs(graph, startingNode, callback, options) {
-      options = options || {};
-      if (!isGraph(graph))
-        throw new Error(
-          "graphology-traversal/bfs: expecting a graphology instance."
-        );
-      if (typeof callback !== "function")
-        throw new Error(
-          "graphology-traversal/bfs: given callback is not a function."
-        );
-      if (graph.order === 0) return;
-      var queue = new BFSQueue(graph);
-      var forEachNeighbor = graph["forEach" + capitalize(options.mode || "outbound") + "Neighbor"].bind(
-        graph
-      );
-      var forEachNode;
-      if (startingNode === null) {
-        forEachNode = queue.forEachNodeYetUnseen.bind(queue);
-      } else {
-        forEachNode = function(fn) {
-          startingNode = "" + startingNode;
-          fn(startingNode, graph.getNodeAttributes(startingNode));
-        };
-      }
-      var record, stop;
-      function visit2(neighbor, attr) {
-        queue.pushWith(
-          neighbor,
-          new TraversalRecord(neighbor, attr, record.depth + 1)
-        );
-      }
-      forEachNode(function(node2, attr) {
-        queue.pushWith(node2, new TraversalRecord(node2, attr, 0));
-        while (queue.size !== 0) {
-          record = queue.shift();
-          stop = callback(record.node, record.attributes, record.depth);
-          if (stop === true) continue;
-          forEachNeighbor(record.node, visit2);
-        }
-      });
-    }
-    exports2.bfs = function(graph, callback, options) {
-      return abstractBfs(graph, null, callback, options);
-    };
-    exports2.bfsFromNode = abstractBfs;
-  }
-});
-
-// node_modules/graphology-indices/dfs-stack.js
-var require_dfs_stack = __commonJS({
-  "node_modules/graphology-indices/dfs-stack.js"(exports2, module2) {
-    function DFSStack(graph) {
-      this.graph = graph;
-      this.stack = new Array(graph.order);
-      this.seen = /* @__PURE__ */ new Set();
-      this.size = 0;
-    }
-    DFSStack.prototype.hasAlreadySeenEverything = function() {
-      return this.seen.size === this.graph.order;
-    };
-    DFSStack.prototype.countUnseenNodes = function() {
-      return this.graph.order - this.seen.size;
-    };
-    DFSStack.prototype.forEachNodeYetUnseen = function(callback) {
-      var seen = this.seen;
-      var graph = this.graph;
-      graph.someNode(function(node2, attr) {
-        if (seen.size === graph.order) return true;
-        if (seen.has(node2)) return false;
-        var shouldBreak = callback(node2, attr);
-        if (shouldBreak) return true;
-        return false;
-      });
-    };
-    DFSStack.prototype.has = function(node2) {
-      return this.seen.has(node2);
-    };
-    DFSStack.prototype.push = function(node2) {
-      var seenSizeBefore = this.seen.size;
-      this.seen.add(node2);
-      if (seenSizeBefore === this.seen.size) return false;
-      this.stack[this.size++] = node2;
-      return true;
-    };
-    DFSStack.prototype.pushWith = function(node2, item) {
-      var seenSizeBefore = this.seen.size;
-      this.seen.add(node2);
-      if (seenSizeBefore === this.seen.size) return false;
-      this.stack[this.size++] = item;
-      return true;
-    };
-    DFSStack.prototype.pop = function() {
-      if (this.size === 0) return;
-      return this.stack[--this.size];
-    };
-    module2.exports = DFSStack;
-  }
-});
-
-// node_modules/graphology-traversal/dfs.js
-var require_dfs = __commonJS({
-  "node_modules/graphology-traversal/dfs.js"(exports2) {
-    var isGraph = require_is_graph();
-    var DFSStack = require_dfs_stack();
-    var utils = require_utils5();
-    var TraversalRecord = utils.TraversalRecord;
-    var capitalize = utils.capitalize;
-    function abstractDfs(graph, startingNode, callback, options) {
-      options = options || {};
-      if (!isGraph(graph))
-        throw new Error(
-          "graphology-traversal/dfs: expecting a graphology instance."
-        );
-      if (typeof callback !== "function")
-        throw new Error(
-          "graphology-traversal/dfs: given callback is not a function."
-        );
-      if (graph.order === 0) return;
-      var stack = new DFSStack(graph);
-      var forEachNeighbor = graph["forEach" + capitalize(options.mode || "outbound") + "Neighbor"].bind(
-        graph
-      );
-      var forEachNode;
-      if (startingNode === null) {
-        forEachNode = stack.forEachNodeYetUnseen.bind(stack);
-      } else {
-        forEachNode = function(fn) {
-          startingNode = "" + startingNode;
-          fn(startingNode, graph.getNodeAttributes(startingNode));
-        };
-      }
-      var record, stop;
-      function visit2(neighbor, attr) {
-        stack.pushWith(
-          neighbor,
-          new TraversalRecord(neighbor, attr, record.depth + 1)
-        );
-      }
-      forEachNode(function(node2, attr) {
-        stack.pushWith(node2, new TraversalRecord(node2, attr, 0));
-        while (stack.size !== 0) {
-          record = stack.pop();
-          stop = callback(record.node, record.attributes, record.depth);
-          if (stop === true) continue;
-          forEachNeighbor(record.node, visit2);
-        }
-      });
-    }
-    exports2.dfs = function(graph, callback, options) {
-      return abstractDfs(graph, null, callback, options);
-    };
-    exports2.dfsFromNode = abstractDfs;
-  }
-});
-
-// node_modules/graphology-traversal/index.js
-var require_graphology_traversal = __commonJS({
-  "node_modules/graphology-traversal/index.js"(exports2) {
-    var bfsModule = require_bfs();
-    var dfsModule = require_dfs();
-    exports2.bfs = bfsModule.bfs;
-    exports2.bfsFromNode = bfsModule.bfsFromNode;
-    exports2.dfs = dfsModule.dfs;
-    exports2.dfsFromNode = dfsModule.dfsFromNode;
-  }
-});
-
-// node_modules/extend/index.js
-var require_extend = __commonJS({
-  "node_modules/extend/index.js"(exports2, module2) {
-    "use strict";
-    var hasOwn = Object.prototype.hasOwnProperty;
-    var toStr = Object.prototype.toString;
-    var defineProperty = Object.defineProperty;
-    var gOPD = Object.getOwnPropertyDescriptor;
-    var isArray = function isArray2(arr) {
-      if (typeof Array.isArray === "function") {
-        return Array.isArray(arr);
-      }
-      return toStr.call(arr) === "[object Array]";
-    };
-    var isPlainObject2 = function isPlainObject3(obj) {
-      if (!obj || toStr.call(obj) !== "[object Object]") {
-        return false;
-      }
-      var hasOwnConstructor = hasOwn.call(obj, "constructor");
-      var hasIsPrototypeOf = obj.constructor && obj.constructor.prototype && hasOwn.call(obj.constructor.prototype, "isPrototypeOf");
-      if (obj.constructor && !hasOwnConstructor && !hasIsPrototypeOf) {
-        return false;
-      }
-      var key;
-      for (key in obj) {
-      }
-      return typeof key === "undefined" || hasOwn.call(obj, key);
-    };
-    var setProperty = function setProperty2(target, options) {
-      if (defineProperty && options.name === "__proto__") {
-        defineProperty(target, options.name, {
-          enumerable: true,
-          configurable: true,
-          value: options.newValue,
-          writable: true
-        });
-      } else {
-        target[options.name] = options.newValue;
-      }
-    };
-    var getProperty = function getProperty2(obj, name) {
-      if (name === "__proto__") {
-        if (!hasOwn.call(obj, name)) {
-          return void 0;
-        } else if (gOPD) {
-          return gOPD(obj, name).value;
-        }
-      }
-      return obj[name];
-    };
-    module2.exports = function extend2() {
-      var options, name, src, copy, copyIsArray, clone;
-      var target = arguments[0];
-      var i = 1;
-      var length = arguments.length;
-      var deep = false;
-      if (typeof target === "boolean") {
-        deep = target;
-        target = arguments[1] || {};
-        i = 2;
-      }
-      if (target == null || typeof target !== "object" && typeof target !== "function") {
-        target = {};
-      }
-      for (; i < length; ++i) {
-        options = arguments[i];
-        if (options != null) {
-          for (name in options) {
-            src = getProperty(target, name);
-            copy = getProperty(options, name);
-            if (target !== copy) {
-              if (deep && copy && (isPlainObject2(copy) || (copyIsArray = isArray(copy)))) {
-                if (copyIsArray) {
-                  copyIsArray = false;
-                  clone = src && isArray(src) ? src : [];
-                } else {
-                  clone = src && isPlainObject2(src) ? src : {};
-                }
-                setProperty(target, { name, newValue: extend2(deep, clone, copy) });
-              } else if (typeof copy !== "undefined") {
-                setProperty(target, { name, newValue: copy });
-              }
-            }
-          }
-        }
-      }
-      return target;
-    };
-  }
-});
-
-// node_modules/graphology-dag/has-cycle.js
-var require_has_cycle = __commonJS({
-  "node_modules/graphology-dag/has-cycle.js"(exports2, module2) {
-    var isGraph = require_is_graph();
-    var WHITE = void 0;
-    var GREY = 0;
-    var BLACK = 1;
-    module2.exports = function hasCycle(graph) {
-      if (!isGraph(graph))
-        throw new Error(
-          "graphology-dag/has-cycle: the given graph is not a valid graphology instance."
-        );
-      if (graph.size === 0) return false;
-      if (graph.selfLoopCount !== 0) return true;
-      const labels = {};
-      const stack = [];
-      function neighborCallback(neighbor) {
-        const neighborLabel = labels[neighbor];
-        if (neighborLabel === WHITE) stack.push(neighbor);
-        else if (neighborLabel === GREY) return true;
-        return false;
-      }
-      return graph.someNode((node2) => {
-        if (labels[node2] === BLACK) return false;
-        stack.push(node2);
-        while (stack.length !== 0) {
-          const current = stack[stack.length - 1];
-          const currentLabel = labels[current];
-          if (currentLabel !== GREY) {
-            labels[current] = GREY;
-            const shouldStop = graph.someOutboundNeighbor(
-              current,
-              neighborCallback
-            );
-            if (shouldStop) return true;
-          } else if (currentLabel === GREY) {
-            stack.pop();
-            labels[current] = BLACK;
-          }
-        }
-        return false;
-      });
-    };
-  }
-});
-
-// node_modules/graphology-dag/will-create-cycle.js
-var require_will_create_cycle = __commonJS({
-  "node_modules/graphology-dag/will-create-cycle.js"(exports2, module2) {
-    var isGraph = require_is_graph();
-    module2.exports = function willCreateCycle(graph, source, target) {
-      if (!isGraph(graph))
-        throw new Error(
-          "graphology-dag/will-create-cycle: the given graph is not a valid graphology instance."
-        );
-      source = "" + source;
-      target = "" + target;
-      if (source === target) return true;
-      if (!graph.hasNode(source) || !graph.hasNode(target)) return false;
-      if (graph.hasDirectedEdge(source, target)) return false;
-      if (graph.hasDirectedEdge(target, source)) return true;
-      const stack = graph.outNeighbors(target);
-      function push2(neighbor) {
-        stack.push(neighbor);
-      }
-      while (stack.length !== 0) {
-        const node2 = stack.pop();
-        if (node2 === source) return true;
-        graph.forEachOutNeighbor(node2, push2);
-      }
-      return false;
-    };
-  }
-});
-
-// node_modules/graphology-dag/topological-sort.js
-var require_topological_sort = __commonJS({
-  "node_modules/graphology-dag/topological-sort.js"(exports2) {
-    var isGraph = require_is_graph();
-    var FixedDeque = require_fixed_deque();
-    function simpleInDegree(graph, node2) {
-      let degree = 0;
-      graph.forEachInNeighbor(node2, () => {
-        degree++;
-      });
-      return degree;
-    }
-    function forEachNodeInTopologicalOrder(graph, callback) {
-      if (!isGraph(graph))
-        throw new Error(
-          "graphology-dag/topological-sort: the given graph is not a valid graphology instance."
-        );
-      if (graph.type === "undirected" || graph.undirectedSize !== 0)
-        throw new Error(
-          "graphology-dag/topological-sort: cannot work if graph is not directed."
-        );
-      if (graph.order === 0) return;
-      const queue = new FixedDeque(Array, graph.order);
-      const inDegrees = {};
-      let total = 0;
-      graph.forEachNode((node2, attr) => {
-        const inDegree = graph.multi ? simpleInDegree(graph, node2) : graph.inDegree(node2);
-        if (inDegree === 0) {
-          queue.push([node2, attr, 0]);
-        } else {
-          inDegrees[node2] = inDegree;
-          total += inDegree;
-        }
-      });
-      let currentGeneration = 0;
-      function neighborCallback(neighbor, attr) {
-        const neighborInDegree = --inDegrees[neighbor];
-        total--;
-        if (neighborInDegree === 0)
-          queue.push([neighbor, attr, currentGeneration + 1]);
-        inDegrees[neighbor] = neighborInDegree;
-      }
-      while (queue.size !== 0) {
-        const [node2, attr, gen] = queue.shift();
-        currentGeneration = gen;
-        callback(node2, attr, gen);
-        graph.forEachOutNeighbor(node2, neighborCallback);
-      }
-      if (total !== 0)
-        throw new Error(
-          "graphology-dag/topological-sort: given graph is not acyclic."
-        );
-    }
-    function topologicalSort2(graph) {
-      if (!isGraph(graph))
-        throw new Error(
-          "graphology-dag/topological-sort: the given graph is not a valid graphology instance."
-        );
-      const sortedNodes = new Array(graph.order);
-      let i = 0;
-      forEachNodeInTopologicalOrder(graph, (node2) => {
-        sortedNodes[i++] = node2;
-      });
-      return sortedNodes;
-    }
-    function forEachTopologicalGeneration(graph, callback) {
-      if (!isGraph(graph))
-        throw new Error(
-          "graphology-dag/topological-generations: the given graph is not a valid graphology instance."
-        );
-      if (graph.order === 0) return;
-      let lastGenLevel = 0;
-      let lastGen = [];
-      forEachNodeInTopologicalOrder(graph, (node2, _, gen) => {
-        if (gen > lastGenLevel) {
-          callback(lastGen);
-          lastGenLevel = gen;
-          lastGen = [];
-        }
-        lastGen.push(node2);
-      });
-      callback(lastGen);
-    }
-    function topologicalGenerations(graph) {
-      if (!isGraph(graph))
-        throw new Error(
-          "graphology-dag/topological-generations: the given graph is not a valid graphology instance."
-        );
-      const generations = [];
-      forEachTopologicalGeneration(graph, (generation) => {
-        generations.push(generation);
-      });
-      return generations;
-    }
-    exports2.topologicalSort = topologicalSort2;
-    exports2.forEachNodeInTopologicalOrder = forEachNodeInTopologicalOrder;
-    exports2.topologicalGenerations = topologicalGenerations;
-    exports2.forEachTopologicalGeneration = forEachTopologicalGeneration;
-  }
-});
-
-// node_modules/graphology-dag/index.js
-var require_graphology_dag = __commonJS({
-  "node_modules/graphology-dag/index.js"(exports2) {
-    exports2.hasCycle = require_has_cycle();
-    exports2.willCreateCycle = require_will_create_cycle();
-    var sort = require_topological_sort();
-    exports2.forEachNodeInTopologicalOrder = sort.forEachNodeInTopologicalOrder;
-    exports2.topologicalSort = sort.topologicalSort;
-    exports2.topologicalGenerations = sort.topologicalGenerations;
-    exports2.forEachTopologicalGeneration = sort.forEachTopologicalGeneration;
-  }
-});
-
 // node_modules/toml/lib/parser.js
 var require_parser = __commonJS({
   "node_modules/toml/lib/parser.js"(exports2, module2) {
@@ -30653,13 +26797,7948 @@ var require_toml = __commonJS({
   }
 });
 
+// node_modules/obliterator/iterator.js
+var require_iterator = __commonJS({
+  "node_modules/obliterator/iterator.js"(exports2, module2) {
+    function Iterator(next) {
+      if (typeof next !== "function")
+        throw new Error("obliterator/iterator: expecting a function!");
+      this.next = next;
+    }
+    if (typeof Symbol !== "undefined")
+      Iterator.prototype[Symbol.iterator] = function() {
+        return this;
+      };
+    Iterator.of = function() {
+      var args = arguments, l = args.length, i = 0;
+      return new Iterator(function() {
+        if (i >= l) return { done: true };
+        return { done: false, value: args[i++] };
+      });
+    };
+    Iterator.empty = function() {
+      var iterator = new Iterator(function() {
+        return { done: true };
+      });
+      return iterator;
+    };
+    Iterator.fromSequence = function(sequence) {
+      var i = 0, l = sequence.length;
+      return new Iterator(function() {
+        if (i >= l) return { done: true };
+        return { done: false, value: sequence[i++] };
+      });
+    };
+    Iterator.is = function(value) {
+      if (value instanceof Iterator) return true;
+      return typeof value === "object" && value !== null && typeof value.next === "function";
+    };
+    module2.exports = Iterator;
+  }
+});
+
+// node_modules/obliterator/support.js
+var require_support = __commonJS({
+  "node_modules/obliterator/support.js"(exports2) {
+    exports2.ARRAY_BUFFER_SUPPORT = typeof ArrayBuffer !== "undefined";
+    exports2.SYMBOL_SUPPORT = typeof Symbol !== "undefined";
+  }
+});
+
+// node_modules/obliterator/iter.js
+var require_iter = __commonJS({
+  "node_modules/obliterator/iter.js"(exports2, module2) {
+    var Iterator = require_iterator();
+    var support = require_support();
+    var ARRAY_BUFFER_SUPPORT = support.ARRAY_BUFFER_SUPPORT;
+    var SYMBOL_SUPPORT = support.SYMBOL_SUPPORT;
+    function iterOrNull(target) {
+      if (typeof target === "string" || Array.isArray(target) || ARRAY_BUFFER_SUPPORT && ArrayBuffer.isView(target))
+        return Iterator.fromSequence(target);
+      if (typeof target !== "object" || target === null) return null;
+      if (SYMBOL_SUPPORT && typeof target[Symbol.iterator] === "function")
+        return target[Symbol.iterator]();
+      if (typeof target.next === "function") return target;
+      return null;
+    }
+    module2.exports = function iter(target) {
+      var iterator = iterOrNull(target);
+      if (!iterator)
+        throw new Error(
+          "obliterator: target is not iterable nor a valid iterator."
+        );
+      return iterator;
+    };
+  }
+});
+
+// node_modules/obliterator/take.js
+var require_take = __commonJS({
+  "node_modules/obliterator/take.js"(exports2, module2) {
+    var iter = require_iter();
+    module2.exports = function take(iterable, n) {
+      var l = arguments.length > 1 ? n : Infinity, array2 = l !== Infinity ? new Array(l) : [], step, i = 0;
+      var iterator = iter(iterable);
+      while (true) {
+        if (i === l) return array2;
+        step = iterator.next();
+        if (step.done) {
+          if (i !== n) array2.length = i;
+          return array2;
+        }
+        array2[i++] = step.value;
+      }
+    };
+  }
+});
+
+// node_modules/obliterator/chain.js
+var require_chain = __commonJS({
+  "node_modules/obliterator/chain.js"(exports2, module2) {
+    var Iterator = require_iterator();
+    var iter = require_iter();
+    module2.exports = function chain() {
+      var iterables = arguments;
+      var current = null;
+      var i = -1;
+      return new Iterator(function next() {
+        var step = null;
+        do {
+          if (current === null) {
+            i++;
+            if (i >= iterables.length) return { done: true };
+            current = iter(iterables[i]);
+          }
+          step = current.next();
+          if (step.done === true) {
+            current = null;
+            continue;
+          }
+          break;
+        } while (true);
+        return step;
+      });
+    };
+  }
+});
+
+// node_modules/graphology/dist/graphology.cjs.js
+var require_graphology_cjs = __commonJS({
+  "node_modules/graphology/dist/graphology.cjs.js"(exports2, module2) {
+    "use strict";
+    var events = require("events");
+    var Iterator = require_iterator();
+    var take = require_take();
+    var chain = require_chain();
+    function _interopDefaultLegacy(e) {
+      return e && typeof e === "object" && "default" in e ? e : { "default": e };
+    }
+    var Iterator__default = /* @__PURE__ */ _interopDefaultLegacy(Iterator);
+    var take__default = /* @__PURE__ */ _interopDefaultLegacy(take);
+    var chain__default = /* @__PURE__ */ _interopDefaultLegacy(chain);
+    function _typeof(obj) {
+      "@babel/helpers - typeof";
+      return _typeof = "function" == typeof Symbol && "symbol" == typeof Symbol.iterator ? function(obj2) {
+        return typeof obj2;
+      } : function(obj2) {
+        return obj2 && "function" == typeof Symbol && obj2.constructor === Symbol && obj2 !== Symbol.prototype ? "symbol" : typeof obj2;
+      }, _typeof(obj);
+    }
+    function _inheritsLoose(subClass, superClass) {
+      subClass.prototype = Object.create(superClass.prototype);
+      subClass.prototype.constructor = subClass;
+      _setPrototypeOf(subClass, superClass);
+    }
+    function _getPrototypeOf(o) {
+      _getPrototypeOf = Object.setPrototypeOf ? Object.getPrototypeOf.bind() : function _getPrototypeOf2(o2) {
+        return o2.__proto__ || Object.getPrototypeOf(o2);
+      };
+      return _getPrototypeOf(o);
+    }
+    function _setPrototypeOf(o, p) {
+      _setPrototypeOf = Object.setPrototypeOf ? Object.setPrototypeOf.bind() : function _setPrototypeOf2(o2, p2) {
+        o2.__proto__ = p2;
+        return o2;
+      };
+      return _setPrototypeOf(o, p);
+    }
+    function _isNativeReflectConstruct() {
+      if (typeof Reflect === "undefined" || !Reflect.construct) return false;
+      if (Reflect.construct.sham) return false;
+      if (typeof Proxy === "function") return true;
+      try {
+        Boolean.prototype.valueOf.call(Reflect.construct(Boolean, [], function() {
+        }));
+        return true;
+      } catch (e) {
+        return false;
+      }
+    }
+    function _construct(Parent, args, Class) {
+      if (_isNativeReflectConstruct()) {
+        _construct = Reflect.construct.bind();
+      } else {
+        _construct = function _construct2(Parent2, args2, Class2) {
+          var a = [null];
+          a.push.apply(a, args2);
+          var Constructor = Function.bind.apply(Parent2, a);
+          var instance = new Constructor();
+          if (Class2) _setPrototypeOf(instance, Class2.prototype);
+          return instance;
+        };
+      }
+      return _construct.apply(null, arguments);
+    }
+    function _isNativeFunction(fn) {
+      return Function.toString.call(fn).indexOf("[native code]") !== -1;
+    }
+    function _wrapNativeSuper(Class) {
+      var _cache = typeof Map === "function" ? /* @__PURE__ */ new Map() : void 0;
+      _wrapNativeSuper = function _wrapNativeSuper2(Class2) {
+        if (Class2 === null || !_isNativeFunction(Class2)) return Class2;
+        if (typeof Class2 !== "function") {
+          throw new TypeError("Super expression must either be null or a function");
+        }
+        if (typeof _cache !== "undefined") {
+          if (_cache.has(Class2)) return _cache.get(Class2);
+          _cache.set(Class2, Wrapper);
+        }
+        function Wrapper() {
+          return _construct(Class2, arguments, _getPrototypeOf(this).constructor);
+        }
+        Wrapper.prototype = Object.create(Class2.prototype, {
+          constructor: {
+            value: Wrapper,
+            enumerable: false,
+            writable: true,
+            configurable: true
+          }
+        });
+        return _setPrototypeOf(Wrapper, Class2);
+      };
+      return _wrapNativeSuper(Class);
+    }
+    function _assertThisInitialized(self) {
+      if (self === void 0) {
+        throw new ReferenceError("this hasn't been initialised - super() hasn't been called");
+      }
+      return self;
+    }
+    function assignPolyfill() {
+      var target = arguments[0];
+      for (var i = 1, l = arguments.length; i < l; i++) {
+        if (!arguments[i]) continue;
+        for (var k in arguments[i]) {
+          target[k] = arguments[i][k];
+        }
+      }
+      return target;
+    }
+    var assign = assignPolyfill;
+    if (typeof Object.assign === "function") assign = Object.assign;
+    function getMatchingEdge(graph, source, target, type) {
+      var sourceData = graph._nodes.get(source);
+      var edge = null;
+      if (!sourceData) return edge;
+      if (type === "mixed") {
+        edge = sourceData.out && sourceData.out[target] || sourceData.undirected && sourceData.undirected[target];
+      } else if (type === "directed") {
+        edge = sourceData.out && sourceData.out[target];
+      } else {
+        edge = sourceData.undirected && sourceData.undirected[target];
+      }
+      return edge;
+    }
+    function isPlainObject2(value) {
+      return _typeof(value) === "object" && value !== null;
+    }
+    function isEmpty(o) {
+      var k;
+      for (k in o) {
+        return false;
+      }
+      return true;
+    }
+    function privateProperty(target, name, value) {
+      Object.defineProperty(target, name, {
+        enumerable: false,
+        configurable: false,
+        writable: true,
+        value
+      });
+    }
+    function readOnlyProperty(target, name, value) {
+      var descriptor = {
+        enumerable: true,
+        configurable: true
+      };
+      if (typeof value === "function") {
+        descriptor.get = value;
+      } else {
+        descriptor.value = value;
+        descriptor.writable = false;
+      }
+      Object.defineProperty(target, name, descriptor);
+    }
+    function validateHints(hints) {
+      if (!isPlainObject2(hints)) return false;
+      if (hints.attributes && !Array.isArray(hints.attributes)) return false;
+      return true;
+    }
+    function incrementalIdStartingFromRandomByte() {
+      var i = Math.floor(Math.random() * 256) & 255;
+      return function() {
+        return i++;
+      };
+    }
+    var GraphError = /* @__PURE__ */ (function(_Error) {
+      _inheritsLoose(GraphError2, _Error);
+      function GraphError2(message) {
+        var _this;
+        _this = _Error.call(this) || this;
+        _this.name = "GraphError";
+        _this.message = message;
+        return _this;
+      }
+      return GraphError2;
+    })(/* @__PURE__ */ _wrapNativeSuper(Error));
+    var InvalidArgumentsGraphError = /* @__PURE__ */ (function(_GraphError) {
+      _inheritsLoose(InvalidArgumentsGraphError2, _GraphError);
+      function InvalidArgumentsGraphError2(message) {
+        var _this2;
+        _this2 = _GraphError.call(this, message) || this;
+        _this2.name = "InvalidArgumentsGraphError";
+        if (typeof Error.captureStackTrace === "function") Error.captureStackTrace(_assertThisInitialized(_this2), InvalidArgumentsGraphError2.prototype.constructor);
+        return _this2;
+      }
+      return InvalidArgumentsGraphError2;
+    })(GraphError);
+    var NotFoundGraphError = /* @__PURE__ */ (function(_GraphError2) {
+      _inheritsLoose(NotFoundGraphError2, _GraphError2);
+      function NotFoundGraphError2(message) {
+        var _this3;
+        _this3 = _GraphError2.call(this, message) || this;
+        _this3.name = "NotFoundGraphError";
+        if (typeof Error.captureStackTrace === "function") Error.captureStackTrace(_assertThisInitialized(_this3), NotFoundGraphError2.prototype.constructor);
+        return _this3;
+      }
+      return NotFoundGraphError2;
+    })(GraphError);
+    var UsageGraphError = /* @__PURE__ */ (function(_GraphError3) {
+      _inheritsLoose(UsageGraphError2, _GraphError3);
+      function UsageGraphError2(message) {
+        var _this4;
+        _this4 = _GraphError3.call(this, message) || this;
+        _this4.name = "UsageGraphError";
+        if (typeof Error.captureStackTrace === "function") Error.captureStackTrace(_assertThisInitialized(_this4), UsageGraphError2.prototype.constructor);
+        return _this4;
+      }
+      return UsageGraphError2;
+    })(GraphError);
+    function MixedNodeData(key, attributes) {
+      this.key = key;
+      this.attributes = attributes;
+      this.clear();
+    }
+    MixedNodeData.prototype.clear = function() {
+      this.inDegree = 0;
+      this.outDegree = 0;
+      this.undirectedDegree = 0;
+      this.undirectedLoops = 0;
+      this.directedLoops = 0;
+      this["in"] = {};
+      this.out = {};
+      this.undirected = {};
+    };
+    function DirectedNodeData(key, attributes) {
+      this.key = key;
+      this.attributes = attributes;
+      this.clear();
+    }
+    DirectedNodeData.prototype.clear = function() {
+      this.inDegree = 0;
+      this.outDegree = 0;
+      this.directedLoops = 0;
+      this["in"] = {};
+      this.out = {};
+    };
+    function UndirectedNodeData(key, attributes) {
+      this.key = key;
+      this.attributes = attributes;
+      this.clear();
+    }
+    UndirectedNodeData.prototype.clear = function() {
+      this.undirectedDegree = 0;
+      this.undirectedLoops = 0;
+      this.undirected = {};
+    };
+    function EdgeData(undirected, key, source, target, attributes) {
+      this.key = key;
+      this.attributes = attributes;
+      this.undirected = undirected;
+      this.source = source;
+      this.target = target;
+    }
+    EdgeData.prototype.attach = function() {
+      var outKey = "out";
+      var inKey = "in";
+      if (this.undirected) outKey = inKey = "undirected";
+      var source = this.source.key;
+      var target = this.target.key;
+      this.source[outKey][target] = this;
+      if (this.undirected && source === target) return;
+      this.target[inKey][source] = this;
+    };
+    EdgeData.prototype.attachMulti = function() {
+      var outKey = "out";
+      var inKey = "in";
+      var source = this.source.key;
+      var target = this.target.key;
+      if (this.undirected) outKey = inKey = "undirected";
+      var adj = this.source[outKey];
+      var head = adj[target];
+      if (typeof head === "undefined") {
+        adj[target] = this;
+        if (!(this.undirected && source === target)) {
+          this.target[inKey][source] = this;
+        }
+        return;
+      }
+      head.previous = this;
+      this.next = head;
+      adj[target] = this;
+      this.target[inKey][source] = this;
+    };
+    EdgeData.prototype.detach = function() {
+      var source = this.source.key;
+      var target = this.target.key;
+      var outKey = "out";
+      var inKey = "in";
+      if (this.undirected) outKey = inKey = "undirected";
+      delete this.source[outKey][target];
+      delete this.target[inKey][source];
+    };
+    EdgeData.prototype.detachMulti = function() {
+      var source = this.source.key;
+      var target = this.target.key;
+      var outKey = "out";
+      var inKey = "in";
+      if (this.undirected) outKey = inKey = "undirected";
+      if (this.previous === void 0) {
+        if (this.next === void 0) {
+          delete this.source[outKey][target];
+          delete this.target[inKey][source];
+        } else {
+          this.next.previous = void 0;
+          this.source[outKey][target] = this.next;
+          this.target[inKey][source] = this.next;
+        }
+      } else {
+        this.previous.next = this.next;
+        if (this.next !== void 0) {
+          this.next.previous = this.previous;
+        }
+      }
+    };
+    var NODE = 0;
+    var SOURCE = 1;
+    var TARGET = 2;
+    var OPPOSITE = 3;
+    function findRelevantNodeData(graph, method, mode, nodeOrEdge, nameOrEdge, add1, add2) {
+      var nodeData, edgeData, arg1, arg2;
+      nodeOrEdge = "" + nodeOrEdge;
+      if (mode === NODE) {
+        nodeData = graph._nodes.get(nodeOrEdge);
+        if (!nodeData) throw new NotFoundGraphError("Graph.".concat(method, ': could not find the "').concat(nodeOrEdge, '" node in the graph.'));
+        arg1 = nameOrEdge;
+        arg2 = add1;
+      } else if (mode === OPPOSITE) {
+        nameOrEdge = "" + nameOrEdge;
+        edgeData = graph._edges.get(nameOrEdge);
+        if (!edgeData) throw new NotFoundGraphError("Graph.".concat(method, ': could not find the "').concat(nameOrEdge, '" edge in the graph.'));
+        var source = edgeData.source.key;
+        var target = edgeData.target.key;
+        if (nodeOrEdge === source) {
+          nodeData = edgeData.target;
+        } else if (nodeOrEdge === target) {
+          nodeData = edgeData.source;
+        } else {
+          throw new NotFoundGraphError("Graph.".concat(method, ': the "').concat(nodeOrEdge, '" node is not attached to the "').concat(nameOrEdge, '" edge (').concat(source, ", ").concat(target, ")."));
+        }
+        arg1 = add1;
+        arg2 = add2;
+      } else {
+        edgeData = graph._edges.get(nodeOrEdge);
+        if (!edgeData) throw new NotFoundGraphError("Graph.".concat(method, ': could not find the "').concat(nodeOrEdge, '" edge in the graph.'));
+        if (mode === SOURCE) {
+          nodeData = edgeData.source;
+        } else {
+          nodeData = edgeData.target;
+        }
+        arg1 = nameOrEdge;
+        arg2 = add1;
+      }
+      return [nodeData, arg1, arg2];
+    }
+    function attachNodeAttributeGetter(Class, method, mode) {
+      Class.prototype[method] = function(nodeOrEdge, nameOrEdge, add1) {
+        var _findRelevantNodeData = findRelevantNodeData(this, method, mode, nodeOrEdge, nameOrEdge, add1), data = _findRelevantNodeData[0], name = _findRelevantNodeData[1];
+        return data.attributes[name];
+      };
+    }
+    function attachNodeAttributesGetter(Class, method, mode) {
+      Class.prototype[method] = function(nodeOrEdge, nameOrEdge) {
+        var _findRelevantNodeData2 = findRelevantNodeData(this, method, mode, nodeOrEdge, nameOrEdge), data = _findRelevantNodeData2[0];
+        return data.attributes;
+      };
+    }
+    function attachNodeAttributeChecker(Class, method, mode) {
+      Class.prototype[method] = function(nodeOrEdge, nameOrEdge, add1) {
+        var _findRelevantNodeData3 = findRelevantNodeData(this, method, mode, nodeOrEdge, nameOrEdge, add1), data = _findRelevantNodeData3[0], name = _findRelevantNodeData3[1];
+        return data.attributes.hasOwnProperty(name);
+      };
+    }
+    function attachNodeAttributeSetter(Class, method, mode) {
+      Class.prototype[method] = function(nodeOrEdge, nameOrEdge, add1, add2) {
+        var _findRelevantNodeData4 = findRelevantNodeData(this, method, mode, nodeOrEdge, nameOrEdge, add1, add2), data = _findRelevantNodeData4[0], name = _findRelevantNodeData4[1], value = _findRelevantNodeData4[2];
+        data.attributes[name] = value;
+        this.emit("nodeAttributesUpdated", {
+          key: data.key,
+          type: "set",
+          attributes: data.attributes,
+          name
+        });
+        return this;
+      };
+    }
+    function attachNodeAttributeUpdater(Class, method, mode) {
+      Class.prototype[method] = function(nodeOrEdge, nameOrEdge, add1, add2) {
+        var _findRelevantNodeData5 = findRelevantNodeData(this, method, mode, nodeOrEdge, nameOrEdge, add1, add2), data = _findRelevantNodeData5[0], name = _findRelevantNodeData5[1], updater = _findRelevantNodeData5[2];
+        if (typeof updater !== "function") throw new InvalidArgumentsGraphError("Graph.".concat(method, ": updater should be a function."));
+        var attributes = data.attributes;
+        var value = updater(attributes[name]);
+        attributes[name] = value;
+        this.emit("nodeAttributesUpdated", {
+          key: data.key,
+          type: "set",
+          attributes: data.attributes,
+          name
+        });
+        return this;
+      };
+    }
+    function attachNodeAttributeRemover(Class, method, mode) {
+      Class.prototype[method] = function(nodeOrEdge, nameOrEdge, add1) {
+        var _findRelevantNodeData6 = findRelevantNodeData(this, method, mode, nodeOrEdge, nameOrEdge, add1), data = _findRelevantNodeData6[0], name = _findRelevantNodeData6[1];
+        delete data.attributes[name];
+        this.emit("nodeAttributesUpdated", {
+          key: data.key,
+          type: "remove",
+          attributes: data.attributes,
+          name
+        });
+        return this;
+      };
+    }
+    function attachNodeAttributesReplacer(Class, method, mode) {
+      Class.prototype[method] = function(nodeOrEdge, nameOrEdge, add1) {
+        var _findRelevantNodeData7 = findRelevantNodeData(this, method, mode, nodeOrEdge, nameOrEdge, add1), data = _findRelevantNodeData7[0], attributes = _findRelevantNodeData7[1];
+        if (!isPlainObject2(attributes)) throw new InvalidArgumentsGraphError("Graph.".concat(method, ": provided attributes are not a plain object."));
+        data.attributes = attributes;
+        this.emit("nodeAttributesUpdated", {
+          key: data.key,
+          type: "replace",
+          attributes: data.attributes
+        });
+        return this;
+      };
+    }
+    function attachNodeAttributesMerger(Class, method, mode) {
+      Class.prototype[method] = function(nodeOrEdge, nameOrEdge, add1) {
+        var _findRelevantNodeData8 = findRelevantNodeData(this, method, mode, nodeOrEdge, nameOrEdge, add1), data = _findRelevantNodeData8[0], attributes = _findRelevantNodeData8[1];
+        if (!isPlainObject2(attributes)) throw new InvalidArgumentsGraphError("Graph.".concat(method, ": provided attributes are not a plain object."));
+        assign(data.attributes, attributes);
+        this.emit("nodeAttributesUpdated", {
+          key: data.key,
+          type: "merge",
+          attributes: data.attributes,
+          data: attributes
+        });
+        return this;
+      };
+    }
+    function attachNodeAttributesUpdater(Class, method, mode) {
+      Class.prototype[method] = function(nodeOrEdge, nameOrEdge, add1) {
+        var _findRelevantNodeData9 = findRelevantNodeData(this, method, mode, nodeOrEdge, nameOrEdge, add1), data = _findRelevantNodeData9[0], updater = _findRelevantNodeData9[1];
+        if (typeof updater !== "function") throw new InvalidArgumentsGraphError("Graph.".concat(method, ": provided updater is not a function."));
+        data.attributes = updater(data.attributes);
+        this.emit("nodeAttributesUpdated", {
+          key: data.key,
+          type: "update",
+          attributes: data.attributes
+        });
+        return this;
+      };
+    }
+    var NODE_ATTRIBUTES_METHODS = [{
+      name: function name(element) {
+        return "get".concat(element, "Attribute");
+      },
+      attacher: attachNodeAttributeGetter
+    }, {
+      name: function name(element) {
+        return "get".concat(element, "Attributes");
+      },
+      attacher: attachNodeAttributesGetter
+    }, {
+      name: function name(element) {
+        return "has".concat(element, "Attribute");
+      },
+      attacher: attachNodeAttributeChecker
+    }, {
+      name: function name(element) {
+        return "set".concat(element, "Attribute");
+      },
+      attacher: attachNodeAttributeSetter
+    }, {
+      name: function name(element) {
+        return "update".concat(element, "Attribute");
+      },
+      attacher: attachNodeAttributeUpdater
+    }, {
+      name: function name(element) {
+        return "remove".concat(element, "Attribute");
+      },
+      attacher: attachNodeAttributeRemover
+    }, {
+      name: function name(element) {
+        return "replace".concat(element, "Attributes");
+      },
+      attacher: attachNodeAttributesReplacer
+    }, {
+      name: function name(element) {
+        return "merge".concat(element, "Attributes");
+      },
+      attacher: attachNodeAttributesMerger
+    }, {
+      name: function name(element) {
+        return "update".concat(element, "Attributes");
+      },
+      attacher: attachNodeAttributesUpdater
+    }];
+    function attachNodeAttributesMethods(Graph2) {
+      NODE_ATTRIBUTES_METHODS.forEach(function(_ref) {
+        var name = _ref.name, attacher = _ref.attacher;
+        attacher(Graph2, name("Node"), NODE);
+        attacher(Graph2, name("Source"), SOURCE);
+        attacher(Graph2, name("Target"), TARGET);
+        attacher(Graph2, name("Opposite"), OPPOSITE);
+      });
+    }
+    function attachEdgeAttributeGetter(Class, method, type) {
+      Class.prototype[method] = function(element, name) {
+        var data;
+        if (this.type !== "mixed" && type !== "mixed" && type !== this.type) throw new UsageGraphError("Graph.".concat(method, ": cannot find this type of edges in your ").concat(this.type, " graph."));
+        if (arguments.length > 2) {
+          if (this.multi) throw new UsageGraphError("Graph.".concat(method, ": cannot use a {source,target} combo when asking about an edge's attributes in a MultiGraph since we cannot infer the one you want information about."));
+          var source = "" + element;
+          var target = "" + name;
+          name = arguments[2];
+          data = getMatchingEdge(this, source, target, type);
+          if (!data) throw new NotFoundGraphError("Graph.".concat(method, ': could not find an edge for the given path ("').concat(source, '" - "').concat(target, '").'));
+        } else {
+          if (type !== "mixed") throw new UsageGraphError("Graph.".concat(method, ": calling this method with only a key (vs. a source and target) does not make sense since an edge with this key could have the other type."));
+          element = "" + element;
+          data = this._edges.get(element);
+          if (!data) throw new NotFoundGraphError("Graph.".concat(method, ': could not find the "').concat(element, '" edge in the graph.'));
+        }
+        return data.attributes[name];
+      };
+    }
+    function attachEdgeAttributesGetter(Class, method, type) {
+      Class.prototype[method] = function(element) {
+        var data;
+        if (this.type !== "mixed" && type !== "mixed" && type !== this.type) throw new UsageGraphError("Graph.".concat(method, ": cannot find this type of edges in your ").concat(this.type, " graph."));
+        if (arguments.length > 1) {
+          if (this.multi) throw new UsageGraphError("Graph.".concat(method, ": cannot use a {source,target} combo when asking about an edge's attributes in a MultiGraph since we cannot infer the one you want information about."));
+          var source = "" + element, target = "" + arguments[1];
+          data = getMatchingEdge(this, source, target, type);
+          if (!data) throw new NotFoundGraphError("Graph.".concat(method, ': could not find an edge for the given path ("').concat(source, '" - "').concat(target, '").'));
+        } else {
+          if (type !== "mixed") throw new UsageGraphError("Graph.".concat(method, ": calling this method with only a key (vs. a source and target) does not make sense since an edge with this key could have the other type."));
+          element = "" + element;
+          data = this._edges.get(element);
+          if (!data) throw new NotFoundGraphError("Graph.".concat(method, ': could not find the "').concat(element, '" edge in the graph.'));
+        }
+        return data.attributes;
+      };
+    }
+    function attachEdgeAttributeChecker(Class, method, type) {
+      Class.prototype[method] = function(element, name) {
+        var data;
+        if (this.type !== "mixed" && type !== "mixed" && type !== this.type) throw new UsageGraphError("Graph.".concat(method, ": cannot find this type of edges in your ").concat(this.type, " graph."));
+        if (arguments.length > 2) {
+          if (this.multi) throw new UsageGraphError("Graph.".concat(method, ": cannot use a {source,target} combo when asking about an edge's attributes in a MultiGraph since we cannot infer the one you want information about."));
+          var source = "" + element;
+          var target = "" + name;
+          name = arguments[2];
+          data = getMatchingEdge(this, source, target, type);
+          if (!data) throw new NotFoundGraphError("Graph.".concat(method, ': could not find an edge for the given path ("').concat(source, '" - "').concat(target, '").'));
+        } else {
+          if (type !== "mixed") throw new UsageGraphError("Graph.".concat(method, ": calling this method with only a key (vs. a source and target) does not make sense since an edge with this key could have the other type."));
+          element = "" + element;
+          data = this._edges.get(element);
+          if (!data) throw new NotFoundGraphError("Graph.".concat(method, ': could not find the "').concat(element, '" edge in the graph.'));
+        }
+        return data.attributes.hasOwnProperty(name);
+      };
+    }
+    function attachEdgeAttributeSetter(Class, method, type) {
+      Class.prototype[method] = function(element, name, value) {
+        var data;
+        if (this.type !== "mixed" && type !== "mixed" && type !== this.type) throw new UsageGraphError("Graph.".concat(method, ": cannot find this type of edges in your ").concat(this.type, " graph."));
+        if (arguments.length > 3) {
+          if (this.multi) throw new UsageGraphError("Graph.".concat(method, ": cannot use a {source,target} combo when asking about an edge's attributes in a MultiGraph since we cannot infer the one you want information about."));
+          var source = "" + element;
+          var target = "" + name;
+          name = arguments[2];
+          value = arguments[3];
+          data = getMatchingEdge(this, source, target, type);
+          if (!data) throw new NotFoundGraphError("Graph.".concat(method, ': could not find an edge for the given path ("').concat(source, '" - "').concat(target, '").'));
+        } else {
+          if (type !== "mixed") throw new UsageGraphError("Graph.".concat(method, ": calling this method with only a key (vs. a source and target) does not make sense since an edge with this key could have the other type."));
+          element = "" + element;
+          data = this._edges.get(element);
+          if (!data) throw new NotFoundGraphError("Graph.".concat(method, ': could not find the "').concat(element, '" edge in the graph.'));
+        }
+        data.attributes[name] = value;
+        this.emit("edgeAttributesUpdated", {
+          key: data.key,
+          type: "set",
+          attributes: data.attributes,
+          name
+        });
+        return this;
+      };
+    }
+    function attachEdgeAttributeUpdater(Class, method, type) {
+      Class.prototype[method] = function(element, name, updater) {
+        var data;
+        if (this.type !== "mixed" && type !== "mixed" && type !== this.type) throw new UsageGraphError("Graph.".concat(method, ": cannot find this type of edges in your ").concat(this.type, " graph."));
+        if (arguments.length > 3) {
+          if (this.multi) throw new UsageGraphError("Graph.".concat(method, ": cannot use a {source,target} combo when asking about an edge's attributes in a MultiGraph since we cannot infer the one you want information about."));
+          var source = "" + element;
+          var target = "" + name;
+          name = arguments[2];
+          updater = arguments[3];
+          data = getMatchingEdge(this, source, target, type);
+          if (!data) throw new NotFoundGraphError("Graph.".concat(method, ': could not find an edge for the given path ("').concat(source, '" - "').concat(target, '").'));
+        } else {
+          if (type !== "mixed") throw new UsageGraphError("Graph.".concat(method, ": calling this method with only a key (vs. a source and target) does not make sense since an edge with this key could have the other type."));
+          element = "" + element;
+          data = this._edges.get(element);
+          if (!data) throw new NotFoundGraphError("Graph.".concat(method, ': could not find the "').concat(element, '" edge in the graph.'));
+        }
+        if (typeof updater !== "function") throw new InvalidArgumentsGraphError("Graph.".concat(method, ": updater should be a function."));
+        data.attributes[name] = updater(data.attributes[name]);
+        this.emit("edgeAttributesUpdated", {
+          key: data.key,
+          type: "set",
+          attributes: data.attributes,
+          name
+        });
+        return this;
+      };
+    }
+    function attachEdgeAttributeRemover(Class, method, type) {
+      Class.prototype[method] = function(element, name) {
+        var data;
+        if (this.type !== "mixed" && type !== "mixed" && type !== this.type) throw new UsageGraphError("Graph.".concat(method, ": cannot find this type of edges in your ").concat(this.type, " graph."));
+        if (arguments.length > 2) {
+          if (this.multi) throw new UsageGraphError("Graph.".concat(method, ": cannot use a {source,target} combo when asking about an edge's attributes in a MultiGraph since we cannot infer the one you want information about."));
+          var source = "" + element;
+          var target = "" + name;
+          name = arguments[2];
+          data = getMatchingEdge(this, source, target, type);
+          if (!data) throw new NotFoundGraphError("Graph.".concat(method, ': could not find an edge for the given path ("').concat(source, '" - "').concat(target, '").'));
+        } else {
+          if (type !== "mixed") throw new UsageGraphError("Graph.".concat(method, ": calling this method with only a key (vs. a source and target) does not make sense since an edge with this key could have the other type."));
+          element = "" + element;
+          data = this._edges.get(element);
+          if (!data) throw new NotFoundGraphError("Graph.".concat(method, ': could not find the "').concat(element, '" edge in the graph.'));
+        }
+        delete data.attributes[name];
+        this.emit("edgeAttributesUpdated", {
+          key: data.key,
+          type: "remove",
+          attributes: data.attributes,
+          name
+        });
+        return this;
+      };
+    }
+    function attachEdgeAttributesReplacer(Class, method, type) {
+      Class.prototype[method] = function(element, attributes) {
+        var data;
+        if (this.type !== "mixed" && type !== "mixed" && type !== this.type) throw new UsageGraphError("Graph.".concat(method, ": cannot find this type of edges in your ").concat(this.type, " graph."));
+        if (arguments.length > 2) {
+          if (this.multi) throw new UsageGraphError("Graph.".concat(method, ": cannot use a {source,target} combo when asking about an edge's attributes in a MultiGraph since we cannot infer the one you want information about."));
+          var source = "" + element, target = "" + attributes;
+          attributes = arguments[2];
+          data = getMatchingEdge(this, source, target, type);
+          if (!data) throw new NotFoundGraphError("Graph.".concat(method, ': could not find an edge for the given path ("').concat(source, '" - "').concat(target, '").'));
+        } else {
+          if (type !== "mixed") throw new UsageGraphError("Graph.".concat(method, ": calling this method with only a key (vs. a source and target) does not make sense since an edge with this key could have the other type."));
+          element = "" + element;
+          data = this._edges.get(element);
+          if (!data) throw new NotFoundGraphError("Graph.".concat(method, ': could not find the "').concat(element, '" edge in the graph.'));
+        }
+        if (!isPlainObject2(attributes)) throw new InvalidArgumentsGraphError("Graph.".concat(method, ": provided attributes are not a plain object."));
+        data.attributes = attributes;
+        this.emit("edgeAttributesUpdated", {
+          key: data.key,
+          type: "replace",
+          attributes: data.attributes
+        });
+        return this;
+      };
+    }
+    function attachEdgeAttributesMerger(Class, method, type) {
+      Class.prototype[method] = function(element, attributes) {
+        var data;
+        if (this.type !== "mixed" && type !== "mixed" && type !== this.type) throw new UsageGraphError("Graph.".concat(method, ": cannot find this type of edges in your ").concat(this.type, " graph."));
+        if (arguments.length > 2) {
+          if (this.multi) throw new UsageGraphError("Graph.".concat(method, ": cannot use a {source,target} combo when asking about an edge's attributes in a MultiGraph since we cannot infer the one you want information about."));
+          var source = "" + element, target = "" + attributes;
+          attributes = arguments[2];
+          data = getMatchingEdge(this, source, target, type);
+          if (!data) throw new NotFoundGraphError("Graph.".concat(method, ': could not find an edge for the given path ("').concat(source, '" - "').concat(target, '").'));
+        } else {
+          if (type !== "mixed") throw new UsageGraphError("Graph.".concat(method, ": calling this method with only a key (vs. a source and target) does not make sense since an edge with this key could have the other type."));
+          element = "" + element;
+          data = this._edges.get(element);
+          if (!data) throw new NotFoundGraphError("Graph.".concat(method, ': could not find the "').concat(element, '" edge in the graph.'));
+        }
+        if (!isPlainObject2(attributes)) throw new InvalidArgumentsGraphError("Graph.".concat(method, ": provided attributes are not a plain object."));
+        assign(data.attributes, attributes);
+        this.emit("edgeAttributesUpdated", {
+          key: data.key,
+          type: "merge",
+          attributes: data.attributes,
+          data: attributes
+        });
+        return this;
+      };
+    }
+    function attachEdgeAttributesUpdater(Class, method, type) {
+      Class.prototype[method] = function(element, updater) {
+        var data;
+        if (this.type !== "mixed" && type !== "mixed" && type !== this.type) throw new UsageGraphError("Graph.".concat(method, ": cannot find this type of edges in your ").concat(this.type, " graph."));
+        if (arguments.length > 2) {
+          if (this.multi) throw new UsageGraphError("Graph.".concat(method, ": cannot use a {source,target} combo when asking about an edge's attributes in a MultiGraph since we cannot infer the one you want information about."));
+          var source = "" + element, target = "" + updater;
+          updater = arguments[2];
+          data = getMatchingEdge(this, source, target, type);
+          if (!data) throw new NotFoundGraphError("Graph.".concat(method, ': could not find an edge for the given path ("').concat(source, '" - "').concat(target, '").'));
+        } else {
+          if (type !== "mixed") throw new UsageGraphError("Graph.".concat(method, ": calling this method with only a key (vs. a source and target) does not make sense since an edge with this key could have the other type."));
+          element = "" + element;
+          data = this._edges.get(element);
+          if (!data) throw new NotFoundGraphError("Graph.".concat(method, ': could not find the "').concat(element, '" edge in the graph.'));
+        }
+        if (typeof updater !== "function") throw new InvalidArgumentsGraphError("Graph.".concat(method, ": provided updater is not a function."));
+        data.attributes = updater(data.attributes);
+        this.emit("edgeAttributesUpdated", {
+          key: data.key,
+          type: "update",
+          attributes: data.attributes
+        });
+        return this;
+      };
+    }
+    var EDGE_ATTRIBUTES_METHODS = [{
+      name: function name(element) {
+        return "get".concat(element, "Attribute");
+      },
+      attacher: attachEdgeAttributeGetter
+    }, {
+      name: function name(element) {
+        return "get".concat(element, "Attributes");
+      },
+      attacher: attachEdgeAttributesGetter
+    }, {
+      name: function name(element) {
+        return "has".concat(element, "Attribute");
+      },
+      attacher: attachEdgeAttributeChecker
+    }, {
+      name: function name(element) {
+        return "set".concat(element, "Attribute");
+      },
+      attacher: attachEdgeAttributeSetter
+    }, {
+      name: function name(element) {
+        return "update".concat(element, "Attribute");
+      },
+      attacher: attachEdgeAttributeUpdater
+    }, {
+      name: function name(element) {
+        return "remove".concat(element, "Attribute");
+      },
+      attacher: attachEdgeAttributeRemover
+    }, {
+      name: function name(element) {
+        return "replace".concat(element, "Attributes");
+      },
+      attacher: attachEdgeAttributesReplacer
+    }, {
+      name: function name(element) {
+        return "merge".concat(element, "Attributes");
+      },
+      attacher: attachEdgeAttributesMerger
+    }, {
+      name: function name(element) {
+        return "update".concat(element, "Attributes");
+      },
+      attacher: attachEdgeAttributesUpdater
+    }];
+    function attachEdgeAttributesMethods(Graph2) {
+      EDGE_ATTRIBUTES_METHODS.forEach(function(_ref) {
+        var name = _ref.name, attacher = _ref.attacher;
+        attacher(Graph2, name("Edge"), "mixed");
+        attacher(Graph2, name("DirectedEdge"), "directed");
+        attacher(Graph2, name("UndirectedEdge"), "undirected");
+      });
+    }
+    var EDGES_ITERATION = [{
+      name: "edges",
+      type: "mixed"
+    }, {
+      name: "inEdges",
+      type: "directed",
+      direction: "in"
+    }, {
+      name: "outEdges",
+      type: "directed",
+      direction: "out"
+    }, {
+      name: "inboundEdges",
+      type: "mixed",
+      direction: "in"
+    }, {
+      name: "outboundEdges",
+      type: "mixed",
+      direction: "out"
+    }, {
+      name: "directedEdges",
+      type: "directed"
+    }, {
+      name: "undirectedEdges",
+      type: "undirected"
+    }];
+    function forEachSimple(breakable, object2, callback, avoid) {
+      var shouldBreak = false;
+      for (var k in object2) {
+        if (k === avoid) continue;
+        var edgeData = object2[k];
+        shouldBreak = callback(edgeData.key, edgeData.attributes, edgeData.source.key, edgeData.target.key, edgeData.source.attributes, edgeData.target.attributes, edgeData.undirected);
+        if (breakable && shouldBreak) return edgeData.key;
+      }
+      return;
+    }
+    function forEachMulti(breakable, object2, callback, avoid) {
+      var edgeData, source, target;
+      var shouldBreak = false;
+      for (var k in object2) {
+        if (k === avoid) continue;
+        edgeData = object2[k];
+        do {
+          source = edgeData.source;
+          target = edgeData.target;
+          shouldBreak = callback(edgeData.key, edgeData.attributes, source.key, target.key, source.attributes, target.attributes, edgeData.undirected);
+          if (breakable && shouldBreak) return edgeData.key;
+          edgeData = edgeData.next;
+        } while (edgeData !== void 0);
+      }
+      return;
+    }
+    function createIterator(object2, avoid) {
+      var keys = Object.keys(object2);
+      var l = keys.length;
+      var edgeData;
+      var i = 0;
+      return new Iterator__default["default"](function next() {
+        do {
+          if (!edgeData) {
+            if (i >= l) return {
+              done: true
+            };
+            var k = keys[i++];
+            if (k === avoid) {
+              edgeData = void 0;
+              continue;
+            }
+            edgeData = object2[k];
+          } else {
+            edgeData = edgeData.next;
+          }
+        } while (!edgeData);
+        return {
+          done: false,
+          value: {
+            edge: edgeData.key,
+            attributes: edgeData.attributes,
+            source: edgeData.source.key,
+            target: edgeData.target.key,
+            sourceAttributes: edgeData.source.attributes,
+            targetAttributes: edgeData.target.attributes,
+            undirected: edgeData.undirected
+          }
+        };
+      });
+    }
+    function forEachForKeySimple(breakable, object2, k, callback) {
+      var edgeData = object2[k];
+      if (!edgeData) return;
+      var sourceData = edgeData.source;
+      var targetData = edgeData.target;
+      if (callback(edgeData.key, edgeData.attributes, sourceData.key, targetData.key, sourceData.attributes, targetData.attributes, edgeData.undirected) && breakable) return edgeData.key;
+    }
+    function forEachForKeyMulti(breakable, object2, k, callback) {
+      var edgeData = object2[k];
+      if (!edgeData) return;
+      var shouldBreak = false;
+      do {
+        shouldBreak = callback(edgeData.key, edgeData.attributes, edgeData.source.key, edgeData.target.key, edgeData.source.attributes, edgeData.target.attributes, edgeData.undirected);
+        if (breakable && shouldBreak) return edgeData.key;
+        edgeData = edgeData.next;
+      } while (edgeData !== void 0);
+      return;
+    }
+    function createIteratorForKey(object2, k) {
+      var edgeData = object2[k];
+      if (edgeData.next !== void 0) {
+        return new Iterator__default["default"](function() {
+          if (!edgeData) return {
+            done: true
+          };
+          var value = {
+            edge: edgeData.key,
+            attributes: edgeData.attributes,
+            source: edgeData.source.key,
+            target: edgeData.target.key,
+            sourceAttributes: edgeData.source.attributes,
+            targetAttributes: edgeData.target.attributes,
+            undirected: edgeData.undirected
+          };
+          edgeData = edgeData.next;
+          return {
+            done: false,
+            value
+          };
+        });
+      }
+      return Iterator__default["default"].of({
+        edge: edgeData.key,
+        attributes: edgeData.attributes,
+        source: edgeData.source.key,
+        target: edgeData.target.key,
+        sourceAttributes: edgeData.source.attributes,
+        targetAttributes: edgeData.target.attributes,
+        undirected: edgeData.undirected
+      });
+    }
+    function createEdgeArray(graph, type) {
+      if (graph.size === 0) return [];
+      if (type === "mixed" || type === graph.type) {
+        if (typeof Array.from === "function") return Array.from(graph._edges.keys());
+        return take__default["default"](graph._edges.keys(), graph._edges.size);
+      }
+      var size = type === "undirected" ? graph.undirectedSize : graph.directedSize;
+      var list4 = new Array(size), mask = type === "undirected";
+      var iterator = graph._edges.values();
+      var i = 0;
+      var step, data;
+      while (step = iterator.next(), step.done !== true) {
+        data = step.value;
+        if (data.undirected === mask) list4[i++] = data.key;
+      }
+      return list4;
+    }
+    function forEachEdge(breakable, graph, type, callback) {
+      if (graph.size === 0) return;
+      var shouldFilter = type !== "mixed" && type !== graph.type;
+      var mask = type === "undirected";
+      var step, data;
+      var shouldBreak = false;
+      var iterator = graph._edges.values();
+      while (step = iterator.next(), step.done !== true) {
+        data = step.value;
+        if (shouldFilter && data.undirected !== mask) continue;
+        var _data = data, key = _data.key, attributes = _data.attributes, source = _data.source, target = _data.target;
+        shouldBreak = callback(key, attributes, source.key, target.key, source.attributes, target.attributes, data.undirected);
+        if (breakable && shouldBreak) return key;
+      }
+      return;
+    }
+    function createEdgeIterator(graph, type) {
+      if (graph.size === 0) return Iterator__default["default"].empty();
+      var shouldFilter = type !== "mixed" && type !== graph.type;
+      var mask = type === "undirected";
+      var iterator = graph._edges.values();
+      return new Iterator__default["default"](function next() {
+        var step, data;
+        while (true) {
+          step = iterator.next();
+          if (step.done) return step;
+          data = step.value;
+          if (shouldFilter && data.undirected !== mask) continue;
+          break;
+        }
+        var value = {
+          edge: data.key,
+          attributes: data.attributes,
+          source: data.source.key,
+          target: data.target.key,
+          sourceAttributes: data.source.attributes,
+          targetAttributes: data.target.attributes,
+          undirected: data.undirected
+        };
+        return {
+          value,
+          done: false
+        };
+      });
+    }
+    function forEachEdgeForNode(breakable, multi, type, direction, nodeData, callback) {
+      var fn = multi ? forEachMulti : forEachSimple;
+      var found;
+      if (type !== "undirected") {
+        if (direction !== "out") {
+          found = fn(breakable, nodeData["in"], callback);
+          if (breakable && found) return found;
+        }
+        if (direction !== "in") {
+          found = fn(breakable, nodeData.out, callback, !direction ? nodeData.key : void 0);
+          if (breakable && found) return found;
+        }
+      }
+      if (type !== "directed") {
+        found = fn(breakable, nodeData.undirected, callback);
+        if (breakable && found) return found;
+      }
+      return;
+    }
+    function createEdgeArrayForNode(multi, type, direction, nodeData) {
+      var edges = [];
+      forEachEdgeForNode(false, multi, type, direction, nodeData, function(key) {
+        edges.push(key);
+      });
+      return edges;
+    }
+    function createEdgeIteratorForNode(type, direction, nodeData) {
+      var iterator = Iterator__default["default"].empty();
+      if (type !== "undirected") {
+        if (direction !== "out" && typeof nodeData["in"] !== "undefined") iterator = chain__default["default"](iterator, createIterator(nodeData["in"]));
+        if (direction !== "in" && typeof nodeData.out !== "undefined") iterator = chain__default["default"](iterator, createIterator(nodeData.out, !direction ? nodeData.key : void 0));
+      }
+      if (type !== "directed" && typeof nodeData.undirected !== "undefined") {
+        iterator = chain__default["default"](iterator, createIterator(nodeData.undirected));
+      }
+      return iterator;
+    }
+    function forEachEdgeForPath(breakable, type, multi, direction, sourceData, target, callback) {
+      var fn = multi ? forEachForKeyMulti : forEachForKeySimple;
+      var found;
+      if (type !== "undirected") {
+        if (typeof sourceData["in"] !== "undefined" && direction !== "out") {
+          found = fn(breakable, sourceData["in"], target, callback);
+          if (breakable && found) return found;
+        }
+        if (typeof sourceData.out !== "undefined" && direction !== "in" && (direction || sourceData.key !== target)) {
+          found = fn(breakable, sourceData.out, target, callback);
+          if (breakable && found) return found;
+        }
+      }
+      if (type !== "directed") {
+        if (typeof sourceData.undirected !== "undefined") {
+          found = fn(breakable, sourceData.undirected, target, callback);
+          if (breakable && found) return found;
+        }
+      }
+      return;
+    }
+    function createEdgeArrayForPath(type, multi, direction, sourceData, target) {
+      var edges = [];
+      forEachEdgeForPath(false, type, multi, direction, sourceData, target, function(key) {
+        edges.push(key);
+      });
+      return edges;
+    }
+    function createEdgeIteratorForPath(type, direction, sourceData, target) {
+      var iterator = Iterator__default["default"].empty();
+      if (type !== "undirected") {
+        if (typeof sourceData["in"] !== "undefined" && direction !== "out" && target in sourceData["in"]) iterator = chain__default["default"](iterator, createIteratorForKey(sourceData["in"], target));
+        if (typeof sourceData.out !== "undefined" && direction !== "in" && target in sourceData.out && (direction || sourceData.key !== target)) iterator = chain__default["default"](iterator, createIteratorForKey(sourceData.out, target));
+      }
+      if (type !== "directed") {
+        if (typeof sourceData.undirected !== "undefined" && target in sourceData.undirected) iterator = chain__default["default"](iterator, createIteratorForKey(sourceData.undirected, target));
+      }
+      return iterator;
+    }
+    function attachEdgeArrayCreator(Class, description) {
+      var name = description.name, type = description.type, direction = description.direction;
+      Class.prototype[name] = function(source, target) {
+        if (type !== "mixed" && this.type !== "mixed" && type !== this.type) return [];
+        if (!arguments.length) return createEdgeArray(this, type);
+        if (arguments.length === 1) {
+          source = "" + source;
+          var nodeData = this._nodes.get(source);
+          if (typeof nodeData === "undefined") throw new NotFoundGraphError("Graph.".concat(name, ': could not find the "').concat(source, '" node in the graph.'));
+          return createEdgeArrayForNode(this.multi, type === "mixed" ? this.type : type, direction, nodeData);
+        }
+        if (arguments.length === 2) {
+          source = "" + source;
+          target = "" + target;
+          var sourceData = this._nodes.get(source);
+          if (!sourceData) throw new NotFoundGraphError("Graph.".concat(name, ':  could not find the "').concat(source, '" source node in the graph.'));
+          if (!this._nodes.has(target)) throw new NotFoundGraphError("Graph.".concat(name, ':  could not find the "').concat(target, '" target node in the graph.'));
+          return createEdgeArrayForPath(type, this.multi, direction, sourceData, target);
+        }
+        throw new InvalidArgumentsGraphError("Graph.".concat(name, ": too many arguments (expecting 0, 1 or 2 and got ").concat(arguments.length, ")."));
+      };
+    }
+    function attachForEachEdge(Class, description) {
+      var name = description.name, type = description.type, direction = description.direction;
+      var forEachName = "forEach" + name[0].toUpperCase() + name.slice(1, -1);
+      Class.prototype[forEachName] = function(source, target, callback) {
+        if (type !== "mixed" && this.type !== "mixed" && type !== this.type) return;
+        if (arguments.length === 1) {
+          callback = source;
+          return forEachEdge(false, this, type, callback);
+        }
+        if (arguments.length === 2) {
+          source = "" + source;
+          callback = target;
+          var nodeData = this._nodes.get(source);
+          if (typeof nodeData === "undefined") throw new NotFoundGraphError("Graph.".concat(forEachName, ': could not find the "').concat(source, '" node in the graph.'));
+          return forEachEdgeForNode(false, this.multi, type === "mixed" ? this.type : type, direction, nodeData, callback);
+        }
+        if (arguments.length === 3) {
+          source = "" + source;
+          target = "" + target;
+          var sourceData = this._nodes.get(source);
+          if (!sourceData) throw new NotFoundGraphError("Graph.".concat(forEachName, ':  could not find the "').concat(source, '" source node in the graph.'));
+          if (!this._nodes.has(target)) throw new NotFoundGraphError("Graph.".concat(forEachName, ':  could not find the "').concat(target, '" target node in the graph.'));
+          return forEachEdgeForPath(false, type, this.multi, direction, sourceData, target, callback);
+        }
+        throw new InvalidArgumentsGraphError("Graph.".concat(forEachName, ": too many arguments (expecting 1, 2 or 3 and got ").concat(arguments.length, ")."));
+      };
+      var mapName = "map" + name[0].toUpperCase() + name.slice(1);
+      Class.prototype[mapName] = function() {
+        var args = Array.prototype.slice.call(arguments);
+        var callback = args.pop();
+        var result;
+        if (args.length === 0) {
+          var length = 0;
+          if (type !== "directed") length += this.undirectedSize;
+          if (type !== "undirected") length += this.directedSize;
+          result = new Array(length);
+          var i = 0;
+          args.push(function(e, ea, s, t, sa, ta, u) {
+            result[i++] = callback(e, ea, s, t, sa, ta, u);
+          });
+        } else {
+          result = [];
+          args.push(function(e, ea, s, t, sa, ta, u) {
+            result.push(callback(e, ea, s, t, sa, ta, u));
+          });
+        }
+        this[forEachName].apply(this, args);
+        return result;
+      };
+      var filterName = "filter" + name[0].toUpperCase() + name.slice(1);
+      Class.prototype[filterName] = function() {
+        var args = Array.prototype.slice.call(arguments);
+        var callback = args.pop();
+        var result = [];
+        args.push(function(e, ea, s, t, sa, ta, u) {
+          if (callback(e, ea, s, t, sa, ta, u)) result.push(e);
+        });
+        this[forEachName].apply(this, args);
+        return result;
+      };
+      var reduceName = "reduce" + name[0].toUpperCase() + name.slice(1);
+      Class.prototype[reduceName] = function() {
+        var args = Array.prototype.slice.call(arguments);
+        if (args.length < 2 || args.length > 4) {
+          throw new InvalidArgumentsGraphError("Graph.".concat(reduceName, ": invalid number of arguments (expecting 2, 3 or 4 and got ").concat(args.length, ")."));
+        }
+        if (typeof args[args.length - 1] === "function" && typeof args[args.length - 2] !== "function") {
+          throw new InvalidArgumentsGraphError("Graph.".concat(reduceName, ": missing initial value. You must provide it because the callback takes more than one argument and we cannot infer the initial value from the first iteration, as you could with a simple array."));
+        }
+        var callback;
+        var initialValue;
+        if (args.length === 2) {
+          callback = args[0];
+          initialValue = args[1];
+          args = [];
+        } else if (args.length === 3) {
+          callback = args[1];
+          initialValue = args[2];
+          args = [args[0]];
+        } else if (args.length === 4) {
+          callback = args[2];
+          initialValue = args[3];
+          args = [args[0], args[1]];
+        }
+        var accumulator = initialValue;
+        args.push(function(e, ea, s, t, sa, ta, u) {
+          accumulator = callback(accumulator, e, ea, s, t, sa, ta, u);
+        });
+        this[forEachName].apply(this, args);
+        return accumulator;
+      };
+    }
+    function attachFindEdge(Class, description) {
+      var name = description.name, type = description.type, direction = description.direction;
+      var findEdgeName = "find" + name[0].toUpperCase() + name.slice(1, -1);
+      Class.prototype[findEdgeName] = function(source, target, callback) {
+        if (type !== "mixed" && this.type !== "mixed" && type !== this.type) return false;
+        if (arguments.length === 1) {
+          callback = source;
+          return forEachEdge(true, this, type, callback);
+        }
+        if (arguments.length === 2) {
+          source = "" + source;
+          callback = target;
+          var nodeData = this._nodes.get(source);
+          if (typeof nodeData === "undefined") throw new NotFoundGraphError("Graph.".concat(findEdgeName, ': could not find the "').concat(source, '" node in the graph.'));
+          return forEachEdgeForNode(true, this.multi, type === "mixed" ? this.type : type, direction, nodeData, callback);
+        }
+        if (arguments.length === 3) {
+          source = "" + source;
+          target = "" + target;
+          var sourceData = this._nodes.get(source);
+          if (!sourceData) throw new NotFoundGraphError("Graph.".concat(findEdgeName, ':  could not find the "').concat(source, '" source node in the graph.'));
+          if (!this._nodes.has(target)) throw new NotFoundGraphError("Graph.".concat(findEdgeName, ':  could not find the "').concat(target, '" target node in the graph.'));
+          return forEachEdgeForPath(true, type, this.multi, direction, sourceData, target, callback);
+        }
+        throw new InvalidArgumentsGraphError("Graph.".concat(findEdgeName, ": too many arguments (expecting 1, 2 or 3 and got ").concat(arguments.length, ")."));
+      };
+      var someName = "some" + name[0].toUpperCase() + name.slice(1, -1);
+      Class.prototype[someName] = function() {
+        var args = Array.prototype.slice.call(arguments);
+        var callback = args.pop();
+        args.push(function(e, ea, s, t, sa, ta, u) {
+          return callback(e, ea, s, t, sa, ta, u);
+        });
+        var found = this[findEdgeName].apply(this, args);
+        if (found) return true;
+        return false;
+      };
+      var everyName = "every" + name[0].toUpperCase() + name.slice(1, -1);
+      Class.prototype[everyName] = function() {
+        var args = Array.prototype.slice.call(arguments);
+        var callback = args.pop();
+        args.push(function(e, ea, s, t, sa, ta, u) {
+          return !callback(e, ea, s, t, sa, ta, u);
+        });
+        var found = this[findEdgeName].apply(this, args);
+        if (found) return false;
+        return true;
+      };
+    }
+    function attachEdgeIteratorCreator(Class, description) {
+      var originalName = description.name, type = description.type, direction = description.direction;
+      var name = originalName.slice(0, -1) + "Entries";
+      Class.prototype[name] = function(source, target) {
+        if (type !== "mixed" && this.type !== "mixed" && type !== this.type) return Iterator__default["default"].empty();
+        if (!arguments.length) return createEdgeIterator(this, type);
+        if (arguments.length === 1) {
+          source = "" + source;
+          var sourceData = this._nodes.get(source);
+          if (!sourceData) throw new NotFoundGraphError("Graph.".concat(name, ': could not find the "').concat(source, '" node in the graph.'));
+          return createEdgeIteratorForNode(type, direction, sourceData);
+        }
+        if (arguments.length === 2) {
+          source = "" + source;
+          target = "" + target;
+          var _sourceData = this._nodes.get(source);
+          if (!_sourceData) throw new NotFoundGraphError("Graph.".concat(name, ':  could not find the "').concat(source, '" source node in the graph.'));
+          if (!this._nodes.has(target)) throw new NotFoundGraphError("Graph.".concat(name, ':  could not find the "').concat(target, '" target node in the graph.'));
+          return createEdgeIteratorForPath(type, direction, _sourceData, target);
+        }
+        throw new InvalidArgumentsGraphError("Graph.".concat(name, ": too many arguments (expecting 0, 1 or 2 and got ").concat(arguments.length, ")."));
+      };
+    }
+    function attachEdgeIterationMethods(Graph2) {
+      EDGES_ITERATION.forEach(function(description) {
+        attachEdgeArrayCreator(Graph2, description);
+        attachForEachEdge(Graph2, description);
+        attachFindEdge(Graph2, description);
+        attachEdgeIteratorCreator(Graph2, description);
+      });
+    }
+    var NEIGHBORS_ITERATION = [{
+      name: "neighbors",
+      type: "mixed"
+    }, {
+      name: "inNeighbors",
+      type: "directed",
+      direction: "in"
+    }, {
+      name: "outNeighbors",
+      type: "directed",
+      direction: "out"
+    }, {
+      name: "inboundNeighbors",
+      type: "mixed",
+      direction: "in"
+    }, {
+      name: "outboundNeighbors",
+      type: "mixed",
+      direction: "out"
+    }, {
+      name: "directedNeighbors",
+      type: "directed"
+    }, {
+      name: "undirectedNeighbors",
+      type: "undirected"
+    }];
+    function CompositeSetWrapper() {
+      this.A = null;
+      this.B = null;
+    }
+    CompositeSetWrapper.prototype.wrap = function(set) {
+      if (this.A === null) this.A = set;
+      else if (this.B === null) this.B = set;
+    };
+    CompositeSetWrapper.prototype.has = function(key) {
+      if (this.A !== null && key in this.A) return true;
+      if (this.B !== null && key in this.B) return true;
+      return false;
+    };
+    function forEachInObjectOnce(breakable, visited, nodeData, object2, callback) {
+      for (var k in object2) {
+        var edgeData = object2[k];
+        var sourceData = edgeData.source;
+        var targetData = edgeData.target;
+        var neighborData = sourceData === nodeData ? targetData : sourceData;
+        if (visited && visited.has(neighborData.key)) continue;
+        var shouldBreak = callback(neighborData.key, neighborData.attributes);
+        if (breakable && shouldBreak) return neighborData.key;
+      }
+      return;
+    }
+    function forEachNeighbor(breakable, type, direction, nodeData, callback) {
+      if (type !== "mixed") {
+        if (type === "undirected") return forEachInObjectOnce(breakable, null, nodeData, nodeData.undirected, callback);
+        if (typeof direction === "string") return forEachInObjectOnce(breakable, null, nodeData, nodeData[direction], callback);
+      }
+      var visited = new CompositeSetWrapper();
+      var found;
+      if (type !== "undirected") {
+        if (direction !== "out") {
+          found = forEachInObjectOnce(breakable, null, nodeData, nodeData["in"], callback);
+          if (breakable && found) return found;
+          visited.wrap(nodeData["in"]);
+        }
+        if (direction !== "in") {
+          found = forEachInObjectOnce(breakable, visited, nodeData, nodeData.out, callback);
+          if (breakable && found) return found;
+          visited.wrap(nodeData.out);
+        }
+      }
+      if (type !== "directed") {
+        found = forEachInObjectOnce(breakable, visited, nodeData, nodeData.undirected, callback);
+        if (breakable && found) return found;
+      }
+      return;
+    }
+    function createNeighborArrayForNode(type, direction, nodeData) {
+      if (type !== "mixed") {
+        if (type === "undirected") return Object.keys(nodeData.undirected);
+        if (typeof direction === "string") return Object.keys(nodeData[direction]);
+      }
+      var neighbors = [];
+      forEachNeighbor(false, type, direction, nodeData, function(key) {
+        neighbors.push(key);
+      });
+      return neighbors;
+    }
+    function createDedupedObjectIterator(visited, nodeData, object2) {
+      var keys = Object.keys(object2);
+      var l = keys.length;
+      var i = 0;
+      return new Iterator__default["default"](function next() {
+        var neighborData = null;
+        do {
+          if (i >= l) {
+            if (visited) visited.wrap(object2);
+            return {
+              done: true
+            };
+          }
+          var edgeData = object2[keys[i++]];
+          var sourceData = edgeData.source;
+          var targetData = edgeData.target;
+          neighborData = sourceData === nodeData ? targetData : sourceData;
+          if (visited && visited.has(neighborData.key)) {
+            neighborData = null;
+            continue;
+          }
+        } while (neighborData === null);
+        return {
+          done: false,
+          value: {
+            neighbor: neighborData.key,
+            attributes: neighborData.attributes
+          }
+        };
+      });
+    }
+    function createNeighborIterator(type, direction, nodeData) {
+      if (type !== "mixed") {
+        if (type === "undirected") return createDedupedObjectIterator(null, nodeData, nodeData.undirected);
+        if (typeof direction === "string") return createDedupedObjectIterator(null, nodeData, nodeData[direction]);
+      }
+      var iterator = Iterator__default["default"].empty();
+      var visited = new CompositeSetWrapper();
+      if (type !== "undirected") {
+        if (direction !== "out") {
+          iterator = chain__default["default"](iterator, createDedupedObjectIterator(visited, nodeData, nodeData["in"]));
+        }
+        if (direction !== "in") {
+          iterator = chain__default["default"](iterator, createDedupedObjectIterator(visited, nodeData, nodeData.out));
+        }
+      }
+      if (type !== "directed") {
+        iterator = chain__default["default"](iterator, createDedupedObjectIterator(visited, nodeData, nodeData.undirected));
+      }
+      return iterator;
+    }
+    function attachNeighborArrayCreator(Class, description) {
+      var name = description.name, type = description.type, direction = description.direction;
+      Class.prototype[name] = function(node2) {
+        if (type !== "mixed" && this.type !== "mixed" && type !== this.type) return [];
+        node2 = "" + node2;
+        var nodeData = this._nodes.get(node2);
+        if (typeof nodeData === "undefined") throw new NotFoundGraphError("Graph.".concat(name, ': could not find the "').concat(node2, '" node in the graph.'));
+        return createNeighborArrayForNode(type === "mixed" ? this.type : type, direction, nodeData);
+      };
+    }
+    function attachForEachNeighbor(Class, description) {
+      var name = description.name, type = description.type, direction = description.direction;
+      var forEachName = "forEach" + name[0].toUpperCase() + name.slice(1, -1);
+      Class.prototype[forEachName] = function(node2, callback) {
+        if (type !== "mixed" && this.type !== "mixed" && type !== this.type) return;
+        node2 = "" + node2;
+        var nodeData = this._nodes.get(node2);
+        if (typeof nodeData === "undefined") throw new NotFoundGraphError("Graph.".concat(forEachName, ': could not find the "').concat(node2, '" node in the graph.'));
+        forEachNeighbor(false, type === "mixed" ? this.type : type, direction, nodeData, callback);
+      };
+      var mapName = "map" + name[0].toUpperCase() + name.slice(1);
+      Class.prototype[mapName] = function(node2, callback) {
+        var result = [];
+        this[forEachName](node2, function(n, a) {
+          result.push(callback(n, a));
+        });
+        return result;
+      };
+      var filterName = "filter" + name[0].toUpperCase() + name.slice(1);
+      Class.prototype[filterName] = function(node2, callback) {
+        var result = [];
+        this[forEachName](node2, function(n, a) {
+          if (callback(n, a)) result.push(n);
+        });
+        return result;
+      };
+      var reduceName = "reduce" + name[0].toUpperCase() + name.slice(1);
+      Class.prototype[reduceName] = function(node2, callback, initialValue) {
+        if (arguments.length < 3) throw new InvalidArgumentsGraphError("Graph.".concat(reduceName, ": missing initial value. You must provide it because the callback takes more than one argument and we cannot infer the initial value from the first iteration, as you could with a simple array."));
+        var accumulator = initialValue;
+        this[forEachName](node2, function(n, a) {
+          accumulator = callback(accumulator, n, a);
+        });
+        return accumulator;
+      };
+    }
+    function attachFindNeighbor(Class, description) {
+      var name = description.name, type = description.type, direction = description.direction;
+      var capitalizedSingular = name[0].toUpperCase() + name.slice(1, -1);
+      var findName = "find" + capitalizedSingular;
+      Class.prototype[findName] = function(node2, callback) {
+        if (type !== "mixed" && this.type !== "mixed" && type !== this.type) return;
+        node2 = "" + node2;
+        var nodeData = this._nodes.get(node2);
+        if (typeof nodeData === "undefined") throw new NotFoundGraphError("Graph.".concat(findName, ': could not find the "').concat(node2, '" node in the graph.'));
+        return forEachNeighbor(true, type === "mixed" ? this.type : type, direction, nodeData, callback);
+      };
+      var someName = "some" + capitalizedSingular;
+      Class.prototype[someName] = function(node2, callback) {
+        var found = this[findName](node2, callback);
+        if (found) return true;
+        return false;
+      };
+      var everyName = "every" + capitalizedSingular;
+      Class.prototype[everyName] = function(node2, callback) {
+        var found = this[findName](node2, function(n, a) {
+          return !callback(n, a);
+        });
+        if (found) return false;
+        return true;
+      };
+    }
+    function attachNeighborIteratorCreator(Class, description) {
+      var name = description.name, type = description.type, direction = description.direction;
+      var iteratorName = name.slice(0, -1) + "Entries";
+      Class.prototype[iteratorName] = function(node2) {
+        if (type !== "mixed" && this.type !== "mixed" && type !== this.type) return Iterator__default["default"].empty();
+        node2 = "" + node2;
+        var nodeData = this._nodes.get(node2);
+        if (typeof nodeData === "undefined") throw new NotFoundGraphError("Graph.".concat(iteratorName, ': could not find the "').concat(node2, '" node in the graph.'));
+        return createNeighborIterator(type === "mixed" ? this.type : type, direction, nodeData);
+      };
+    }
+    function attachNeighborIterationMethods(Graph2) {
+      NEIGHBORS_ITERATION.forEach(function(description) {
+        attachNeighborArrayCreator(Graph2, description);
+        attachForEachNeighbor(Graph2, description);
+        attachFindNeighbor(Graph2, description);
+        attachNeighborIteratorCreator(Graph2, description);
+      });
+    }
+    function forEachAdjacency(breakable, assymetric, disconnectedNodes, graph, callback) {
+      var iterator = graph._nodes.values();
+      var type = graph.type;
+      var step, sourceData, neighbor, adj, edgeData, targetData, shouldBreak;
+      while (step = iterator.next(), step.done !== true) {
+        var hasEdges = false;
+        sourceData = step.value;
+        if (type !== "undirected") {
+          adj = sourceData.out;
+          for (neighbor in adj) {
+            edgeData = adj[neighbor];
+            do {
+              targetData = edgeData.target;
+              hasEdges = true;
+              shouldBreak = callback(sourceData.key, targetData.key, sourceData.attributes, targetData.attributes, edgeData.key, edgeData.attributes, edgeData.undirected);
+              if (breakable && shouldBreak) return edgeData;
+              edgeData = edgeData.next;
+            } while (edgeData);
+          }
+        }
+        if (type !== "directed") {
+          adj = sourceData.undirected;
+          for (neighbor in adj) {
+            if (assymetric && sourceData.key > neighbor) continue;
+            edgeData = adj[neighbor];
+            do {
+              targetData = edgeData.target;
+              if (targetData.key !== neighbor) targetData = edgeData.source;
+              hasEdges = true;
+              shouldBreak = callback(sourceData.key, targetData.key, sourceData.attributes, targetData.attributes, edgeData.key, edgeData.attributes, edgeData.undirected);
+              if (breakable && shouldBreak) return edgeData;
+              edgeData = edgeData.next;
+            } while (edgeData);
+          }
+        }
+        if (disconnectedNodes && !hasEdges) {
+          shouldBreak = callback(sourceData.key, null, sourceData.attributes, null, null, null, null);
+          if (breakable && shouldBreak) return null;
+        }
+      }
+      return;
+    }
+    function serializeNode(key, data) {
+      var serialized = {
+        key
+      };
+      if (!isEmpty(data.attributes)) serialized.attributes = assign({}, data.attributes);
+      return serialized;
+    }
+    function serializeEdge(type, key, data) {
+      var serialized = {
+        key,
+        source: data.source.key,
+        target: data.target.key
+      };
+      if (!isEmpty(data.attributes)) serialized.attributes = assign({}, data.attributes);
+      if (type === "mixed" && data.undirected) serialized.undirected = true;
+      return serialized;
+    }
+    function validateSerializedNode(value) {
+      if (!isPlainObject2(value)) throw new InvalidArgumentsGraphError('Graph.import: invalid serialized node. A serialized node should be a plain object with at least a "key" property.');
+      if (!("key" in value)) throw new InvalidArgumentsGraphError("Graph.import: serialized node is missing its key.");
+      if ("attributes" in value && (!isPlainObject2(value.attributes) || value.attributes === null)) throw new InvalidArgumentsGraphError("Graph.import: invalid attributes. Attributes should be a plain object, null or omitted.");
+    }
+    function validateSerializedEdge(value) {
+      if (!isPlainObject2(value)) throw new InvalidArgumentsGraphError('Graph.import: invalid serialized edge. A serialized edge should be a plain object with at least a "source" & "target" property.');
+      if (!("source" in value)) throw new InvalidArgumentsGraphError("Graph.import: serialized edge is missing its source.");
+      if (!("target" in value)) throw new InvalidArgumentsGraphError("Graph.import: serialized edge is missing its target.");
+      if ("attributes" in value && (!isPlainObject2(value.attributes) || value.attributes === null)) throw new InvalidArgumentsGraphError("Graph.import: invalid attributes. Attributes should be a plain object, null or omitted.");
+      if ("undirected" in value && typeof value.undirected !== "boolean") throw new InvalidArgumentsGraphError("Graph.import: invalid undirectedness information. Undirected should be boolean or omitted.");
+    }
+    var INSTANCE_ID = incrementalIdStartingFromRandomByte();
+    var TYPES = /* @__PURE__ */ new Set(["directed", "undirected", "mixed"]);
+    var EMITTER_PROPS = /* @__PURE__ */ new Set(["domain", "_events", "_eventsCount", "_maxListeners"]);
+    var EDGE_ADD_METHODS = [{
+      name: function name(verb) {
+        return "".concat(verb, "Edge");
+      },
+      generateKey: true
+    }, {
+      name: function name(verb) {
+        return "".concat(verb, "DirectedEdge");
+      },
+      generateKey: true,
+      type: "directed"
+    }, {
+      name: function name(verb) {
+        return "".concat(verb, "UndirectedEdge");
+      },
+      generateKey: true,
+      type: "undirected"
+    }, {
+      name: function name(verb) {
+        return "".concat(verb, "EdgeWithKey");
+      }
+    }, {
+      name: function name(verb) {
+        return "".concat(verb, "DirectedEdgeWithKey");
+      },
+      type: "directed"
+    }, {
+      name: function name(verb) {
+        return "".concat(verb, "UndirectedEdgeWithKey");
+      },
+      type: "undirected"
+    }];
+    var DEFAULTS = {
+      allowSelfLoops: true,
+      multi: false,
+      type: "mixed"
+    };
+    function _addNode(graph, node2, attributes) {
+      if (attributes && !isPlainObject2(attributes)) throw new InvalidArgumentsGraphError('Graph.addNode: invalid attributes. Expecting an object but got "'.concat(attributes, '"'));
+      node2 = "" + node2;
+      attributes = attributes || {};
+      if (graph._nodes.has(node2)) throw new UsageGraphError('Graph.addNode: the "'.concat(node2, '" node already exist in the graph.'));
+      var data = new graph.NodeDataClass(node2, attributes);
+      graph._nodes.set(node2, data);
+      graph.emit("nodeAdded", {
+        key: node2,
+        attributes
+      });
+      return data;
+    }
+    function unsafeAddNode(graph, node2, attributes) {
+      var data = new graph.NodeDataClass(node2, attributes);
+      graph._nodes.set(node2, data);
+      graph.emit("nodeAdded", {
+        key: node2,
+        attributes
+      });
+      return data;
+    }
+    function addEdge(graph, name, mustGenerateKey, undirected, edge, source, target, attributes) {
+      if (!undirected && graph.type === "undirected") throw new UsageGraphError("Graph.".concat(name, ": you cannot add a directed edge to an undirected graph. Use the #.addEdge or #.addUndirectedEdge instead."));
+      if (undirected && graph.type === "directed") throw new UsageGraphError("Graph.".concat(name, ": you cannot add an undirected edge to a directed graph. Use the #.addEdge or #.addDirectedEdge instead."));
+      if (attributes && !isPlainObject2(attributes)) throw new InvalidArgumentsGraphError("Graph.".concat(name, ': invalid attributes. Expecting an object but got "').concat(attributes, '"'));
+      source = "" + source;
+      target = "" + target;
+      attributes = attributes || {};
+      if (!graph.allowSelfLoops && source === target) throw new UsageGraphError("Graph.".concat(name, ': source & target are the same ("').concat(source, `"), thus creating a loop explicitly forbidden by this graph 'allowSelfLoops' option set to false.`));
+      var sourceData = graph._nodes.get(source), targetData = graph._nodes.get(target);
+      if (!sourceData) throw new NotFoundGraphError("Graph.".concat(name, ': source node "').concat(source, '" not found.'));
+      if (!targetData) throw new NotFoundGraphError("Graph.".concat(name, ': target node "').concat(target, '" not found.'));
+      var eventData = {
+        key: null,
+        undirected,
+        source,
+        target,
+        attributes
+      };
+      if (mustGenerateKey) {
+        edge = graph._edgeKeyGenerator();
+      } else {
+        edge = "" + edge;
+        if (graph._edges.has(edge)) throw new UsageGraphError("Graph.".concat(name, ': the "').concat(edge, '" edge already exists in the graph.'));
+      }
+      if (!graph.multi && (undirected ? typeof sourceData.undirected[target] !== "undefined" : typeof sourceData.out[target] !== "undefined")) {
+        throw new UsageGraphError("Graph.".concat(name, ': an edge linking "').concat(source, '" to "').concat(target, `" already exists. If you really want to add multiple edges linking those nodes, you should create a multi graph by using the 'multi' option.`));
+      }
+      var edgeData = new EdgeData(undirected, edge, sourceData, targetData, attributes);
+      graph._edges.set(edge, edgeData);
+      var isSelfLoop = source === target;
+      if (undirected) {
+        sourceData.undirectedDegree++;
+        targetData.undirectedDegree++;
+        if (isSelfLoop) {
+          sourceData.undirectedLoops++;
+          graph._undirectedSelfLoopCount++;
+        }
+      } else {
+        sourceData.outDegree++;
+        targetData.inDegree++;
+        if (isSelfLoop) {
+          sourceData.directedLoops++;
+          graph._directedSelfLoopCount++;
+        }
+      }
+      if (graph.multi) edgeData.attachMulti();
+      else edgeData.attach();
+      if (undirected) graph._undirectedSize++;
+      else graph._directedSize++;
+      eventData.key = edge;
+      graph.emit("edgeAdded", eventData);
+      return edge;
+    }
+    function mergeEdge(graph, name, mustGenerateKey, undirected, edge, source, target, attributes, asUpdater) {
+      if (!undirected && graph.type === "undirected") throw new UsageGraphError("Graph.".concat(name, ": you cannot merge/update a directed edge to an undirected graph. Use the #.mergeEdge/#.updateEdge or #.addUndirectedEdge instead."));
+      if (undirected && graph.type === "directed") throw new UsageGraphError("Graph.".concat(name, ": you cannot merge/update an undirected edge to a directed graph. Use the #.mergeEdge/#.updateEdge or #.addDirectedEdge instead."));
+      if (attributes) {
+        if (asUpdater) {
+          if (typeof attributes !== "function") throw new InvalidArgumentsGraphError("Graph.".concat(name, ': invalid updater function. Expecting a function but got "').concat(attributes, '"'));
+        } else {
+          if (!isPlainObject2(attributes)) throw new InvalidArgumentsGraphError("Graph.".concat(name, ': invalid attributes. Expecting an object but got "').concat(attributes, '"'));
+        }
+      }
+      source = "" + source;
+      target = "" + target;
+      var updater;
+      if (asUpdater) {
+        updater = attributes;
+        attributes = void 0;
+      }
+      if (!graph.allowSelfLoops && source === target) throw new UsageGraphError("Graph.".concat(name, ': source & target are the same ("').concat(source, `"), thus creating a loop explicitly forbidden by this graph 'allowSelfLoops' option set to false.`));
+      var sourceData = graph._nodes.get(source);
+      var targetData = graph._nodes.get(target);
+      var edgeData;
+      var alreadyExistingEdgeData;
+      if (!mustGenerateKey) {
+        edgeData = graph._edges.get(edge);
+        if (edgeData) {
+          if (edgeData.source.key !== source || edgeData.target.key !== target) {
+            if (!undirected || edgeData.source.key !== target || edgeData.target.key !== source) {
+              throw new UsageGraphError("Graph.".concat(name, ': inconsistency detected when attempting to merge the "').concat(edge, '" edge with "').concat(source, '" source & "').concat(target, '" target vs. ("').concat(edgeData.source.key, '", "').concat(edgeData.target.key, '").'));
+            }
+          }
+          alreadyExistingEdgeData = edgeData;
+        }
+      }
+      if (!alreadyExistingEdgeData && !graph.multi && sourceData) {
+        alreadyExistingEdgeData = undirected ? sourceData.undirected[target] : sourceData.out[target];
+      }
+      if (alreadyExistingEdgeData) {
+        var info5 = [alreadyExistingEdgeData.key, false, false, false];
+        if (asUpdater ? !updater : !attributes) return info5;
+        if (asUpdater) {
+          var oldAttributes = alreadyExistingEdgeData.attributes;
+          alreadyExistingEdgeData.attributes = updater(oldAttributes);
+          graph.emit("edgeAttributesUpdated", {
+            type: "replace",
+            key: alreadyExistingEdgeData.key,
+            attributes: alreadyExistingEdgeData.attributes
+          });
+        } else {
+          assign(alreadyExistingEdgeData.attributes, attributes);
+          graph.emit("edgeAttributesUpdated", {
+            type: "merge",
+            key: alreadyExistingEdgeData.key,
+            attributes: alreadyExistingEdgeData.attributes,
+            data: attributes
+          });
+        }
+        return info5;
+      }
+      attributes = attributes || {};
+      if (asUpdater && updater) attributes = updater(attributes);
+      var eventData = {
+        key: null,
+        undirected,
+        source,
+        target,
+        attributes
+      };
+      if (mustGenerateKey) {
+        edge = graph._edgeKeyGenerator();
+      } else {
+        edge = "" + edge;
+        if (graph._edges.has(edge)) throw new UsageGraphError("Graph.".concat(name, ': the "').concat(edge, '" edge already exists in the graph.'));
+      }
+      var sourceWasAdded = false;
+      var targetWasAdded = false;
+      if (!sourceData) {
+        sourceData = unsafeAddNode(graph, source, {});
+        sourceWasAdded = true;
+        if (source === target) {
+          targetData = sourceData;
+          targetWasAdded = true;
+        }
+      }
+      if (!targetData) {
+        targetData = unsafeAddNode(graph, target, {});
+        targetWasAdded = true;
+      }
+      edgeData = new EdgeData(undirected, edge, sourceData, targetData, attributes);
+      graph._edges.set(edge, edgeData);
+      var isSelfLoop = source === target;
+      if (undirected) {
+        sourceData.undirectedDegree++;
+        targetData.undirectedDegree++;
+        if (isSelfLoop) {
+          sourceData.undirectedLoops++;
+          graph._undirectedSelfLoopCount++;
+        }
+      } else {
+        sourceData.outDegree++;
+        targetData.inDegree++;
+        if (isSelfLoop) {
+          sourceData.directedLoops++;
+          graph._directedSelfLoopCount++;
+        }
+      }
+      if (graph.multi) edgeData.attachMulti();
+      else edgeData.attach();
+      if (undirected) graph._undirectedSize++;
+      else graph._directedSize++;
+      eventData.key = edge;
+      graph.emit("edgeAdded", eventData);
+      return [edge, true, sourceWasAdded, targetWasAdded];
+    }
+    function dropEdgeFromData(graph, edgeData) {
+      graph._edges["delete"](edgeData.key);
+      var sourceData = edgeData.source, targetData = edgeData.target, attributes = edgeData.attributes;
+      var undirected = edgeData.undirected;
+      var isSelfLoop = sourceData === targetData;
+      if (undirected) {
+        sourceData.undirectedDegree--;
+        targetData.undirectedDegree--;
+        if (isSelfLoop) {
+          sourceData.undirectedLoops--;
+          graph._undirectedSelfLoopCount--;
+        }
+      } else {
+        sourceData.outDegree--;
+        targetData.inDegree--;
+        if (isSelfLoop) {
+          sourceData.directedLoops--;
+          graph._directedSelfLoopCount--;
+        }
+      }
+      if (graph.multi) edgeData.detachMulti();
+      else edgeData.detach();
+      if (undirected) graph._undirectedSize--;
+      else graph._directedSize--;
+      graph.emit("edgeDropped", {
+        key: edgeData.key,
+        attributes,
+        source: sourceData.key,
+        target: targetData.key,
+        undirected
+      });
+    }
+    var Graph = /* @__PURE__ */ (function(_EventEmitter) {
+      _inheritsLoose(Graph2, _EventEmitter);
+      function Graph2(options) {
+        var _this;
+        _this = _EventEmitter.call(this) || this;
+        options = assign({}, DEFAULTS, options);
+        if (typeof options.multi !== "boolean") throw new InvalidArgumentsGraphError(`Graph.constructor: invalid 'multi' option. Expecting a boolean but got "`.concat(options.multi, '".'));
+        if (!TYPES.has(options.type)) throw new InvalidArgumentsGraphError(`Graph.constructor: invalid 'type' option. Should be one of "mixed", "directed" or "undirected" but got "`.concat(options.type, '".'));
+        if (typeof options.allowSelfLoops !== "boolean") throw new InvalidArgumentsGraphError(`Graph.constructor: invalid 'allowSelfLoops' option. Expecting a boolean but got "`.concat(options.allowSelfLoops, '".'));
+        var NodeDataClass = options.type === "mixed" ? MixedNodeData : options.type === "directed" ? DirectedNodeData : UndirectedNodeData;
+        privateProperty(_assertThisInitialized(_this), "NodeDataClass", NodeDataClass);
+        var instancePrefix = "geid_" + INSTANCE_ID() + "_";
+        var edgeId = 0;
+        var edgeKeyGenerator = function edgeKeyGenerator2() {
+          var availableEdgeKey;
+          do {
+            availableEdgeKey = instancePrefix + edgeId++;
+          } while (_this._edges.has(availableEdgeKey));
+          return availableEdgeKey;
+        };
+        privateProperty(_assertThisInitialized(_this), "_attributes", {});
+        privateProperty(_assertThisInitialized(_this), "_nodes", /* @__PURE__ */ new Map());
+        privateProperty(_assertThisInitialized(_this), "_edges", /* @__PURE__ */ new Map());
+        privateProperty(_assertThisInitialized(_this), "_directedSize", 0);
+        privateProperty(_assertThisInitialized(_this), "_undirectedSize", 0);
+        privateProperty(_assertThisInitialized(_this), "_directedSelfLoopCount", 0);
+        privateProperty(_assertThisInitialized(_this), "_undirectedSelfLoopCount", 0);
+        privateProperty(_assertThisInitialized(_this), "_edgeKeyGenerator", edgeKeyGenerator);
+        privateProperty(_assertThisInitialized(_this), "_options", options);
+        EMITTER_PROPS.forEach(function(prop) {
+          return privateProperty(_assertThisInitialized(_this), prop, _this[prop]);
+        });
+        readOnlyProperty(_assertThisInitialized(_this), "order", function() {
+          return _this._nodes.size;
+        });
+        readOnlyProperty(_assertThisInitialized(_this), "size", function() {
+          return _this._edges.size;
+        });
+        readOnlyProperty(_assertThisInitialized(_this), "directedSize", function() {
+          return _this._directedSize;
+        });
+        readOnlyProperty(_assertThisInitialized(_this), "undirectedSize", function() {
+          return _this._undirectedSize;
+        });
+        readOnlyProperty(_assertThisInitialized(_this), "selfLoopCount", function() {
+          return _this._directedSelfLoopCount + _this._undirectedSelfLoopCount;
+        });
+        readOnlyProperty(_assertThisInitialized(_this), "directedSelfLoopCount", function() {
+          return _this._directedSelfLoopCount;
+        });
+        readOnlyProperty(_assertThisInitialized(_this), "undirectedSelfLoopCount", function() {
+          return _this._undirectedSelfLoopCount;
+        });
+        readOnlyProperty(_assertThisInitialized(_this), "multi", _this._options.multi);
+        readOnlyProperty(_assertThisInitialized(_this), "type", _this._options.type);
+        readOnlyProperty(_assertThisInitialized(_this), "allowSelfLoops", _this._options.allowSelfLoops);
+        readOnlyProperty(_assertThisInitialized(_this), "implementation", function() {
+          return "graphology";
+        });
+        return _this;
+      }
+      var _proto = Graph2.prototype;
+      _proto._resetInstanceCounters = function _resetInstanceCounters() {
+        this._directedSize = 0;
+        this._undirectedSize = 0;
+        this._directedSelfLoopCount = 0;
+        this._undirectedSelfLoopCount = 0;
+      };
+      _proto.hasNode = function hasNode(node2) {
+        return this._nodes.has("" + node2);
+      };
+      _proto.hasDirectedEdge = function hasDirectedEdge(source, target) {
+        if (this.type === "undirected") return false;
+        if (arguments.length === 1) {
+          var edge = "" + source;
+          var edgeData = this._edges.get(edge);
+          return !!edgeData && !edgeData.undirected;
+        } else if (arguments.length === 2) {
+          source = "" + source;
+          target = "" + target;
+          var nodeData = this._nodes.get(source);
+          if (!nodeData) return false;
+          return nodeData.out.hasOwnProperty(target);
+        }
+        throw new InvalidArgumentsGraphError("Graph.hasDirectedEdge: invalid arity (".concat(arguments.length, ", instead of 1 or 2). You can either ask for an edge id or for the existence of an edge between a source & a target."));
+      };
+      _proto.hasUndirectedEdge = function hasUndirectedEdge(source, target) {
+        if (this.type === "directed") return false;
+        if (arguments.length === 1) {
+          var edge = "" + source;
+          var edgeData = this._edges.get(edge);
+          return !!edgeData && edgeData.undirected;
+        } else if (arguments.length === 2) {
+          source = "" + source;
+          target = "" + target;
+          var nodeData = this._nodes.get(source);
+          if (!nodeData) return false;
+          return nodeData.undirected.hasOwnProperty(target);
+        }
+        throw new InvalidArgumentsGraphError("Graph.hasDirectedEdge: invalid arity (".concat(arguments.length, ", instead of 1 or 2). You can either ask for an edge id or for the existence of an edge between a source & a target."));
+      };
+      _proto.hasEdge = function hasEdge(source, target) {
+        if (arguments.length === 1) {
+          var edge = "" + source;
+          return this._edges.has(edge);
+        } else if (arguments.length === 2) {
+          source = "" + source;
+          target = "" + target;
+          var nodeData = this._nodes.get(source);
+          if (!nodeData) return false;
+          return typeof nodeData.out !== "undefined" && nodeData.out.hasOwnProperty(target) || typeof nodeData.undirected !== "undefined" && nodeData.undirected.hasOwnProperty(target);
+        }
+        throw new InvalidArgumentsGraphError("Graph.hasEdge: invalid arity (".concat(arguments.length, ", instead of 1 or 2). You can either ask for an edge id or for the existence of an edge between a source & a target."));
+      };
+      _proto.directedEdge = function directedEdge(source, target) {
+        if (this.type === "undirected") return;
+        source = "" + source;
+        target = "" + target;
+        if (this.multi) throw new UsageGraphError("Graph.directedEdge: this method is irrelevant with multigraphs since there might be multiple edges between source & target. See #.directedEdges instead.");
+        var sourceData = this._nodes.get(source);
+        if (!sourceData) throw new NotFoundGraphError('Graph.directedEdge: could not find the "'.concat(source, '" source node in the graph.'));
+        if (!this._nodes.has(target)) throw new NotFoundGraphError('Graph.directedEdge: could not find the "'.concat(target, '" target node in the graph.'));
+        var edgeData = sourceData.out && sourceData.out[target] || void 0;
+        if (edgeData) return edgeData.key;
+      };
+      _proto.undirectedEdge = function undirectedEdge(source, target) {
+        if (this.type === "directed") return;
+        source = "" + source;
+        target = "" + target;
+        if (this.multi) throw new UsageGraphError("Graph.undirectedEdge: this method is irrelevant with multigraphs since there might be multiple edges between source & target. See #.undirectedEdges instead.");
+        var sourceData = this._nodes.get(source);
+        if (!sourceData) throw new NotFoundGraphError('Graph.undirectedEdge: could not find the "'.concat(source, '" source node in the graph.'));
+        if (!this._nodes.has(target)) throw new NotFoundGraphError('Graph.undirectedEdge: could not find the "'.concat(target, '" target node in the graph.'));
+        var edgeData = sourceData.undirected && sourceData.undirected[target] || void 0;
+        if (edgeData) return edgeData.key;
+      };
+      _proto.edge = function edge(source, target) {
+        if (this.multi) throw new UsageGraphError("Graph.edge: this method is irrelevant with multigraphs since there might be multiple edges between source & target. See #.edges instead.");
+        source = "" + source;
+        target = "" + target;
+        var sourceData = this._nodes.get(source);
+        if (!sourceData) throw new NotFoundGraphError('Graph.edge: could not find the "'.concat(source, '" source node in the graph.'));
+        if (!this._nodes.has(target)) throw new NotFoundGraphError('Graph.edge: could not find the "'.concat(target, '" target node in the graph.'));
+        var edgeData = sourceData.out && sourceData.out[target] || sourceData.undirected && sourceData.undirected[target] || void 0;
+        if (edgeData) return edgeData.key;
+      };
+      _proto.areDirectedNeighbors = function areDirectedNeighbors(node2, neighbor) {
+        node2 = "" + node2;
+        neighbor = "" + neighbor;
+        var nodeData = this._nodes.get(node2);
+        if (!nodeData) throw new NotFoundGraphError('Graph.areDirectedNeighbors: could not find the "'.concat(node2, '" node in the graph.'));
+        if (this.type === "undirected") return false;
+        return neighbor in nodeData["in"] || neighbor in nodeData.out;
+      };
+      _proto.areOutNeighbors = function areOutNeighbors(node2, neighbor) {
+        node2 = "" + node2;
+        neighbor = "" + neighbor;
+        var nodeData = this._nodes.get(node2);
+        if (!nodeData) throw new NotFoundGraphError('Graph.areOutNeighbors: could not find the "'.concat(node2, '" node in the graph.'));
+        if (this.type === "undirected") return false;
+        return neighbor in nodeData.out;
+      };
+      _proto.areInNeighbors = function areInNeighbors(node2, neighbor) {
+        node2 = "" + node2;
+        neighbor = "" + neighbor;
+        var nodeData = this._nodes.get(node2);
+        if (!nodeData) throw new NotFoundGraphError('Graph.areInNeighbors: could not find the "'.concat(node2, '" node in the graph.'));
+        if (this.type === "undirected") return false;
+        return neighbor in nodeData["in"];
+      };
+      _proto.areUndirectedNeighbors = function areUndirectedNeighbors(node2, neighbor) {
+        node2 = "" + node2;
+        neighbor = "" + neighbor;
+        var nodeData = this._nodes.get(node2);
+        if (!nodeData) throw new NotFoundGraphError('Graph.areUndirectedNeighbors: could not find the "'.concat(node2, '" node in the graph.'));
+        if (this.type === "directed") return false;
+        return neighbor in nodeData.undirected;
+      };
+      _proto.areNeighbors = function areNeighbors(node2, neighbor) {
+        node2 = "" + node2;
+        neighbor = "" + neighbor;
+        var nodeData = this._nodes.get(node2);
+        if (!nodeData) throw new NotFoundGraphError('Graph.areNeighbors: could not find the "'.concat(node2, '" node in the graph.'));
+        if (this.type !== "undirected") {
+          if (neighbor in nodeData["in"] || neighbor in nodeData.out) return true;
+        }
+        if (this.type !== "directed") {
+          if (neighbor in nodeData.undirected) return true;
+        }
+        return false;
+      };
+      _proto.areInboundNeighbors = function areInboundNeighbors(node2, neighbor) {
+        node2 = "" + node2;
+        neighbor = "" + neighbor;
+        var nodeData = this._nodes.get(node2);
+        if (!nodeData) throw new NotFoundGraphError('Graph.areInboundNeighbors: could not find the "'.concat(node2, '" node in the graph.'));
+        if (this.type !== "undirected") {
+          if (neighbor in nodeData["in"]) return true;
+        }
+        if (this.type !== "directed") {
+          if (neighbor in nodeData.undirected) return true;
+        }
+        return false;
+      };
+      _proto.areOutboundNeighbors = function areOutboundNeighbors(node2, neighbor) {
+        node2 = "" + node2;
+        neighbor = "" + neighbor;
+        var nodeData = this._nodes.get(node2);
+        if (!nodeData) throw new NotFoundGraphError('Graph.areOutboundNeighbors: could not find the "'.concat(node2, '" node in the graph.'));
+        if (this.type !== "undirected") {
+          if (neighbor in nodeData.out) return true;
+        }
+        if (this.type !== "directed") {
+          if (neighbor in nodeData.undirected) return true;
+        }
+        return false;
+      };
+      _proto.inDegree = function inDegree(node2) {
+        node2 = "" + node2;
+        var nodeData = this._nodes.get(node2);
+        if (!nodeData) throw new NotFoundGraphError('Graph.inDegree: could not find the "'.concat(node2, '" node in the graph.'));
+        if (this.type === "undirected") return 0;
+        return nodeData.inDegree;
+      };
+      _proto.outDegree = function outDegree(node2) {
+        node2 = "" + node2;
+        var nodeData = this._nodes.get(node2);
+        if (!nodeData) throw new NotFoundGraphError('Graph.outDegree: could not find the "'.concat(node2, '" node in the graph.'));
+        if (this.type === "undirected") return 0;
+        return nodeData.outDegree;
+      };
+      _proto.directedDegree = function directedDegree(node2) {
+        node2 = "" + node2;
+        var nodeData = this._nodes.get(node2);
+        if (!nodeData) throw new NotFoundGraphError('Graph.directedDegree: could not find the "'.concat(node2, '" node in the graph.'));
+        if (this.type === "undirected") return 0;
+        return nodeData.inDegree + nodeData.outDegree;
+      };
+      _proto.undirectedDegree = function undirectedDegree(node2) {
+        node2 = "" + node2;
+        var nodeData = this._nodes.get(node2);
+        if (!nodeData) throw new NotFoundGraphError('Graph.undirectedDegree: could not find the "'.concat(node2, '" node in the graph.'));
+        if (this.type === "directed") return 0;
+        return nodeData.undirectedDegree;
+      };
+      _proto.inboundDegree = function inboundDegree(node2) {
+        node2 = "" + node2;
+        var nodeData = this._nodes.get(node2);
+        if (!nodeData) throw new NotFoundGraphError('Graph.inboundDegree: could not find the "'.concat(node2, '" node in the graph.'));
+        var degree = 0;
+        if (this.type !== "directed") {
+          degree += nodeData.undirectedDegree;
+        }
+        if (this.type !== "undirected") {
+          degree += nodeData.inDegree;
+        }
+        return degree;
+      };
+      _proto.outboundDegree = function outboundDegree(node2) {
+        node2 = "" + node2;
+        var nodeData = this._nodes.get(node2);
+        if (!nodeData) throw new NotFoundGraphError('Graph.outboundDegree: could not find the "'.concat(node2, '" node in the graph.'));
+        var degree = 0;
+        if (this.type !== "directed") {
+          degree += nodeData.undirectedDegree;
+        }
+        if (this.type !== "undirected") {
+          degree += nodeData.outDegree;
+        }
+        return degree;
+      };
+      _proto.degree = function degree(node2) {
+        node2 = "" + node2;
+        var nodeData = this._nodes.get(node2);
+        if (!nodeData) throw new NotFoundGraphError('Graph.degree: could not find the "'.concat(node2, '" node in the graph.'));
+        var degree2 = 0;
+        if (this.type !== "directed") {
+          degree2 += nodeData.undirectedDegree;
+        }
+        if (this.type !== "undirected") {
+          degree2 += nodeData.inDegree + nodeData.outDegree;
+        }
+        return degree2;
+      };
+      _proto.inDegreeWithoutSelfLoops = function inDegreeWithoutSelfLoops(node2) {
+        node2 = "" + node2;
+        var nodeData = this._nodes.get(node2);
+        if (!nodeData) throw new NotFoundGraphError('Graph.inDegreeWithoutSelfLoops: could not find the "'.concat(node2, '" node in the graph.'));
+        if (this.type === "undirected") return 0;
+        return nodeData.inDegree - nodeData.directedLoops;
+      };
+      _proto.outDegreeWithoutSelfLoops = function outDegreeWithoutSelfLoops(node2) {
+        node2 = "" + node2;
+        var nodeData = this._nodes.get(node2);
+        if (!nodeData) throw new NotFoundGraphError('Graph.outDegreeWithoutSelfLoops: could not find the "'.concat(node2, '" node in the graph.'));
+        if (this.type === "undirected") return 0;
+        return nodeData.outDegree - nodeData.directedLoops;
+      };
+      _proto.directedDegreeWithoutSelfLoops = function directedDegreeWithoutSelfLoops(node2) {
+        node2 = "" + node2;
+        var nodeData = this._nodes.get(node2);
+        if (!nodeData) throw new NotFoundGraphError('Graph.directedDegreeWithoutSelfLoops: could not find the "'.concat(node2, '" node in the graph.'));
+        if (this.type === "undirected") return 0;
+        return nodeData.inDegree + nodeData.outDegree - nodeData.directedLoops * 2;
+      };
+      _proto.undirectedDegreeWithoutSelfLoops = function undirectedDegreeWithoutSelfLoops(node2) {
+        node2 = "" + node2;
+        var nodeData = this._nodes.get(node2);
+        if (!nodeData) throw new NotFoundGraphError('Graph.undirectedDegreeWithoutSelfLoops: could not find the "'.concat(node2, '" node in the graph.'));
+        if (this.type === "directed") return 0;
+        return nodeData.undirectedDegree - nodeData.undirectedLoops * 2;
+      };
+      _proto.inboundDegreeWithoutSelfLoops = function inboundDegreeWithoutSelfLoops(node2) {
+        node2 = "" + node2;
+        var nodeData = this._nodes.get(node2);
+        if (!nodeData) throw new NotFoundGraphError('Graph.inboundDegreeWithoutSelfLoops: could not find the "'.concat(node2, '" node in the graph.'));
+        var degree = 0;
+        var loops = 0;
+        if (this.type !== "directed") {
+          degree += nodeData.undirectedDegree;
+          loops += nodeData.undirectedLoops * 2;
+        }
+        if (this.type !== "undirected") {
+          degree += nodeData.inDegree;
+          loops += nodeData.directedLoops;
+        }
+        return degree - loops;
+      };
+      _proto.outboundDegreeWithoutSelfLoops = function outboundDegreeWithoutSelfLoops(node2) {
+        node2 = "" + node2;
+        var nodeData = this._nodes.get(node2);
+        if (!nodeData) throw new NotFoundGraphError('Graph.outboundDegreeWithoutSelfLoops: could not find the "'.concat(node2, '" node in the graph.'));
+        var degree = 0;
+        var loops = 0;
+        if (this.type !== "directed") {
+          degree += nodeData.undirectedDegree;
+          loops += nodeData.undirectedLoops * 2;
+        }
+        if (this.type !== "undirected") {
+          degree += nodeData.outDegree;
+          loops += nodeData.directedLoops;
+        }
+        return degree - loops;
+      };
+      _proto.degreeWithoutSelfLoops = function degreeWithoutSelfLoops(node2) {
+        node2 = "" + node2;
+        var nodeData = this._nodes.get(node2);
+        if (!nodeData) throw new NotFoundGraphError('Graph.degreeWithoutSelfLoops: could not find the "'.concat(node2, '" node in the graph.'));
+        var degree = 0;
+        var loops = 0;
+        if (this.type !== "directed") {
+          degree += nodeData.undirectedDegree;
+          loops += nodeData.undirectedLoops * 2;
+        }
+        if (this.type !== "undirected") {
+          degree += nodeData.inDegree + nodeData.outDegree;
+          loops += nodeData.directedLoops * 2;
+        }
+        return degree - loops;
+      };
+      _proto.source = function source(edge) {
+        edge = "" + edge;
+        var data = this._edges.get(edge);
+        if (!data) throw new NotFoundGraphError('Graph.source: could not find the "'.concat(edge, '" edge in the graph.'));
+        return data.source.key;
+      };
+      _proto.target = function target(edge) {
+        edge = "" + edge;
+        var data = this._edges.get(edge);
+        if (!data) throw new NotFoundGraphError('Graph.target: could not find the "'.concat(edge, '" edge in the graph.'));
+        return data.target.key;
+      };
+      _proto.extremities = function extremities(edge) {
+        edge = "" + edge;
+        var edgeData = this._edges.get(edge);
+        if (!edgeData) throw new NotFoundGraphError('Graph.extremities: could not find the "'.concat(edge, '" edge in the graph.'));
+        return [edgeData.source.key, edgeData.target.key];
+      };
+      _proto.opposite = function opposite(node2, edge) {
+        node2 = "" + node2;
+        edge = "" + edge;
+        var data = this._edges.get(edge);
+        if (!data) throw new NotFoundGraphError('Graph.opposite: could not find the "'.concat(edge, '" edge in the graph.'));
+        var source = data.source.key;
+        var target = data.target.key;
+        if (node2 === source) return target;
+        if (node2 === target) return source;
+        throw new NotFoundGraphError('Graph.opposite: the "'.concat(node2, '" node is not attached to the "').concat(edge, '" edge (').concat(source, ", ").concat(target, ")."));
+      };
+      _proto.hasExtremity = function hasExtremity(edge, node2) {
+        edge = "" + edge;
+        node2 = "" + node2;
+        var data = this._edges.get(edge);
+        if (!data) throw new NotFoundGraphError('Graph.hasExtremity: could not find the "'.concat(edge, '" edge in the graph.'));
+        return data.source.key === node2 || data.target.key === node2;
+      };
+      _proto.isUndirected = function isUndirected(edge) {
+        edge = "" + edge;
+        var data = this._edges.get(edge);
+        if (!data) throw new NotFoundGraphError('Graph.isUndirected: could not find the "'.concat(edge, '" edge in the graph.'));
+        return data.undirected;
+      };
+      _proto.isDirected = function isDirected(edge) {
+        edge = "" + edge;
+        var data = this._edges.get(edge);
+        if (!data) throw new NotFoundGraphError('Graph.isDirected: could not find the "'.concat(edge, '" edge in the graph.'));
+        return !data.undirected;
+      };
+      _proto.isSelfLoop = function isSelfLoop(edge) {
+        edge = "" + edge;
+        var data = this._edges.get(edge);
+        if (!data) throw new NotFoundGraphError('Graph.isSelfLoop: could not find the "'.concat(edge, '" edge in the graph.'));
+        return data.source === data.target;
+      };
+      _proto.addNode = function addNode(node2, attributes) {
+        var nodeData = _addNode(this, node2, attributes);
+        return nodeData.key;
+      };
+      _proto.mergeNode = function mergeNode(node2, attributes) {
+        if (attributes && !isPlainObject2(attributes)) throw new InvalidArgumentsGraphError('Graph.mergeNode: invalid attributes. Expecting an object but got "'.concat(attributes, '"'));
+        node2 = "" + node2;
+        attributes = attributes || {};
+        var data = this._nodes.get(node2);
+        if (data) {
+          if (attributes) {
+            assign(data.attributes, attributes);
+            this.emit("nodeAttributesUpdated", {
+              type: "merge",
+              key: node2,
+              attributes: data.attributes,
+              data: attributes
+            });
+          }
+          return [node2, false];
+        }
+        data = new this.NodeDataClass(node2, attributes);
+        this._nodes.set(node2, data);
+        this.emit("nodeAdded", {
+          key: node2,
+          attributes
+        });
+        return [node2, true];
+      };
+      _proto.updateNode = function updateNode(node2, updater) {
+        if (updater && typeof updater !== "function") throw new InvalidArgumentsGraphError('Graph.updateNode: invalid updater function. Expecting a function but got "'.concat(updater, '"'));
+        node2 = "" + node2;
+        var data = this._nodes.get(node2);
+        if (data) {
+          if (updater) {
+            var oldAttributes = data.attributes;
+            data.attributes = updater(oldAttributes);
+            this.emit("nodeAttributesUpdated", {
+              type: "replace",
+              key: node2,
+              attributes: data.attributes
+            });
+          }
+          return [node2, false];
+        }
+        var attributes = updater ? updater({}) : {};
+        data = new this.NodeDataClass(node2, attributes);
+        this._nodes.set(node2, data);
+        this.emit("nodeAdded", {
+          key: node2,
+          attributes
+        });
+        return [node2, true];
+      };
+      _proto.dropNode = function dropNode(node2) {
+        node2 = "" + node2;
+        var nodeData = this._nodes.get(node2);
+        if (!nodeData) throw new NotFoundGraphError('Graph.dropNode: could not find the "'.concat(node2, '" node in the graph.'));
+        var edgeData;
+        if (this.type !== "undirected") {
+          for (var neighbor in nodeData.out) {
+            edgeData = nodeData.out[neighbor];
+            do {
+              dropEdgeFromData(this, edgeData);
+              edgeData = edgeData.next;
+            } while (edgeData);
+          }
+          for (var _neighbor in nodeData["in"]) {
+            edgeData = nodeData["in"][_neighbor];
+            do {
+              dropEdgeFromData(this, edgeData);
+              edgeData = edgeData.next;
+            } while (edgeData);
+          }
+        }
+        if (this.type !== "directed") {
+          for (var _neighbor2 in nodeData.undirected) {
+            edgeData = nodeData.undirected[_neighbor2];
+            do {
+              dropEdgeFromData(this, edgeData);
+              edgeData = edgeData.next;
+            } while (edgeData);
+          }
+        }
+        this._nodes["delete"](node2);
+        this.emit("nodeDropped", {
+          key: node2,
+          attributes: nodeData.attributes
+        });
+      };
+      _proto.dropEdge = function dropEdge(edge) {
+        var edgeData;
+        if (arguments.length > 1) {
+          var source = "" + arguments[0];
+          var target = "" + arguments[1];
+          edgeData = getMatchingEdge(this, source, target, this.type);
+          if (!edgeData) throw new NotFoundGraphError('Graph.dropEdge: could not find the "'.concat(source, '" -> "').concat(target, '" edge in the graph.'));
+        } else {
+          edge = "" + edge;
+          edgeData = this._edges.get(edge);
+          if (!edgeData) throw new NotFoundGraphError('Graph.dropEdge: could not find the "'.concat(edge, '" edge in the graph.'));
+        }
+        dropEdgeFromData(this, edgeData);
+        return this;
+      };
+      _proto.dropDirectedEdge = function dropDirectedEdge(source, target) {
+        if (arguments.length < 2) throw new UsageGraphError("Graph.dropDirectedEdge: it does not make sense to try and drop a directed edge by key. What if the edge with this key is undirected? Use #.dropEdge for this purpose instead.");
+        if (this.multi) throw new UsageGraphError("Graph.dropDirectedEdge: cannot use a {source,target} combo when dropping an edge in a MultiGraph since we cannot infer the one you want to delete as there could be multiple ones.");
+        source = "" + source;
+        target = "" + target;
+        var edgeData = getMatchingEdge(this, source, target, "directed");
+        if (!edgeData) throw new NotFoundGraphError('Graph.dropDirectedEdge: could not find a "'.concat(source, '" -> "').concat(target, '" edge in the graph.'));
+        dropEdgeFromData(this, edgeData);
+        return this;
+      };
+      _proto.dropUndirectedEdge = function dropUndirectedEdge(source, target) {
+        if (arguments.length < 2) throw new UsageGraphError("Graph.dropUndirectedEdge: it does not make sense to drop a directed edge by key. What if the edge with this key is undirected? Use #.dropEdge for this purpose instead.");
+        if (this.multi) throw new UsageGraphError("Graph.dropUndirectedEdge: cannot use a {source,target} combo when dropping an edge in a MultiGraph since we cannot infer the one you want to delete as there could be multiple ones.");
+        var edgeData = getMatchingEdge(this, source, target, "undirected");
+        if (!edgeData) throw new NotFoundGraphError('Graph.dropUndirectedEdge: could not find a "'.concat(source, '" -> "').concat(target, '" edge in the graph.'));
+        dropEdgeFromData(this, edgeData);
+        return this;
+      };
+      _proto.clear = function clear() {
+        this._edges.clear();
+        this._nodes.clear();
+        this._resetInstanceCounters();
+        this.emit("cleared");
+      };
+      _proto.clearEdges = function clearEdges() {
+        var iterator = this._nodes.values();
+        var step;
+        while (step = iterator.next(), step.done !== true) {
+          step.value.clear();
+        }
+        this._edges.clear();
+        this._resetInstanceCounters();
+        this.emit("edgesCleared");
+      };
+      _proto.getAttribute = function getAttribute(name) {
+        return this._attributes[name];
+      };
+      _proto.getAttributes = function getAttributes() {
+        return this._attributes;
+      };
+      _proto.hasAttribute = function hasAttribute(name) {
+        return this._attributes.hasOwnProperty(name);
+      };
+      _proto.setAttribute = function setAttribute(name, value) {
+        this._attributes[name] = value;
+        this.emit("attributesUpdated", {
+          type: "set",
+          attributes: this._attributes,
+          name
+        });
+        return this;
+      };
+      _proto.updateAttribute = function updateAttribute(name, updater) {
+        if (typeof updater !== "function") throw new InvalidArgumentsGraphError("Graph.updateAttribute: updater should be a function.");
+        var value = this._attributes[name];
+        this._attributes[name] = updater(value);
+        this.emit("attributesUpdated", {
+          type: "set",
+          attributes: this._attributes,
+          name
+        });
+        return this;
+      };
+      _proto.removeAttribute = function removeAttribute(name) {
+        delete this._attributes[name];
+        this.emit("attributesUpdated", {
+          type: "remove",
+          attributes: this._attributes,
+          name
+        });
+        return this;
+      };
+      _proto.replaceAttributes = function replaceAttributes(attributes) {
+        if (!isPlainObject2(attributes)) throw new InvalidArgumentsGraphError("Graph.replaceAttributes: provided attributes are not a plain object.");
+        this._attributes = attributes;
+        this.emit("attributesUpdated", {
+          type: "replace",
+          attributes: this._attributes
+        });
+        return this;
+      };
+      _proto.mergeAttributes = function mergeAttributes(attributes) {
+        if (!isPlainObject2(attributes)) throw new InvalidArgumentsGraphError("Graph.mergeAttributes: provided attributes are not a plain object.");
+        assign(this._attributes, attributes);
+        this.emit("attributesUpdated", {
+          type: "merge",
+          attributes: this._attributes,
+          data: attributes
+        });
+        return this;
+      };
+      _proto.updateAttributes = function updateAttributes(updater) {
+        if (typeof updater !== "function") throw new InvalidArgumentsGraphError("Graph.updateAttributes: provided updater is not a function.");
+        this._attributes = updater(this._attributes);
+        this.emit("attributesUpdated", {
+          type: "update",
+          attributes: this._attributes
+        });
+        return this;
+      };
+      _proto.updateEachNodeAttributes = function updateEachNodeAttributes(updater, hints) {
+        if (typeof updater !== "function") throw new InvalidArgumentsGraphError("Graph.updateEachNodeAttributes: expecting an updater function.");
+        if (hints && !validateHints(hints)) throw new InvalidArgumentsGraphError("Graph.updateEachNodeAttributes: invalid hints. Expecting an object having the following shape: {attributes?: [string]}");
+        var iterator = this._nodes.values();
+        var step, nodeData;
+        while (step = iterator.next(), step.done !== true) {
+          nodeData = step.value;
+          nodeData.attributes = updater(nodeData.key, nodeData.attributes);
+        }
+        this.emit("eachNodeAttributesUpdated", {
+          hints: hints ? hints : null
+        });
+      };
+      _proto.updateEachEdgeAttributes = function updateEachEdgeAttributes(updater, hints) {
+        if (typeof updater !== "function") throw new InvalidArgumentsGraphError("Graph.updateEachEdgeAttributes: expecting an updater function.");
+        if (hints && !validateHints(hints)) throw new InvalidArgumentsGraphError("Graph.updateEachEdgeAttributes: invalid hints. Expecting an object having the following shape: {attributes?: [string]}");
+        var iterator = this._edges.values();
+        var step, edgeData, sourceData, targetData;
+        while (step = iterator.next(), step.done !== true) {
+          edgeData = step.value;
+          sourceData = edgeData.source;
+          targetData = edgeData.target;
+          edgeData.attributes = updater(edgeData.key, edgeData.attributes, sourceData.key, targetData.key, sourceData.attributes, targetData.attributes, edgeData.undirected);
+        }
+        this.emit("eachEdgeAttributesUpdated", {
+          hints: hints ? hints : null
+        });
+      };
+      _proto.forEachAdjacencyEntry = function forEachAdjacencyEntry(callback) {
+        if (typeof callback !== "function") throw new InvalidArgumentsGraphError("Graph.forEachAdjacencyEntry: expecting a callback.");
+        forEachAdjacency(false, false, false, this, callback);
+      };
+      _proto.forEachAdjacencyEntryWithOrphans = function forEachAdjacencyEntryWithOrphans(callback) {
+        if (typeof callback !== "function") throw new InvalidArgumentsGraphError("Graph.forEachAdjacencyEntryWithOrphans: expecting a callback.");
+        forEachAdjacency(false, false, true, this, callback);
+      };
+      _proto.forEachAssymetricAdjacencyEntry = function forEachAssymetricAdjacencyEntry(callback) {
+        if (typeof callback !== "function") throw new InvalidArgumentsGraphError("Graph.forEachAssymetricAdjacencyEntry: expecting a callback.");
+        forEachAdjacency(false, true, false, this, callback);
+      };
+      _proto.forEachAssymetricAdjacencyEntryWithOrphans = function forEachAssymetricAdjacencyEntryWithOrphans(callback) {
+        if (typeof callback !== "function") throw new InvalidArgumentsGraphError("Graph.forEachAssymetricAdjacencyEntryWithOrphans: expecting a callback.");
+        forEachAdjacency(false, true, true, this, callback);
+      };
+      _proto.nodes = function nodes() {
+        if (typeof Array.from === "function") return Array.from(this._nodes.keys());
+        return take__default["default"](this._nodes.keys(), this._nodes.size);
+      };
+      _proto.forEachNode = function forEachNode(callback) {
+        if (typeof callback !== "function") throw new InvalidArgumentsGraphError("Graph.forEachNode: expecting a callback.");
+        var iterator = this._nodes.values();
+        var step, nodeData;
+        while (step = iterator.next(), step.done !== true) {
+          nodeData = step.value;
+          callback(nodeData.key, nodeData.attributes);
+        }
+      };
+      _proto.findNode = function findNode(callback) {
+        if (typeof callback !== "function") throw new InvalidArgumentsGraphError("Graph.findNode: expecting a callback.");
+        var iterator = this._nodes.values();
+        var step, nodeData;
+        while (step = iterator.next(), step.done !== true) {
+          nodeData = step.value;
+          if (callback(nodeData.key, nodeData.attributes)) return nodeData.key;
+        }
+        return;
+      };
+      _proto.mapNodes = function mapNodes(callback) {
+        if (typeof callback !== "function") throw new InvalidArgumentsGraphError("Graph.mapNode: expecting a callback.");
+        var iterator = this._nodes.values();
+        var step, nodeData;
+        var result = new Array(this.order);
+        var i = 0;
+        while (step = iterator.next(), step.done !== true) {
+          nodeData = step.value;
+          result[i++] = callback(nodeData.key, nodeData.attributes);
+        }
+        return result;
+      };
+      _proto.someNode = function someNode(callback) {
+        if (typeof callback !== "function") throw new InvalidArgumentsGraphError("Graph.someNode: expecting a callback.");
+        var iterator = this._nodes.values();
+        var step, nodeData;
+        while (step = iterator.next(), step.done !== true) {
+          nodeData = step.value;
+          if (callback(nodeData.key, nodeData.attributes)) return true;
+        }
+        return false;
+      };
+      _proto.everyNode = function everyNode(callback) {
+        if (typeof callback !== "function") throw new InvalidArgumentsGraphError("Graph.everyNode: expecting a callback.");
+        var iterator = this._nodes.values();
+        var step, nodeData;
+        while (step = iterator.next(), step.done !== true) {
+          nodeData = step.value;
+          if (!callback(nodeData.key, nodeData.attributes)) return false;
+        }
+        return true;
+      };
+      _proto.filterNodes = function filterNodes(callback) {
+        if (typeof callback !== "function") throw new InvalidArgumentsGraphError("Graph.filterNodes: expecting a callback.");
+        var iterator = this._nodes.values();
+        var step, nodeData;
+        var result = [];
+        while (step = iterator.next(), step.done !== true) {
+          nodeData = step.value;
+          if (callback(nodeData.key, nodeData.attributes)) result.push(nodeData.key);
+        }
+        return result;
+      };
+      _proto.reduceNodes = function reduceNodes(callback, initialValue) {
+        if (typeof callback !== "function") throw new InvalidArgumentsGraphError("Graph.reduceNodes: expecting a callback.");
+        if (arguments.length < 2) throw new InvalidArgumentsGraphError("Graph.reduceNodes: missing initial value. You must provide it because the callback takes more than one argument and we cannot infer the initial value from the first iteration, as you could with a simple array.");
+        var accumulator = initialValue;
+        var iterator = this._nodes.values();
+        var step, nodeData;
+        while (step = iterator.next(), step.done !== true) {
+          nodeData = step.value;
+          accumulator = callback(accumulator, nodeData.key, nodeData.attributes);
+        }
+        return accumulator;
+      };
+      _proto.nodeEntries = function nodeEntries() {
+        var iterator = this._nodes.values();
+        return new Iterator__default["default"](function() {
+          var step = iterator.next();
+          if (step.done) return step;
+          var data = step.value;
+          return {
+            value: {
+              node: data.key,
+              attributes: data.attributes
+            },
+            done: false
+          };
+        });
+      };
+      _proto["export"] = function _export() {
+        var _this2 = this;
+        var nodes = new Array(this._nodes.size);
+        var i = 0;
+        this._nodes.forEach(function(data, key) {
+          nodes[i++] = serializeNode(key, data);
+        });
+        var edges = new Array(this._edges.size);
+        i = 0;
+        this._edges.forEach(function(data, key) {
+          edges[i++] = serializeEdge(_this2.type, key, data);
+        });
+        return {
+          options: {
+            type: this.type,
+            multi: this.multi,
+            allowSelfLoops: this.allowSelfLoops
+          },
+          attributes: this.getAttributes(),
+          nodes,
+          edges
+        };
+      };
+      _proto["import"] = function _import(data) {
+        var _this3 = this;
+        var merge = arguments.length > 1 && arguments[1] !== void 0 ? arguments[1] : false;
+        if (data instanceof Graph2) {
+          data.forEachNode(function(n, a) {
+            if (merge) _this3.mergeNode(n, a);
+            else _this3.addNode(n, a);
+          });
+          data.forEachEdge(function(e, a, s, t, _sa, _ta, u) {
+            if (merge) {
+              if (u) _this3.mergeUndirectedEdgeWithKey(e, s, t, a);
+              else _this3.mergeDirectedEdgeWithKey(e, s, t, a);
+            } else {
+              if (u) _this3.addUndirectedEdgeWithKey(e, s, t, a);
+              else _this3.addDirectedEdgeWithKey(e, s, t, a);
+            }
+          });
+          return this;
+        }
+        if (!isPlainObject2(data)) throw new InvalidArgumentsGraphError("Graph.import: invalid argument. Expecting a serialized graph or, alternatively, a Graph instance.");
+        if (data.attributes) {
+          if (!isPlainObject2(data.attributes)) throw new InvalidArgumentsGraphError("Graph.import: invalid attributes. Expecting a plain object.");
+          if (merge) this.mergeAttributes(data.attributes);
+          else this.replaceAttributes(data.attributes);
+        }
+        var i, l, list4, node2, edge;
+        if (data.nodes) {
+          list4 = data.nodes;
+          if (!Array.isArray(list4)) throw new InvalidArgumentsGraphError("Graph.import: invalid nodes. Expecting an array.");
+          for (i = 0, l = list4.length; i < l; i++) {
+            node2 = list4[i];
+            validateSerializedNode(node2);
+            var _node = node2, key = _node.key, attributes = _node.attributes;
+            if (merge) this.mergeNode(key, attributes);
+            else this.addNode(key, attributes);
+          }
+        }
+        if (data.edges) {
+          var undirectedByDefault = false;
+          if (this.type === "undirected") {
+            undirectedByDefault = true;
+          }
+          list4 = data.edges;
+          if (!Array.isArray(list4)) throw new InvalidArgumentsGraphError("Graph.import: invalid edges. Expecting an array.");
+          for (i = 0, l = list4.length; i < l; i++) {
+            edge = list4[i];
+            validateSerializedEdge(edge);
+            var _edge = edge, source = _edge.source, target = _edge.target, _attributes = _edge.attributes, _edge$undirected = _edge.undirected, undirected = _edge$undirected === void 0 ? undirectedByDefault : _edge$undirected;
+            var method = void 0;
+            if ("key" in edge) {
+              method = merge ? undirected ? this.mergeUndirectedEdgeWithKey : this.mergeDirectedEdgeWithKey : undirected ? this.addUndirectedEdgeWithKey : this.addDirectedEdgeWithKey;
+              method.call(this, edge.key, source, target, _attributes);
+            } else {
+              method = merge ? undirected ? this.mergeUndirectedEdge : this.mergeDirectedEdge : undirected ? this.addUndirectedEdge : this.addDirectedEdge;
+              method.call(this, source, target, _attributes);
+            }
+          }
+        }
+        return this;
+      };
+      _proto.nullCopy = function nullCopy(options) {
+        var graph = new Graph2(assign({}, this._options, options));
+        graph.replaceAttributes(assign({}, this.getAttributes()));
+        return graph;
+      };
+      _proto.emptyCopy = function emptyCopy(options) {
+        var graph = this.nullCopy(options);
+        this._nodes.forEach(function(nodeData, key) {
+          var attributes = assign({}, nodeData.attributes);
+          nodeData = new graph.NodeDataClass(key, attributes);
+          graph._nodes.set(key, nodeData);
+        });
+        return graph;
+      };
+      _proto.copy = function copy(options) {
+        options = options || {};
+        if (typeof options.type === "string" && options.type !== this.type && options.type !== "mixed") throw new UsageGraphError('Graph.copy: cannot create an incompatible copy from "'.concat(this.type, '" type to "').concat(options.type, '" because this would mean losing information about the current graph.'));
+        if (typeof options.multi === "boolean" && options.multi !== this.multi && options.multi !== true) throw new UsageGraphError("Graph.copy: cannot create an incompatible copy by downgrading a multi graph to a simple one because this would mean losing information about the current graph.");
+        if (typeof options.allowSelfLoops === "boolean" && options.allowSelfLoops !== this.allowSelfLoops && options.allowSelfLoops !== true) throw new UsageGraphError("Graph.copy: cannot create an incompatible copy from a graph allowing self loops to one that does not because this would mean losing information about the current graph.");
+        var graph = this.emptyCopy(options);
+        var iterator = this._edges.values();
+        var step, edgeData;
+        while (step = iterator.next(), step.done !== true) {
+          edgeData = step.value;
+          addEdge(graph, "copy", false, edgeData.undirected, edgeData.key, edgeData.source.key, edgeData.target.key, assign({}, edgeData.attributes));
+        }
+        return graph;
+      };
+      _proto.toJSON = function toJSON() {
+        return this["export"]();
+      };
+      _proto.toString = function toString2() {
+        return "[object Graph]";
+      };
+      _proto.inspect = function inspect() {
+        var _this4 = this;
+        var nodes = {};
+        this._nodes.forEach(function(data, key) {
+          nodes[key] = data.attributes;
+        });
+        var edges = {}, multiIndex = {};
+        this._edges.forEach(function(data, key) {
+          var direction = data.undirected ? "--" : "->";
+          var label = "";
+          var source = data.source.key;
+          var target = data.target.key;
+          var tmp;
+          if (data.undirected && source > target) {
+            tmp = source;
+            source = target;
+            target = tmp;
+          }
+          var desc = "(".concat(source, ")").concat(direction, "(").concat(target, ")");
+          if (!key.startsWith("geid_")) {
+            label += "[".concat(key, "]: ");
+          } else if (_this4.multi) {
+            if (typeof multiIndex[desc] === "undefined") {
+              multiIndex[desc] = 0;
+            } else {
+              multiIndex[desc]++;
+            }
+            label += "".concat(multiIndex[desc], ". ");
+          }
+          label += desc;
+          edges[label] = data.attributes;
+        });
+        var dummy = {};
+        for (var k in this) {
+          if (this.hasOwnProperty(k) && !EMITTER_PROPS.has(k) && typeof this[k] !== "function" && _typeof(k) !== "symbol") dummy[k] = this[k];
+        }
+        dummy.attributes = this._attributes;
+        dummy.nodes = nodes;
+        dummy.edges = edges;
+        privateProperty(dummy, "constructor", this.constructor);
+        return dummy;
+      };
+      return Graph2;
+    })(events.EventEmitter);
+    if (typeof Symbol !== "undefined") Graph.prototype[Symbol["for"]("nodejs.util.inspect.custom")] = Graph.prototype.inspect;
+    EDGE_ADD_METHODS.forEach(function(method) {
+      ["add", "merge", "update"].forEach(function(verb) {
+        var name = method.name(verb);
+        var fn = verb === "add" ? addEdge : mergeEdge;
+        if (method.generateKey) {
+          Graph.prototype[name] = function(source, target, attributes) {
+            return fn(this, name, true, (method.type || this.type) === "undirected", null, source, target, attributes, verb === "update");
+          };
+        } else {
+          Graph.prototype[name] = function(edge, source, target, attributes) {
+            return fn(this, name, false, (method.type || this.type) === "undirected", edge, source, target, attributes, verb === "update");
+          };
+        }
+      });
+    });
+    attachNodeAttributesMethods(Graph);
+    attachEdgeAttributesMethods(Graph);
+    attachEdgeIterationMethods(Graph);
+    attachNeighborIterationMethods(Graph);
+    var DirectedGraph2 = /* @__PURE__ */ (function(_Graph) {
+      _inheritsLoose(DirectedGraph3, _Graph);
+      function DirectedGraph3(options) {
+        var finalOptions = assign({
+          type: "directed"
+        }, options);
+        if ("multi" in finalOptions && finalOptions.multi !== false) throw new InvalidArgumentsGraphError("DirectedGraph.from: inconsistent indication that the graph should be multi in given options!");
+        if (finalOptions.type !== "directed") throw new InvalidArgumentsGraphError('DirectedGraph.from: inconsistent "' + finalOptions.type + '" type in given options!');
+        return _Graph.call(this, finalOptions) || this;
+      }
+      return DirectedGraph3;
+    })(Graph);
+    var UndirectedGraph = /* @__PURE__ */ (function(_Graph2) {
+      _inheritsLoose(UndirectedGraph2, _Graph2);
+      function UndirectedGraph2(options) {
+        var finalOptions = assign({
+          type: "undirected"
+        }, options);
+        if ("multi" in finalOptions && finalOptions.multi !== false) throw new InvalidArgumentsGraphError("UndirectedGraph.from: inconsistent indication that the graph should be multi in given options!");
+        if (finalOptions.type !== "undirected") throw new InvalidArgumentsGraphError('UndirectedGraph.from: inconsistent "' + finalOptions.type + '" type in given options!');
+        return _Graph2.call(this, finalOptions) || this;
+      }
+      return UndirectedGraph2;
+    })(Graph);
+    var MultiGraph = /* @__PURE__ */ (function(_Graph3) {
+      _inheritsLoose(MultiGraph2, _Graph3);
+      function MultiGraph2(options) {
+        var finalOptions = assign({
+          multi: true
+        }, options);
+        if ("multi" in finalOptions && finalOptions.multi !== true) throw new InvalidArgumentsGraphError("MultiGraph.from: inconsistent indication that the graph should be simple in given options!");
+        return _Graph3.call(this, finalOptions) || this;
+      }
+      return MultiGraph2;
+    })(Graph);
+    var MultiDirectedGraph = /* @__PURE__ */ (function(_Graph4) {
+      _inheritsLoose(MultiDirectedGraph2, _Graph4);
+      function MultiDirectedGraph2(options) {
+        var finalOptions = assign({
+          type: "directed",
+          multi: true
+        }, options);
+        if ("multi" in finalOptions && finalOptions.multi !== true) throw new InvalidArgumentsGraphError("MultiDirectedGraph.from: inconsistent indication that the graph should be simple in given options!");
+        if (finalOptions.type !== "directed") throw new InvalidArgumentsGraphError('MultiDirectedGraph.from: inconsistent "' + finalOptions.type + '" type in given options!');
+        return _Graph4.call(this, finalOptions) || this;
+      }
+      return MultiDirectedGraph2;
+    })(Graph);
+    var MultiUndirectedGraph = /* @__PURE__ */ (function(_Graph5) {
+      _inheritsLoose(MultiUndirectedGraph2, _Graph5);
+      function MultiUndirectedGraph2(options) {
+        var finalOptions = assign({
+          type: "undirected",
+          multi: true
+        }, options);
+        if ("multi" in finalOptions && finalOptions.multi !== true) throw new InvalidArgumentsGraphError("MultiUndirectedGraph.from: inconsistent indication that the graph should be simple in given options!");
+        if (finalOptions.type !== "undirected") throw new InvalidArgumentsGraphError('MultiUndirectedGraph.from: inconsistent "' + finalOptions.type + '" type in given options!');
+        return _Graph5.call(this, finalOptions) || this;
+      }
+      return MultiUndirectedGraph2;
+    })(Graph);
+    function attachStaticFromMethod(Class) {
+      Class.from = function(data, options) {
+        var finalOptions = assign({}, data.options, options);
+        var instance = new Class(finalOptions);
+        instance["import"](data);
+        return instance;
+      };
+    }
+    attachStaticFromMethod(Graph);
+    attachStaticFromMethod(DirectedGraph2);
+    attachStaticFromMethod(UndirectedGraph);
+    attachStaticFromMethod(MultiGraph);
+    attachStaticFromMethod(MultiDirectedGraph);
+    attachStaticFromMethod(MultiUndirectedGraph);
+    Graph.Graph = Graph;
+    Graph.DirectedGraph = DirectedGraph2;
+    Graph.UndirectedGraph = UndirectedGraph;
+    Graph.MultiGraph = MultiGraph;
+    Graph.MultiDirectedGraph = MultiDirectedGraph;
+    Graph.MultiUndirectedGraph = MultiUndirectedGraph;
+    Graph.InvalidArgumentsGraphError = InvalidArgumentsGraphError;
+    Graph.NotFoundGraphError = NotFoundGraphError;
+    Graph.UsageGraphError = UsageGraphError;
+    module2.exports = Graph;
+  }
+});
+
+// node_modules/graphology-utils/is-graph.js
+var require_is_graph = __commonJS({
+  "node_modules/graphology-utils/is-graph.js"(exports2, module2) {
+    module2.exports = function isGraph(value) {
+      return value !== null && typeof value === "object" && typeof value.addUndirectedEdgeWithKey === "function" && typeof value.dropNode === "function" && typeof value.multi === "boolean";
+    };
+  }
+});
+
+// node_modules/obliterator/foreach.js
+var require_foreach = __commonJS({
+  "node_modules/obliterator/foreach.js"(exports2, module2) {
+    var support = require_support();
+    var ARRAY_BUFFER_SUPPORT = support.ARRAY_BUFFER_SUPPORT;
+    var SYMBOL_SUPPORT = support.SYMBOL_SUPPORT;
+    module2.exports = function forEach(iterable, callback) {
+      var iterator, k, i, l, s;
+      if (!iterable) throw new Error("obliterator/forEach: invalid iterable.");
+      if (typeof callback !== "function")
+        throw new Error("obliterator/forEach: expecting a callback.");
+      if (Array.isArray(iterable) || ARRAY_BUFFER_SUPPORT && ArrayBuffer.isView(iterable) || typeof iterable === "string" || iterable.toString() === "[object Arguments]") {
+        for (i = 0, l = iterable.length; i < l; i++) callback(iterable[i], i);
+        return;
+      }
+      if (typeof iterable.forEach === "function") {
+        iterable.forEach(callback);
+        return;
+      }
+      if (SYMBOL_SUPPORT && Symbol.iterator in iterable && typeof iterable.next !== "function") {
+        iterable = iterable[Symbol.iterator]();
+      }
+      if (typeof iterable.next === "function") {
+        iterator = iterable;
+        i = 0;
+        while (s = iterator.next(), s.done !== true) {
+          callback(s.value, i);
+          i++;
+        }
+        return;
+      }
+      for (k in iterable) {
+        if (iterable.hasOwnProperty(k)) {
+          callback(iterable[k], k);
+        }
+      }
+      return;
+    };
+  }
+});
+
+// node_modules/mnemonist/utils/typed-arrays.js
+var require_typed_arrays = __commonJS({
+  "node_modules/mnemonist/utils/typed-arrays.js"(exports2) {
+    var MAX_8BIT_INTEGER = Math.pow(2, 8) - 1;
+    var MAX_16BIT_INTEGER = Math.pow(2, 16) - 1;
+    var MAX_32BIT_INTEGER = Math.pow(2, 32) - 1;
+    var MAX_SIGNED_8BIT_INTEGER = Math.pow(2, 7) - 1;
+    var MAX_SIGNED_16BIT_INTEGER = Math.pow(2, 15) - 1;
+    var MAX_SIGNED_32BIT_INTEGER = Math.pow(2, 31) - 1;
+    exports2.getPointerArray = function(size) {
+      var maxIndex = size - 1;
+      if (maxIndex <= MAX_8BIT_INTEGER)
+        return Uint8Array;
+      if (maxIndex <= MAX_16BIT_INTEGER)
+        return Uint16Array;
+      if (maxIndex <= MAX_32BIT_INTEGER)
+        return Uint32Array;
+      throw new Error("mnemonist: Pointer Array of size > 4294967295 is not supported.");
+    };
+    exports2.getSignedPointerArray = function(size) {
+      var maxIndex = size - 1;
+      if (maxIndex <= MAX_SIGNED_8BIT_INTEGER)
+        return Int8Array;
+      if (maxIndex <= MAX_SIGNED_16BIT_INTEGER)
+        return Int16Array;
+      if (maxIndex <= MAX_SIGNED_32BIT_INTEGER)
+        return Int32Array;
+      return Float64Array;
+    };
+    exports2.getNumberType = function(value) {
+      if (value === (value | 0)) {
+        if (Math.sign(value) === -1) {
+          if (value <= 127 && value >= -128)
+            return Int8Array;
+          if (value <= 32767 && value >= -32768)
+            return Int16Array;
+          return Int32Array;
+        } else {
+          if (value <= 255)
+            return Uint8Array;
+          if (value <= 65535)
+            return Uint16Array;
+          return Uint32Array;
+        }
+      }
+      return Float64Array;
+    };
+    var TYPE_PRIORITY = {
+      Uint8Array: 1,
+      Int8Array: 2,
+      Uint16Array: 3,
+      Int16Array: 4,
+      Uint32Array: 5,
+      Int32Array: 6,
+      Float32Array: 7,
+      Float64Array: 8
+    };
+    exports2.getMinimalRepresentation = function(array2, getter) {
+      var maxType = null, maxPriority = 0, p, t, v, i, l;
+      for (i = 0, l = array2.length; i < l; i++) {
+        v = getter ? getter(array2[i]) : array2[i];
+        t = exports2.getNumberType(v);
+        p = TYPE_PRIORITY[t.name];
+        if (p > maxPriority) {
+          maxPriority = p;
+          maxType = t;
+        }
+      }
+      return maxType;
+    };
+    exports2.isTypedArray = function(value) {
+      return typeof ArrayBuffer !== "undefined" && ArrayBuffer.isView(value);
+    };
+    exports2.concat = function() {
+      var length = 0, i, o, l;
+      for (i = 0, l = arguments.length; i < l; i++)
+        length += arguments[i].length;
+      var array2 = new arguments[0].constructor(length);
+      for (i = 0, o = 0; i < l; i++) {
+        array2.set(arguments[i], o);
+        o += arguments[i].length;
+      }
+      return array2;
+    };
+    exports2.indices = function(length) {
+      var PointerArray = exports2.getPointerArray(length);
+      var array2 = new PointerArray(length);
+      for (var i = 0; i < length; i++)
+        array2[i] = i;
+      return array2;
+    };
+  }
+});
+
+// node_modules/mnemonist/utils/iterables.js
+var require_iterables = __commonJS({
+  "node_modules/mnemonist/utils/iterables.js"(exports2) {
+    var forEach = require_foreach();
+    var typed = require_typed_arrays();
+    function isArrayLike(target) {
+      return Array.isArray(target) || typed.isTypedArray(target);
+    }
+    function guessLength(target) {
+      if (typeof target.length === "number")
+        return target.length;
+      if (typeof target.size === "number")
+        return target.size;
+      return;
+    }
+    function toArray(target) {
+      var l = guessLength(target);
+      var array2 = typeof l === "number" ? new Array(l) : [];
+      var i = 0;
+      forEach(target, function(value) {
+        array2[i++] = value;
+      });
+      return array2;
+    }
+    function toArrayWithIndices(target) {
+      var l = guessLength(target);
+      var IndexArray = typeof l === "number" ? typed.getPointerArray(l) : Array;
+      var array2 = typeof l === "number" ? new Array(l) : [];
+      var indices = typeof l === "number" ? new IndexArray(l) : [];
+      var i = 0;
+      forEach(target, function(value) {
+        array2[i] = value;
+        indices[i] = i++;
+      });
+      return [array2, indices];
+    }
+    exports2.isArrayLike = isArrayLike;
+    exports2.guessLength = guessLength;
+    exports2.toArray = toArray;
+    exports2.toArrayWithIndices = toArrayWithIndices;
+  }
+});
+
+// node_modules/mnemonist/fixed-deque.js
+var require_fixed_deque = __commonJS({
+  "node_modules/mnemonist/fixed-deque.js"(exports2, module2) {
+    var iterables = require_iterables();
+    var Iterator = require_iterator();
+    function FixedDeque(ArrayClass, capacity) {
+      if (arguments.length < 2)
+        throw new Error("mnemonist/fixed-deque: expecting an Array class and a capacity.");
+      if (typeof capacity !== "number" || capacity <= 0)
+        throw new Error("mnemonist/fixed-deque: `capacity` should be a positive number.");
+      this.ArrayClass = ArrayClass;
+      this.capacity = capacity;
+      this.items = new ArrayClass(this.capacity);
+      this.clear();
+    }
+    FixedDeque.prototype.clear = function() {
+      this.start = 0;
+      this.size = 0;
+    };
+    FixedDeque.prototype.push = function(item) {
+      if (this.size === this.capacity)
+        throw new Error("mnemonist/fixed-deque.push: deque capacity (" + this.capacity + ") exceeded!");
+      var index2 = this.start + this.size;
+      if (index2 >= this.capacity)
+        index2 -= this.capacity;
+      this.items[index2] = item;
+      return ++this.size;
+    };
+    FixedDeque.prototype.unshift = function(item) {
+      if (this.size === this.capacity)
+        throw new Error("mnemonist/fixed-deque.unshift: deque capacity (" + this.capacity + ") exceeded!");
+      var index2 = this.start - 1;
+      if (this.start === 0)
+        index2 = this.capacity - 1;
+      this.items[index2] = item;
+      this.start = index2;
+      return ++this.size;
+    };
+    FixedDeque.prototype.pop = function() {
+      if (this.size === 0)
+        return;
+      this.size--;
+      var index2 = this.start + this.size;
+      if (index2 >= this.capacity)
+        index2 -= this.capacity;
+      return this.items[index2];
+    };
+    FixedDeque.prototype.shift = function() {
+      if (this.size === 0)
+        return;
+      var index2 = this.start;
+      this.size--;
+      this.start++;
+      if (this.start === this.capacity)
+        this.start = 0;
+      return this.items[index2];
+    };
+    FixedDeque.prototype.peekFirst = function() {
+      if (this.size === 0)
+        return;
+      return this.items[this.start];
+    };
+    FixedDeque.prototype.peekLast = function() {
+      if (this.size === 0)
+        return;
+      var index2 = this.start + this.size - 1;
+      if (index2 >= this.capacity)
+        index2 -= this.capacity;
+      return this.items[index2];
+    };
+    FixedDeque.prototype.get = function(index2) {
+      if (this.size === 0 || index2 >= this.capacity)
+        return;
+      index2 = this.start + index2;
+      if (index2 >= this.capacity)
+        index2 -= this.capacity;
+      return this.items[index2];
+    };
+    FixedDeque.prototype.forEach = function(callback, scope) {
+      scope = arguments.length > 1 ? scope : this;
+      var c = this.capacity, l = this.size, i = this.start, j = 0;
+      while (j < l) {
+        callback.call(scope, this.items[i], j, this);
+        i++;
+        j++;
+        if (i === c)
+          i = 0;
+      }
+    };
+    FixedDeque.prototype.toArray = function() {
+      var offset = this.start + this.size;
+      if (offset < this.capacity)
+        return this.items.slice(this.start, offset);
+      var array2 = new this.ArrayClass(this.size), c = this.capacity, l = this.size, i = this.start, j = 0;
+      while (j < l) {
+        array2[j] = this.items[i];
+        i++;
+        j++;
+        if (i === c)
+          i = 0;
+      }
+      return array2;
+    };
+    FixedDeque.prototype.values = function() {
+      var items = this.items, c = this.capacity, l = this.size, i = this.start, j = 0;
+      return new Iterator(function() {
+        if (j >= l)
+          return {
+            done: true
+          };
+        var value = items[i];
+        i++;
+        j++;
+        if (i === c)
+          i = 0;
+        return {
+          value,
+          done: false
+        };
+      });
+    };
+    FixedDeque.prototype.entries = function() {
+      var items = this.items, c = this.capacity, l = this.size, i = this.start, j = 0;
+      return new Iterator(function() {
+        if (j >= l)
+          return {
+            done: true
+          };
+        var value = items[i];
+        i++;
+        if (i === c)
+          i = 0;
+        return {
+          value: [j++, value],
+          done: false
+        };
+      });
+    };
+    if (typeof Symbol !== "undefined")
+      FixedDeque.prototype[Symbol.iterator] = FixedDeque.prototype.values;
+    FixedDeque.prototype.inspect = function() {
+      var array2 = this.toArray();
+      array2.type = this.ArrayClass.name;
+      array2.capacity = this.capacity;
+      Object.defineProperty(array2, "constructor", {
+        value: FixedDeque,
+        enumerable: false
+      });
+      return array2;
+    };
+    if (typeof Symbol !== "undefined")
+      FixedDeque.prototype[Symbol.for("nodejs.util.inspect.custom")] = FixedDeque.prototype.inspect;
+    FixedDeque.from = function(iterable, ArrayClass, capacity) {
+      if (arguments.length < 3) {
+        capacity = iterables.guessLength(iterable);
+        if (typeof capacity !== "number")
+          throw new Error("mnemonist/fixed-deque.from: could not guess iterable length. Please provide desired capacity as last argument.");
+      }
+      var deque = new FixedDeque(ArrayClass, capacity);
+      if (iterables.isArrayLike(iterable)) {
+        var i, l;
+        for (i = 0, l = iterable.length; i < l; i++)
+          deque.items[i] = iterable[i];
+        deque.size = l;
+        return deque;
+      }
+      iterables.forEach(iterable, function(value) {
+        deque.push(value);
+      });
+      return deque;
+    };
+    module2.exports = FixedDeque;
+  }
+});
+
+// node_modules/graphology-indices/bfs-queue.js
+var require_bfs_queue = __commonJS({
+  "node_modules/graphology-indices/bfs-queue.js"(exports2, module2) {
+    var FixedDeque = require_fixed_deque();
+    function BFSQueue(graph) {
+      this.graph = graph;
+      this.queue = new FixedDeque(Array, graph.order);
+      this.seen = /* @__PURE__ */ new Set();
+      this.size = 0;
+    }
+    BFSQueue.prototype.hasAlreadySeenEverything = function() {
+      return this.seen.size === this.graph.order;
+    };
+    BFSQueue.prototype.countUnseenNodes = function() {
+      return this.graph.order - this.seen.size;
+    };
+    BFSQueue.prototype.forEachNodeYetUnseen = function(callback) {
+      var seen = this.seen;
+      var graph = this.graph;
+      graph.someNode(function(node2, attr) {
+        if (seen.size === graph.order) return true;
+        if (seen.has(node2)) return false;
+        var shouldBreak = callback(node2, attr);
+        if (shouldBreak) return true;
+        return false;
+      });
+    };
+    BFSQueue.prototype.has = function(node2) {
+      return this.seen.has(node2);
+    };
+    BFSQueue.prototype.push = function(node2) {
+      var seenSizeBefore = this.seen.size;
+      this.seen.add(node2);
+      if (seenSizeBefore === this.seen.size) return false;
+      this.queue.push(node2);
+      this.size++;
+      return true;
+    };
+    BFSQueue.prototype.pushWith = function(node2, item) {
+      var seenSizeBefore = this.seen.size;
+      this.seen.add(node2);
+      if (seenSizeBefore === this.seen.size) return false;
+      this.queue.push(item);
+      this.size++;
+      return true;
+    };
+    BFSQueue.prototype.shift = function() {
+      var item = this.queue.shift();
+      this.size = this.queue.size;
+      return item;
+    };
+    module2.exports = BFSQueue;
+  }
+});
+
+// node_modules/graphology-traversal/utils.js
+var require_utils5 = __commonJS({
+  "node_modules/graphology-traversal/utils.js"(exports2) {
+    function TraversalRecord(node2, attr, depth) {
+      this.node = node2;
+      this.attributes = attr;
+      this.depth = depth;
+    }
+    function capitalize(string4) {
+      return string4[0].toUpperCase() + string4.slice(1);
+    }
+    exports2.TraversalRecord = TraversalRecord;
+    exports2.capitalize = capitalize;
+  }
+});
+
+// node_modules/graphology-traversal/bfs.js
+var require_bfs = __commonJS({
+  "node_modules/graphology-traversal/bfs.js"(exports2) {
+    var isGraph = require_is_graph();
+    var BFSQueue = require_bfs_queue();
+    var utils = require_utils5();
+    var TraversalRecord = utils.TraversalRecord;
+    var capitalize = utils.capitalize;
+    function abstractBfs(graph, startingNode, callback, options) {
+      options = options || {};
+      if (!isGraph(graph))
+        throw new Error(
+          "graphology-traversal/bfs: expecting a graphology instance."
+        );
+      if (typeof callback !== "function")
+        throw new Error(
+          "graphology-traversal/bfs: given callback is not a function."
+        );
+      if (graph.order === 0) return;
+      var queue = new BFSQueue(graph);
+      var forEachNeighbor = graph["forEach" + capitalize(options.mode || "outbound") + "Neighbor"].bind(
+        graph
+      );
+      var forEachNode;
+      if (startingNode === null) {
+        forEachNode = queue.forEachNodeYetUnseen.bind(queue);
+      } else {
+        forEachNode = function(fn) {
+          startingNode = "" + startingNode;
+          fn(startingNode, graph.getNodeAttributes(startingNode));
+        };
+      }
+      var record, stop;
+      function visit2(neighbor, attr) {
+        queue.pushWith(
+          neighbor,
+          new TraversalRecord(neighbor, attr, record.depth + 1)
+        );
+      }
+      forEachNode(function(node2, attr) {
+        queue.pushWith(node2, new TraversalRecord(node2, attr, 0));
+        while (queue.size !== 0) {
+          record = queue.shift();
+          stop = callback(record.node, record.attributes, record.depth);
+          if (stop === true) continue;
+          forEachNeighbor(record.node, visit2);
+        }
+      });
+    }
+    exports2.bfs = function(graph, callback, options) {
+      return abstractBfs(graph, null, callback, options);
+    };
+    exports2.bfsFromNode = abstractBfs;
+  }
+});
+
+// node_modules/graphology-indices/dfs-stack.js
+var require_dfs_stack = __commonJS({
+  "node_modules/graphology-indices/dfs-stack.js"(exports2, module2) {
+    function DFSStack(graph) {
+      this.graph = graph;
+      this.stack = new Array(graph.order);
+      this.seen = /* @__PURE__ */ new Set();
+      this.size = 0;
+    }
+    DFSStack.prototype.hasAlreadySeenEverything = function() {
+      return this.seen.size === this.graph.order;
+    };
+    DFSStack.prototype.countUnseenNodes = function() {
+      return this.graph.order - this.seen.size;
+    };
+    DFSStack.prototype.forEachNodeYetUnseen = function(callback) {
+      var seen = this.seen;
+      var graph = this.graph;
+      graph.someNode(function(node2, attr) {
+        if (seen.size === graph.order) return true;
+        if (seen.has(node2)) return false;
+        var shouldBreak = callback(node2, attr);
+        if (shouldBreak) return true;
+        return false;
+      });
+    };
+    DFSStack.prototype.has = function(node2) {
+      return this.seen.has(node2);
+    };
+    DFSStack.prototype.push = function(node2) {
+      var seenSizeBefore = this.seen.size;
+      this.seen.add(node2);
+      if (seenSizeBefore === this.seen.size) return false;
+      this.stack[this.size++] = node2;
+      return true;
+    };
+    DFSStack.prototype.pushWith = function(node2, item) {
+      var seenSizeBefore = this.seen.size;
+      this.seen.add(node2);
+      if (seenSizeBefore === this.seen.size) return false;
+      this.stack[this.size++] = item;
+      return true;
+    };
+    DFSStack.prototype.pop = function() {
+      if (this.size === 0) return;
+      return this.stack[--this.size];
+    };
+    module2.exports = DFSStack;
+  }
+});
+
+// node_modules/graphology-traversal/dfs.js
+var require_dfs = __commonJS({
+  "node_modules/graphology-traversal/dfs.js"(exports2) {
+    var isGraph = require_is_graph();
+    var DFSStack = require_dfs_stack();
+    var utils = require_utils5();
+    var TraversalRecord = utils.TraversalRecord;
+    var capitalize = utils.capitalize;
+    function abstractDfs(graph, startingNode, callback, options) {
+      options = options || {};
+      if (!isGraph(graph))
+        throw new Error(
+          "graphology-traversal/dfs: expecting a graphology instance."
+        );
+      if (typeof callback !== "function")
+        throw new Error(
+          "graphology-traversal/dfs: given callback is not a function."
+        );
+      if (graph.order === 0) return;
+      var stack = new DFSStack(graph);
+      var forEachNeighbor = graph["forEach" + capitalize(options.mode || "outbound") + "Neighbor"].bind(
+        graph
+      );
+      var forEachNode;
+      if (startingNode === null) {
+        forEachNode = stack.forEachNodeYetUnseen.bind(stack);
+      } else {
+        forEachNode = function(fn) {
+          startingNode = "" + startingNode;
+          fn(startingNode, graph.getNodeAttributes(startingNode));
+        };
+      }
+      var record, stop;
+      function visit2(neighbor, attr) {
+        stack.pushWith(
+          neighbor,
+          new TraversalRecord(neighbor, attr, record.depth + 1)
+        );
+      }
+      forEachNode(function(node2, attr) {
+        stack.pushWith(node2, new TraversalRecord(node2, attr, 0));
+        while (stack.size !== 0) {
+          record = stack.pop();
+          stop = callback(record.node, record.attributes, record.depth);
+          if (stop === true) continue;
+          forEachNeighbor(record.node, visit2);
+        }
+      });
+    }
+    exports2.dfs = function(graph, callback, options) {
+      return abstractDfs(graph, null, callback, options);
+    };
+    exports2.dfsFromNode = abstractDfs;
+  }
+});
+
+// node_modules/graphology-traversal/index.js
+var require_graphology_traversal = __commonJS({
+  "node_modules/graphology-traversal/index.js"(exports2) {
+    var bfsModule = require_bfs();
+    var dfsModule = require_dfs();
+    exports2.bfs = bfsModule.bfs;
+    exports2.bfsFromNode = bfsModule.bfsFromNode;
+    exports2.dfs = dfsModule.dfs;
+    exports2.dfsFromNode = dfsModule.dfsFromNode;
+  }
+});
+
+// node_modules/graphology-dag/has-cycle.js
+var require_has_cycle = __commonJS({
+  "node_modules/graphology-dag/has-cycle.js"(exports2, module2) {
+    var isGraph = require_is_graph();
+    var WHITE = void 0;
+    var GREY = 0;
+    var BLACK = 1;
+    module2.exports = function hasCycle(graph) {
+      if (!isGraph(graph))
+        throw new Error(
+          "graphology-dag/has-cycle: the given graph is not a valid graphology instance."
+        );
+      if (graph.size === 0) return false;
+      if (graph.selfLoopCount !== 0) return true;
+      const labels = {};
+      const stack = [];
+      function neighborCallback(neighbor) {
+        const neighborLabel = labels[neighbor];
+        if (neighborLabel === WHITE) stack.push(neighbor);
+        else if (neighborLabel === GREY) return true;
+        return false;
+      }
+      return graph.someNode((node2) => {
+        if (labels[node2] === BLACK) return false;
+        stack.push(node2);
+        while (stack.length !== 0) {
+          const current = stack[stack.length - 1];
+          const currentLabel = labels[current];
+          if (currentLabel !== GREY) {
+            labels[current] = GREY;
+            const shouldStop = graph.someOutboundNeighbor(
+              current,
+              neighborCallback
+            );
+            if (shouldStop) return true;
+          } else if (currentLabel === GREY) {
+            stack.pop();
+            labels[current] = BLACK;
+          }
+        }
+        return false;
+      });
+    };
+  }
+});
+
+// node_modules/graphology-dag/will-create-cycle.js
+var require_will_create_cycle = __commonJS({
+  "node_modules/graphology-dag/will-create-cycle.js"(exports2, module2) {
+    var isGraph = require_is_graph();
+    module2.exports = function willCreateCycle(graph, source, target) {
+      if (!isGraph(graph))
+        throw new Error(
+          "graphology-dag/will-create-cycle: the given graph is not a valid graphology instance."
+        );
+      source = "" + source;
+      target = "" + target;
+      if (source === target) return true;
+      if (!graph.hasNode(source) || !graph.hasNode(target)) return false;
+      if (graph.hasDirectedEdge(source, target)) return false;
+      if (graph.hasDirectedEdge(target, source)) return true;
+      const stack = graph.outNeighbors(target);
+      function push2(neighbor) {
+        stack.push(neighbor);
+      }
+      while (stack.length !== 0) {
+        const node2 = stack.pop();
+        if (node2 === source) return true;
+        graph.forEachOutNeighbor(node2, push2);
+      }
+      return false;
+    };
+  }
+});
+
+// node_modules/graphology-dag/topological-sort.js
+var require_topological_sort = __commonJS({
+  "node_modules/graphology-dag/topological-sort.js"(exports2) {
+    var isGraph = require_is_graph();
+    var FixedDeque = require_fixed_deque();
+    function simpleInDegree(graph, node2) {
+      let degree = 0;
+      graph.forEachInNeighbor(node2, () => {
+        degree++;
+      });
+      return degree;
+    }
+    function forEachNodeInTopologicalOrder(graph, callback) {
+      if (!isGraph(graph))
+        throw new Error(
+          "graphology-dag/topological-sort: the given graph is not a valid graphology instance."
+        );
+      if (graph.type === "undirected" || graph.undirectedSize !== 0)
+        throw new Error(
+          "graphology-dag/topological-sort: cannot work if graph is not directed."
+        );
+      if (graph.order === 0) return;
+      const queue = new FixedDeque(Array, graph.order);
+      const inDegrees = {};
+      let total = 0;
+      graph.forEachNode((node2, attr) => {
+        const inDegree = graph.multi ? simpleInDegree(graph, node2) : graph.inDegree(node2);
+        if (inDegree === 0) {
+          queue.push([node2, attr, 0]);
+        } else {
+          inDegrees[node2] = inDegree;
+          total += inDegree;
+        }
+      });
+      let currentGeneration = 0;
+      function neighborCallback(neighbor, attr) {
+        const neighborInDegree = --inDegrees[neighbor];
+        total--;
+        if (neighborInDegree === 0)
+          queue.push([neighbor, attr, currentGeneration + 1]);
+        inDegrees[neighbor] = neighborInDegree;
+      }
+      while (queue.size !== 0) {
+        const [node2, attr, gen] = queue.shift();
+        currentGeneration = gen;
+        callback(node2, attr, gen);
+        graph.forEachOutNeighbor(node2, neighborCallback);
+      }
+      if (total !== 0)
+        throw new Error(
+          "graphology-dag/topological-sort: given graph is not acyclic."
+        );
+    }
+    function topologicalSort2(graph) {
+      if (!isGraph(graph))
+        throw new Error(
+          "graphology-dag/topological-sort: the given graph is not a valid graphology instance."
+        );
+      const sortedNodes = new Array(graph.order);
+      let i = 0;
+      forEachNodeInTopologicalOrder(graph, (node2) => {
+        sortedNodes[i++] = node2;
+      });
+      return sortedNodes;
+    }
+    function forEachTopologicalGeneration(graph, callback) {
+      if (!isGraph(graph))
+        throw new Error(
+          "graphology-dag/topological-generations: the given graph is not a valid graphology instance."
+        );
+      if (graph.order === 0) return;
+      let lastGenLevel = 0;
+      let lastGen = [];
+      forEachNodeInTopologicalOrder(graph, (node2, _, gen) => {
+        if (gen > lastGenLevel) {
+          callback(lastGen);
+          lastGenLevel = gen;
+          lastGen = [];
+        }
+        lastGen.push(node2);
+      });
+      callback(lastGen);
+    }
+    function topologicalGenerations(graph) {
+      if (!isGraph(graph))
+        throw new Error(
+          "graphology-dag/topological-generations: the given graph is not a valid graphology instance."
+        );
+      const generations = [];
+      forEachTopologicalGeneration(graph, (generation) => {
+        generations.push(generation);
+      });
+      return generations;
+    }
+    exports2.topologicalSort = topologicalSort2;
+    exports2.forEachNodeInTopologicalOrder = forEachNodeInTopologicalOrder;
+    exports2.topologicalGenerations = topologicalGenerations;
+    exports2.forEachTopologicalGeneration = forEachTopologicalGeneration;
+  }
+});
+
+// node_modules/graphology-dag/index.js
+var require_graphology_dag = __commonJS({
+  "node_modules/graphology-dag/index.js"(exports2) {
+    exports2.hasCycle = require_has_cycle();
+    exports2.willCreateCycle = require_will_create_cycle();
+    var sort = require_topological_sort();
+    exports2.forEachNodeInTopologicalOrder = sort.forEachNodeInTopologicalOrder;
+    exports2.topologicalSort = sort.topologicalSort;
+    exports2.topologicalGenerations = sort.topologicalGenerations;
+    exports2.forEachTopologicalGeneration = sort.forEachTopologicalGeneration;
+  }
+});
+
+// node_modules/extend/index.js
+var require_extend = __commonJS({
+  "node_modules/extend/index.js"(exports2, module2) {
+    "use strict";
+    var hasOwn = Object.prototype.hasOwnProperty;
+    var toStr = Object.prototype.toString;
+    var defineProperty = Object.defineProperty;
+    var gOPD = Object.getOwnPropertyDescriptor;
+    var isArray = function isArray2(arr) {
+      if (typeof Array.isArray === "function") {
+        return Array.isArray(arr);
+      }
+      return toStr.call(arr) === "[object Array]";
+    };
+    var isPlainObject2 = function isPlainObject3(obj) {
+      if (!obj || toStr.call(obj) !== "[object Object]") {
+        return false;
+      }
+      var hasOwnConstructor = hasOwn.call(obj, "constructor");
+      var hasIsPrototypeOf = obj.constructor && obj.constructor.prototype && hasOwn.call(obj.constructor.prototype, "isPrototypeOf");
+      if (obj.constructor && !hasOwnConstructor && !hasIsPrototypeOf) {
+        return false;
+      }
+      var key;
+      for (key in obj) {
+      }
+      return typeof key === "undefined" || hasOwn.call(obj, key);
+    };
+    var setProperty = function setProperty2(target, options) {
+      if (defineProperty && options.name === "__proto__") {
+        defineProperty(target, options.name, {
+          enumerable: true,
+          configurable: true,
+          value: options.newValue,
+          writable: true
+        });
+      } else {
+        target[options.name] = options.newValue;
+      }
+    };
+    var getProperty = function getProperty2(obj, name) {
+      if (name === "__proto__") {
+        if (!hasOwn.call(obj, name)) {
+          return void 0;
+        } else if (gOPD) {
+          return gOPD(obj, name).value;
+        }
+      }
+      return obj[name];
+    };
+    module2.exports = function extend2() {
+      var options, name, src, copy, copyIsArray, clone;
+      var target = arguments[0];
+      var i = 1;
+      var length = arguments.length;
+      var deep = false;
+      if (typeof target === "boolean") {
+        deep = target;
+        target = arguments[1] || {};
+        i = 2;
+      }
+      if (target == null || typeof target !== "object" && typeof target !== "function") {
+        target = {};
+      }
+      for (; i < length; ++i) {
+        options = arguments[i];
+        if (options != null) {
+          for (name in options) {
+            src = getProperty(target, name);
+            copy = getProperty(options, name);
+            if (target !== copy) {
+              if (deep && copy && (isPlainObject2(copy) || (copyIsArray = isArray(copy)))) {
+                if (copyIsArray) {
+                  copyIsArray = false;
+                  clone = src && isArray(src) ? src : [];
+                } else {
+                  clone = src && isPlainObject2(src) ? src : {};
+                }
+                setProperty(target, { name, newValue: extend2(deep, clone, copy) });
+              } else if (typeof copy !== "undefined") {
+                setProperty(target, { name, newValue: copy });
+              }
+            }
+          }
+        }
+      }
+      return target;
+    };
+  }
+});
+
 // src/index.ts
 var core5 = __toESM(require_core());
 var github3 = __toESM(require_github());
 
+// src/config.ts
+var fs = __toESM(require("node:fs"));
+var core = __toESM(require_core());
+var toml = __toESM(require_toml());
+
+// node_modules/zod/lib/index.mjs
+var lib_exports = {};
+__export(lib_exports, {
+  BRAND: () => BRAND,
+  DIRTY: () => DIRTY,
+  EMPTY_PATH: () => EMPTY_PATH,
+  INVALID: () => INVALID,
+  NEVER: () => NEVER,
+  OK: () => OK,
+  ParseStatus: () => ParseStatus,
+  Schema: () => ZodType,
+  ZodAny: () => ZodAny,
+  ZodArray: () => ZodArray,
+  ZodBigInt: () => ZodBigInt,
+  ZodBoolean: () => ZodBoolean,
+  ZodBranded: () => ZodBranded,
+  ZodCatch: () => ZodCatch,
+  ZodDate: () => ZodDate,
+  ZodDefault: () => ZodDefault,
+  ZodDiscriminatedUnion: () => ZodDiscriminatedUnion,
+  ZodEffects: () => ZodEffects,
+  ZodEnum: () => ZodEnum,
+  ZodError: () => ZodError,
+  ZodFirstPartyTypeKind: () => ZodFirstPartyTypeKind,
+  ZodFunction: () => ZodFunction,
+  ZodIntersection: () => ZodIntersection,
+  ZodIssueCode: () => ZodIssueCode,
+  ZodLazy: () => ZodLazy,
+  ZodLiteral: () => ZodLiteral,
+  ZodMap: () => ZodMap,
+  ZodNaN: () => ZodNaN,
+  ZodNativeEnum: () => ZodNativeEnum,
+  ZodNever: () => ZodNever,
+  ZodNull: () => ZodNull,
+  ZodNullable: () => ZodNullable,
+  ZodNumber: () => ZodNumber,
+  ZodObject: () => ZodObject,
+  ZodOptional: () => ZodOptional,
+  ZodParsedType: () => ZodParsedType,
+  ZodPipeline: () => ZodPipeline,
+  ZodPromise: () => ZodPromise,
+  ZodReadonly: () => ZodReadonly,
+  ZodRecord: () => ZodRecord,
+  ZodSchema: () => ZodType,
+  ZodSet: () => ZodSet,
+  ZodString: () => ZodString,
+  ZodSymbol: () => ZodSymbol,
+  ZodTransformer: () => ZodEffects,
+  ZodTuple: () => ZodTuple,
+  ZodType: () => ZodType,
+  ZodUndefined: () => ZodUndefined,
+  ZodUnion: () => ZodUnion,
+  ZodUnknown: () => ZodUnknown,
+  ZodVoid: () => ZodVoid,
+  addIssueToContext: () => addIssueToContext,
+  any: () => anyType,
+  array: () => arrayType,
+  bigint: () => bigIntType,
+  boolean: () => booleanType,
+  coerce: () => coerce,
+  custom: () => custom,
+  date: () => dateType,
+  default: () => z,
+  defaultErrorMap: () => errorMap,
+  discriminatedUnion: () => discriminatedUnionType,
+  effect: () => effectsType,
+  enum: () => enumType,
+  function: () => functionType,
+  getErrorMap: () => getErrorMap,
+  getParsedType: () => getParsedType,
+  instanceof: () => instanceOfType,
+  intersection: () => intersectionType,
+  isAborted: () => isAborted,
+  isAsync: () => isAsync,
+  isDirty: () => isDirty,
+  isValid: () => isValid,
+  late: () => late,
+  lazy: () => lazyType,
+  literal: () => literalType,
+  makeIssue: () => makeIssue,
+  map: () => mapType,
+  nan: () => nanType,
+  nativeEnum: () => nativeEnumType,
+  never: () => neverType,
+  null: () => nullType,
+  nullable: () => nullableType,
+  number: () => numberType,
+  object: () => objectType,
+  objectUtil: () => objectUtil,
+  oboolean: () => oboolean,
+  onumber: () => onumber,
+  optional: () => optionalType,
+  ostring: () => ostring,
+  pipeline: () => pipelineType,
+  preprocess: () => preprocessType,
+  promise: () => promiseType,
+  quotelessJson: () => quotelessJson,
+  record: () => recordType,
+  set: () => setType,
+  setErrorMap: () => setErrorMap,
+  strictObject: () => strictObjectType,
+  string: () => stringType,
+  symbol: () => symbolType,
+  transformer: () => effectsType,
+  tuple: () => tupleType,
+  undefined: () => undefinedType,
+  union: () => unionType,
+  unknown: () => unknownType,
+  util: () => util,
+  void: () => voidType,
+  z: () => z
+});
+var util;
+(function(util2) {
+  util2.assertEqual = (val) => val;
+  function assertIs(_arg) {
+  }
+  util2.assertIs = assertIs;
+  function assertNever(_x) {
+    throw new Error();
+  }
+  util2.assertNever = assertNever;
+  util2.arrayToEnum = (items) => {
+    const obj = {};
+    for (const item of items) {
+      obj[item] = item;
+    }
+    return obj;
+  };
+  util2.getValidEnumValues = (obj) => {
+    const validKeys = util2.objectKeys(obj).filter((k) => typeof obj[obj[k]] !== "number");
+    const filtered = {};
+    for (const k of validKeys) {
+      filtered[k] = obj[k];
+    }
+    return util2.objectValues(filtered);
+  };
+  util2.objectValues = (obj) => {
+    return util2.objectKeys(obj).map(function(e) {
+      return obj[e];
+    });
+  };
+  util2.objectKeys = typeof Object.keys === "function" ? (obj) => Object.keys(obj) : (object2) => {
+    const keys = [];
+    for (const key in object2) {
+      if (Object.prototype.hasOwnProperty.call(object2, key)) {
+        keys.push(key);
+      }
+    }
+    return keys;
+  };
+  util2.find = (arr, checker) => {
+    for (const item of arr) {
+      if (checker(item))
+        return item;
+    }
+    return void 0;
+  };
+  util2.isInteger = typeof Number.isInteger === "function" ? (val) => Number.isInteger(val) : (val) => typeof val === "number" && isFinite(val) && Math.floor(val) === val;
+  function joinValues(array2, separator = " | ") {
+    return array2.map((val) => typeof val === "string" ? `'${val}'` : val).join(separator);
+  }
+  util2.joinValues = joinValues;
+  util2.jsonStringifyReplacer = (_, value) => {
+    if (typeof value === "bigint") {
+      return value.toString();
+    }
+    return value;
+  };
+})(util || (util = {}));
+var objectUtil;
+(function(objectUtil2) {
+  objectUtil2.mergeShapes = (first, second) => {
+    return {
+      ...first,
+      ...second
+      // second overwrites first
+    };
+  };
+})(objectUtil || (objectUtil = {}));
+var ZodParsedType = util.arrayToEnum([
+  "string",
+  "nan",
+  "number",
+  "integer",
+  "float",
+  "boolean",
+  "date",
+  "bigint",
+  "symbol",
+  "function",
+  "undefined",
+  "null",
+  "array",
+  "object",
+  "unknown",
+  "promise",
+  "void",
+  "never",
+  "map",
+  "set"
+]);
+var getParsedType = (data) => {
+  const t = typeof data;
+  switch (t) {
+    case "undefined":
+      return ZodParsedType.undefined;
+    case "string":
+      return ZodParsedType.string;
+    case "number":
+      return isNaN(data) ? ZodParsedType.nan : ZodParsedType.number;
+    case "boolean":
+      return ZodParsedType.boolean;
+    case "function":
+      return ZodParsedType.function;
+    case "bigint":
+      return ZodParsedType.bigint;
+    case "symbol":
+      return ZodParsedType.symbol;
+    case "object":
+      if (Array.isArray(data)) {
+        return ZodParsedType.array;
+      }
+      if (data === null) {
+        return ZodParsedType.null;
+      }
+      if (data.then && typeof data.then === "function" && data.catch && typeof data.catch === "function") {
+        return ZodParsedType.promise;
+      }
+      if (typeof Map !== "undefined" && data instanceof Map) {
+        return ZodParsedType.map;
+      }
+      if (typeof Set !== "undefined" && data instanceof Set) {
+        return ZodParsedType.set;
+      }
+      if (typeof Date !== "undefined" && data instanceof Date) {
+        return ZodParsedType.date;
+      }
+      return ZodParsedType.object;
+    default:
+      return ZodParsedType.unknown;
+  }
+};
+var ZodIssueCode = util.arrayToEnum([
+  "invalid_type",
+  "invalid_literal",
+  "custom",
+  "invalid_union",
+  "invalid_union_discriminator",
+  "invalid_enum_value",
+  "unrecognized_keys",
+  "invalid_arguments",
+  "invalid_return_type",
+  "invalid_date",
+  "invalid_string",
+  "too_small",
+  "too_big",
+  "invalid_intersection_types",
+  "not_multiple_of",
+  "not_finite"
+]);
+var quotelessJson = (obj) => {
+  const json = JSON.stringify(obj, null, 2);
+  return json.replace(/"([^"]+)":/g, "$1:");
+};
+var ZodError = class extends Error {
+  constructor(issues) {
+    super();
+    this.issues = [];
+    this.addIssue = (sub) => {
+      this.issues = [...this.issues, sub];
+    };
+    this.addIssues = (subs = []) => {
+      this.issues = [...this.issues, ...subs];
+    };
+    const actualProto = new.target.prototype;
+    if (Object.setPrototypeOf) {
+      Object.setPrototypeOf(this, actualProto);
+    } else {
+      this.__proto__ = actualProto;
+    }
+    this.name = "ZodError";
+    this.issues = issues;
+  }
+  get errors() {
+    return this.issues;
+  }
+  format(_mapper) {
+    const mapper = _mapper || function(issue) {
+      return issue.message;
+    };
+    const fieldErrors = { _errors: [] };
+    const processError = (error) => {
+      for (const issue of error.issues) {
+        if (issue.code === "invalid_union") {
+          issue.unionErrors.map(processError);
+        } else if (issue.code === "invalid_return_type") {
+          processError(issue.returnTypeError);
+        } else if (issue.code === "invalid_arguments") {
+          processError(issue.argumentsError);
+        } else if (issue.path.length === 0) {
+          fieldErrors._errors.push(mapper(issue));
+        } else {
+          let curr = fieldErrors;
+          let i = 0;
+          while (i < issue.path.length) {
+            const el = issue.path[i];
+            const terminal = i === issue.path.length - 1;
+            if (!terminal) {
+              curr[el] = curr[el] || { _errors: [] };
+            } else {
+              curr[el] = curr[el] || { _errors: [] };
+              curr[el]._errors.push(mapper(issue));
+            }
+            curr = curr[el];
+            i++;
+          }
+        }
+      }
+    };
+    processError(this);
+    return fieldErrors;
+  }
+  toString() {
+    return this.message;
+  }
+  get message() {
+    return JSON.stringify(this.issues, util.jsonStringifyReplacer, 2);
+  }
+  get isEmpty() {
+    return this.issues.length === 0;
+  }
+  flatten(mapper = (issue) => issue.message) {
+    const fieldErrors = {};
+    const formErrors = [];
+    for (const sub of this.issues) {
+      if (sub.path.length > 0) {
+        fieldErrors[sub.path[0]] = fieldErrors[sub.path[0]] || [];
+        fieldErrors[sub.path[0]].push(mapper(sub));
+      } else {
+        formErrors.push(mapper(sub));
+      }
+    }
+    return { formErrors, fieldErrors };
+  }
+  get formErrors() {
+    return this.flatten();
+  }
+};
+ZodError.create = (issues) => {
+  const error = new ZodError(issues);
+  return error;
+};
+var errorMap = (issue, _ctx) => {
+  let message;
+  switch (issue.code) {
+    case ZodIssueCode.invalid_type:
+      if (issue.received === ZodParsedType.undefined) {
+        message = "Required";
+      } else {
+        message = `Expected ${issue.expected}, received ${issue.received}`;
+      }
+      break;
+    case ZodIssueCode.invalid_literal:
+      message = `Invalid literal value, expected ${JSON.stringify(issue.expected, util.jsonStringifyReplacer)}`;
+      break;
+    case ZodIssueCode.unrecognized_keys:
+      message = `Unrecognized key(s) in object: ${util.joinValues(issue.keys, ", ")}`;
+      break;
+    case ZodIssueCode.invalid_union:
+      message = `Invalid input`;
+      break;
+    case ZodIssueCode.invalid_union_discriminator:
+      message = `Invalid discriminator value. Expected ${util.joinValues(issue.options)}`;
+      break;
+    case ZodIssueCode.invalid_enum_value:
+      message = `Invalid enum value. Expected ${util.joinValues(issue.options)}, received '${issue.received}'`;
+      break;
+    case ZodIssueCode.invalid_arguments:
+      message = `Invalid function arguments`;
+      break;
+    case ZodIssueCode.invalid_return_type:
+      message = `Invalid function return type`;
+      break;
+    case ZodIssueCode.invalid_date:
+      message = `Invalid date`;
+      break;
+    case ZodIssueCode.invalid_string:
+      if (typeof issue.validation === "object") {
+        if ("includes" in issue.validation) {
+          message = `Invalid input: must include "${issue.validation.includes}"`;
+          if (typeof issue.validation.position === "number") {
+            message = `${message} at one or more positions greater than or equal to ${issue.validation.position}`;
+          }
+        } else if ("startsWith" in issue.validation) {
+          message = `Invalid input: must start with "${issue.validation.startsWith}"`;
+        } else if ("endsWith" in issue.validation) {
+          message = `Invalid input: must end with "${issue.validation.endsWith}"`;
+        } else {
+          util.assertNever(issue.validation);
+        }
+      } else if (issue.validation !== "regex") {
+        message = `Invalid ${issue.validation}`;
+      } else {
+        message = "Invalid";
+      }
+      break;
+    case ZodIssueCode.too_small:
+      if (issue.type === "array")
+        message = `Array must contain ${issue.exact ? "exactly" : issue.inclusive ? `at least` : `more than`} ${issue.minimum} element(s)`;
+      else if (issue.type === "string")
+        message = `String must contain ${issue.exact ? "exactly" : issue.inclusive ? `at least` : `over`} ${issue.minimum} character(s)`;
+      else if (issue.type === "number")
+        message = `Number must be ${issue.exact ? `exactly equal to ` : issue.inclusive ? `greater than or equal to ` : `greater than `}${issue.minimum}`;
+      else if (issue.type === "date")
+        message = `Date must be ${issue.exact ? `exactly equal to ` : issue.inclusive ? `greater than or equal to ` : `greater than `}${new Date(Number(issue.minimum))}`;
+      else
+        message = "Invalid input";
+      break;
+    case ZodIssueCode.too_big:
+      if (issue.type === "array")
+        message = `Array must contain ${issue.exact ? `exactly` : issue.inclusive ? `at most` : `less than`} ${issue.maximum} element(s)`;
+      else if (issue.type === "string")
+        message = `String must contain ${issue.exact ? `exactly` : issue.inclusive ? `at most` : `under`} ${issue.maximum} character(s)`;
+      else if (issue.type === "number")
+        message = `Number must be ${issue.exact ? `exactly` : issue.inclusive ? `less than or equal to` : `less than`} ${issue.maximum}`;
+      else if (issue.type === "bigint")
+        message = `BigInt must be ${issue.exact ? `exactly` : issue.inclusive ? `less than or equal to` : `less than`} ${issue.maximum}`;
+      else if (issue.type === "date")
+        message = `Date must be ${issue.exact ? `exactly` : issue.inclusive ? `smaller than or equal to` : `smaller than`} ${new Date(Number(issue.maximum))}`;
+      else
+        message = "Invalid input";
+      break;
+    case ZodIssueCode.custom:
+      message = `Invalid input`;
+      break;
+    case ZodIssueCode.invalid_intersection_types:
+      message = `Intersection results could not be merged`;
+      break;
+    case ZodIssueCode.not_multiple_of:
+      message = `Number must be a multiple of ${issue.multipleOf}`;
+      break;
+    case ZodIssueCode.not_finite:
+      message = "Number must be finite";
+      break;
+    default:
+      message = _ctx.defaultError;
+      util.assertNever(issue);
+  }
+  return { message };
+};
+var overrideErrorMap = errorMap;
+function setErrorMap(map5) {
+  overrideErrorMap = map5;
+}
+function getErrorMap() {
+  return overrideErrorMap;
+}
+var makeIssue = (params) => {
+  const { data, path: path2, errorMaps, issueData } = params;
+  const fullPath = [...path2, ...issueData.path || []];
+  const fullIssue = {
+    ...issueData,
+    path: fullPath
+  };
+  let errorMessage = "";
+  const maps = errorMaps.filter((m) => !!m).slice().reverse();
+  for (const map5 of maps) {
+    errorMessage = map5(fullIssue, { data, defaultError: errorMessage }).message;
+  }
+  return {
+    ...issueData,
+    path: fullPath,
+    message: issueData.message || errorMessage
+  };
+};
+var EMPTY_PATH = [];
+function addIssueToContext(ctx, issueData) {
+  const issue = makeIssue({
+    issueData,
+    data: ctx.data,
+    path: ctx.path,
+    errorMaps: [
+      ctx.common.contextualErrorMap,
+      ctx.schemaErrorMap,
+      getErrorMap(),
+      errorMap
+      // then global default map
+    ].filter((x) => !!x)
+  });
+  ctx.common.issues.push(issue);
+}
+var ParseStatus = class _ParseStatus {
+  constructor() {
+    this.value = "valid";
+  }
+  dirty() {
+    if (this.value === "valid")
+      this.value = "dirty";
+  }
+  abort() {
+    if (this.value !== "aborted")
+      this.value = "aborted";
+  }
+  static mergeArray(status, results) {
+    const arrayValue = [];
+    for (const s of results) {
+      if (s.status === "aborted")
+        return INVALID;
+      if (s.status === "dirty")
+        status.dirty();
+      arrayValue.push(s.value);
+    }
+    return { status: status.value, value: arrayValue };
+  }
+  static async mergeObjectAsync(status, pairs) {
+    const syncPairs = [];
+    for (const pair of pairs) {
+      syncPairs.push({
+        key: await pair.key,
+        value: await pair.value
+      });
+    }
+    return _ParseStatus.mergeObjectSync(status, syncPairs);
+  }
+  static mergeObjectSync(status, pairs) {
+    const finalObject = {};
+    for (const pair of pairs) {
+      const { key, value } = pair;
+      if (key.status === "aborted")
+        return INVALID;
+      if (value.status === "aborted")
+        return INVALID;
+      if (key.status === "dirty")
+        status.dirty();
+      if (value.status === "dirty")
+        status.dirty();
+      if (key.value !== "__proto__" && (typeof value.value !== "undefined" || pair.alwaysSet)) {
+        finalObject[key.value] = value.value;
+      }
+    }
+    return { status: status.value, value: finalObject };
+  }
+};
+var INVALID = Object.freeze({
+  status: "aborted"
+});
+var DIRTY = (value) => ({ status: "dirty", value });
+var OK = (value) => ({ status: "valid", value });
+var isAborted = (x) => x.status === "aborted";
+var isDirty = (x) => x.status === "dirty";
+var isValid = (x) => x.status === "valid";
+var isAsync = (x) => typeof Promise !== "undefined" && x instanceof Promise;
+var errorUtil;
+(function(errorUtil2) {
+  errorUtil2.errToObj = (message) => typeof message === "string" ? { message } : message || {};
+  errorUtil2.toString = (message) => typeof message === "string" ? message : message === null || message === void 0 ? void 0 : message.message;
+})(errorUtil || (errorUtil = {}));
+var ParseInputLazyPath = class {
+  constructor(parent, value, path2, key) {
+    this._cachedPath = [];
+    this.parent = parent;
+    this.data = value;
+    this._path = path2;
+    this._key = key;
+  }
+  get path() {
+    if (!this._cachedPath.length) {
+      if (this._key instanceof Array) {
+        this._cachedPath.push(...this._path, ...this._key);
+      } else {
+        this._cachedPath.push(...this._path, this._key);
+      }
+    }
+    return this._cachedPath;
+  }
+};
+var handleResult = (ctx, result) => {
+  if (isValid(result)) {
+    return { success: true, data: result.value };
+  } else {
+    if (!ctx.common.issues.length) {
+      throw new Error("Validation failed but no issues detected.");
+    }
+    return {
+      success: false,
+      get error() {
+        if (this._error)
+          return this._error;
+        const error = new ZodError(ctx.common.issues);
+        this._error = error;
+        return this._error;
+      }
+    };
+  }
+};
+function processCreateParams(params) {
+  if (!params)
+    return {};
+  const { errorMap: errorMap2, invalid_type_error, required_error, description } = params;
+  if (errorMap2 && (invalid_type_error || required_error)) {
+    throw new Error(`Can't use "invalid_type_error" or "required_error" in conjunction with custom error map.`);
+  }
+  if (errorMap2)
+    return { errorMap: errorMap2, description };
+  const customMap = (iss, ctx) => {
+    if (iss.code !== "invalid_type")
+      return { message: ctx.defaultError };
+    if (typeof ctx.data === "undefined") {
+      return { message: required_error !== null && required_error !== void 0 ? required_error : ctx.defaultError };
+    }
+    return { message: invalid_type_error !== null && invalid_type_error !== void 0 ? invalid_type_error : ctx.defaultError };
+  };
+  return { errorMap: customMap, description };
+}
+var ZodType = class {
+  constructor(def) {
+    this.spa = this.safeParseAsync;
+    this._def = def;
+    this.parse = this.parse.bind(this);
+    this.safeParse = this.safeParse.bind(this);
+    this.parseAsync = this.parseAsync.bind(this);
+    this.safeParseAsync = this.safeParseAsync.bind(this);
+    this.spa = this.spa.bind(this);
+    this.refine = this.refine.bind(this);
+    this.refinement = this.refinement.bind(this);
+    this.superRefine = this.superRefine.bind(this);
+    this.optional = this.optional.bind(this);
+    this.nullable = this.nullable.bind(this);
+    this.nullish = this.nullish.bind(this);
+    this.array = this.array.bind(this);
+    this.promise = this.promise.bind(this);
+    this.or = this.or.bind(this);
+    this.and = this.and.bind(this);
+    this.transform = this.transform.bind(this);
+    this.brand = this.brand.bind(this);
+    this.default = this.default.bind(this);
+    this.catch = this.catch.bind(this);
+    this.describe = this.describe.bind(this);
+    this.pipe = this.pipe.bind(this);
+    this.readonly = this.readonly.bind(this);
+    this.isNullable = this.isNullable.bind(this);
+    this.isOptional = this.isOptional.bind(this);
+  }
+  get description() {
+    return this._def.description;
+  }
+  _getType(input) {
+    return getParsedType(input.data);
+  }
+  _getOrReturnCtx(input, ctx) {
+    return ctx || {
+      common: input.parent.common,
+      data: input.data,
+      parsedType: getParsedType(input.data),
+      schemaErrorMap: this._def.errorMap,
+      path: input.path,
+      parent: input.parent
+    };
+  }
+  _processInputParams(input) {
+    return {
+      status: new ParseStatus(),
+      ctx: {
+        common: input.parent.common,
+        data: input.data,
+        parsedType: getParsedType(input.data),
+        schemaErrorMap: this._def.errorMap,
+        path: input.path,
+        parent: input.parent
+      }
+    };
+  }
+  _parseSync(input) {
+    const result = this._parse(input);
+    if (isAsync(result)) {
+      throw new Error("Synchronous parse encountered promise.");
+    }
+    return result;
+  }
+  _parseAsync(input) {
+    const result = this._parse(input);
+    return Promise.resolve(result);
+  }
+  parse(data, params) {
+    const result = this.safeParse(data, params);
+    if (result.success)
+      return result.data;
+    throw result.error;
+  }
+  safeParse(data, params) {
+    var _a;
+    const ctx = {
+      common: {
+        issues: [],
+        async: (_a = params === null || params === void 0 ? void 0 : params.async) !== null && _a !== void 0 ? _a : false,
+        contextualErrorMap: params === null || params === void 0 ? void 0 : params.errorMap
+      },
+      path: (params === null || params === void 0 ? void 0 : params.path) || [],
+      schemaErrorMap: this._def.errorMap,
+      parent: null,
+      data,
+      parsedType: getParsedType(data)
+    };
+    const result = this._parseSync({ data, path: ctx.path, parent: ctx });
+    return handleResult(ctx, result);
+  }
+  async parseAsync(data, params) {
+    const result = await this.safeParseAsync(data, params);
+    if (result.success)
+      return result.data;
+    throw result.error;
+  }
+  async safeParseAsync(data, params) {
+    const ctx = {
+      common: {
+        issues: [],
+        contextualErrorMap: params === null || params === void 0 ? void 0 : params.errorMap,
+        async: true
+      },
+      path: (params === null || params === void 0 ? void 0 : params.path) || [],
+      schemaErrorMap: this._def.errorMap,
+      parent: null,
+      data,
+      parsedType: getParsedType(data)
+    };
+    const maybeAsyncResult = this._parse({ data, path: ctx.path, parent: ctx });
+    const result = await (isAsync(maybeAsyncResult) ? maybeAsyncResult : Promise.resolve(maybeAsyncResult));
+    return handleResult(ctx, result);
+  }
+  refine(check, message) {
+    const getIssueProperties = (val) => {
+      if (typeof message === "string" || typeof message === "undefined") {
+        return { message };
+      } else if (typeof message === "function") {
+        return message(val);
+      } else {
+        return message;
+      }
+    };
+    return this._refinement((val, ctx) => {
+      const result = check(val);
+      const setError = () => ctx.addIssue({
+        code: ZodIssueCode.custom,
+        ...getIssueProperties(val)
+      });
+      if (typeof Promise !== "undefined" && result instanceof Promise) {
+        return result.then((data) => {
+          if (!data) {
+            setError();
+            return false;
+          } else {
+            return true;
+          }
+        });
+      }
+      if (!result) {
+        setError();
+        return false;
+      } else {
+        return true;
+      }
+    });
+  }
+  refinement(check, refinementData) {
+    return this._refinement((val, ctx) => {
+      if (!check(val)) {
+        ctx.addIssue(typeof refinementData === "function" ? refinementData(val, ctx) : refinementData);
+        return false;
+      } else {
+        return true;
+      }
+    });
+  }
+  _refinement(refinement) {
+    return new ZodEffects({
+      schema: this,
+      typeName: ZodFirstPartyTypeKind.ZodEffects,
+      effect: { type: "refinement", refinement }
+    });
+  }
+  superRefine(refinement) {
+    return this._refinement(refinement);
+  }
+  optional() {
+    return ZodOptional.create(this, this._def);
+  }
+  nullable() {
+    return ZodNullable.create(this, this._def);
+  }
+  nullish() {
+    return this.nullable().optional();
+  }
+  array() {
+    return ZodArray.create(this, this._def);
+  }
+  promise() {
+    return ZodPromise.create(this, this._def);
+  }
+  or(option) {
+    return ZodUnion.create([this, option], this._def);
+  }
+  and(incoming) {
+    return ZodIntersection.create(this, incoming, this._def);
+  }
+  transform(transform) {
+    return new ZodEffects({
+      ...processCreateParams(this._def),
+      schema: this,
+      typeName: ZodFirstPartyTypeKind.ZodEffects,
+      effect: { type: "transform", transform }
+    });
+  }
+  default(def) {
+    const defaultValueFunc = typeof def === "function" ? def : () => def;
+    return new ZodDefault({
+      ...processCreateParams(this._def),
+      innerType: this,
+      defaultValue: defaultValueFunc,
+      typeName: ZodFirstPartyTypeKind.ZodDefault
+    });
+  }
+  brand() {
+    return new ZodBranded({
+      typeName: ZodFirstPartyTypeKind.ZodBranded,
+      type: this,
+      ...processCreateParams(this._def)
+    });
+  }
+  catch(def) {
+    const catchValueFunc = typeof def === "function" ? def : () => def;
+    return new ZodCatch({
+      ...processCreateParams(this._def),
+      innerType: this,
+      catchValue: catchValueFunc,
+      typeName: ZodFirstPartyTypeKind.ZodCatch
+    });
+  }
+  describe(description) {
+    const This = this.constructor;
+    return new This({
+      ...this._def,
+      description
+    });
+  }
+  pipe(target) {
+    return ZodPipeline.create(this, target);
+  }
+  readonly() {
+    return ZodReadonly.create(this);
+  }
+  isOptional() {
+    return this.safeParse(void 0).success;
+  }
+  isNullable() {
+    return this.safeParse(null).success;
+  }
+};
+var cuidRegex = /^c[^\s-]{8,}$/i;
+var cuid2Regex = /^[a-z][a-z0-9]*$/;
+var ulidRegex = /^[0-9A-HJKMNP-TV-Z]{26}$/;
+var uuidRegex = /^[0-9a-fA-F]{8}\b-[0-9a-fA-F]{4}\b-[0-9a-fA-F]{4}\b-[0-9a-fA-F]{4}\b-[0-9a-fA-F]{12}$/i;
+var emailRegex = /^(?!\.)(?!.*\.\.)([A-Z0-9_+-\.]*)[A-Z0-9_+-]@([A-Z0-9][A-Z0-9\-]*\.)+[A-Z]{2,}$/i;
+var _emojiRegex = `^(\\p{Extended_Pictographic}|\\p{Emoji_Component})+$`;
+var emojiRegex;
+var ipv4Regex = /^(((25[0-5])|(2[0-4][0-9])|(1[0-9]{2})|([0-9]{1,2}))\.){3}((25[0-5])|(2[0-4][0-9])|(1[0-9]{2})|([0-9]{1,2}))$/;
+var ipv6Regex = /^(([a-f0-9]{1,4}:){7}|::([a-f0-9]{1,4}:){0,6}|([a-f0-9]{1,4}:){1}:([a-f0-9]{1,4}:){0,5}|([a-f0-9]{1,4}:){2}:([a-f0-9]{1,4}:){0,4}|([a-f0-9]{1,4}:){3}:([a-f0-9]{1,4}:){0,3}|([a-f0-9]{1,4}:){4}:([a-f0-9]{1,4}:){0,2}|([a-f0-9]{1,4}:){5}:([a-f0-9]{1,4}:){0,1})([a-f0-9]{1,4}|(((25[0-5])|(2[0-4][0-9])|(1[0-9]{2})|([0-9]{1,2}))\.){3}((25[0-5])|(2[0-4][0-9])|(1[0-9]{2})|([0-9]{1,2})))$/;
+var datetimeRegex = (args) => {
+  if (args.precision) {
+    if (args.offset) {
+      return new RegExp(`^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}\\.\\d{${args.precision}}(([+-]\\d{2}(:?\\d{2})?)|Z)$`);
+    } else {
+      return new RegExp(`^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}\\.\\d{${args.precision}}Z$`);
+    }
+  } else if (args.precision === 0) {
+    if (args.offset) {
+      return new RegExp(`^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(([+-]\\d{2}(:?\\d{2})?)|Z)$`);
+    } else {
+      return new RegExp(`^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}Z$`);
+    }
+  } else {
+    if (args.offset) {
+      return new RegExp(`^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(\\.\\d+)?(([+-]\\d{2}(:?\\d{2})?)|Z)$`);
+    } else {
+      return new RegExp(`^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(\\.\\d+)?Z$`);
+    }
+  }
+};
+function isValidIP(ip, version2) {
+  if ((version2 === "v4" || !version2) && ipv4Regex.test(ip)) {
+    return true;
+  }
+  if ((version2 === "v6" || !version2) && ipv6Regex.test(ip)) {
+    return true;
+  }
+  return false;
+}
+var ZodString = class _ZodString extends ZodType {
+  _parse(input) {
+    if (this._def.coerce) {
+      input.data = String(input.data);
+    }
+    const parsedType = this._getType(input);
+    if (parsedType !== ZodParsedType.string) {
+      const ctx2 = this._getOrReturnCtx(input);
+      addIssueToContext(
+        ctx2,
+        {
+          code: ZodIssueCode.invalid_type,
+          expected: ZodParsedType.string,
+          received: ctx2.parsedType
+        }
+        //
+      );
+      return INVALID;
+    }
+    const status = new ParseStatus();
+    let ctx = void 0;
+    for (const check of this._def.checks) {
+      if (check.kind === "min") {
+        if (input.data.length < check.value) {
+          ctx = this._getOrReturnCtx(input, ctx);
+          addIssueToContext(ctx, {
+            code: ZodIssueCode.too_small,
+            minimum: check.value,
+            type: "string",
+            inclusive: true,
+            exact: false,
+            message: check.message
+          });
+          status.dirty();
+        }
+      } else if (check.kind === "max") {
+        if (input.data.length > check.value) {
+          ctx = this._getOrReturnCtx(input, ctx);
+          addIssueToContext(ctx, {
+            code: ZodIssueCode.too_big,
+            maximum: check.value,
+            type: "string",
+            inclusive: true,
+            exact: false,
+            message: check.message
+          });
+          status.dirty();
+        }
+      } else if (check.kind === "length") {
+        const tooBig = input.data.length > check.value;
+        const tooSmall = input.data.length < check.value;
+        if (tooBig || tooSmall) {
+          ctx = this._getOrReturnCtx(input, ctx);
+          if (tooBig) {
+            addIssueToContext(ctx, {
+              code: ZodIssueCode.too_big,
+              maximum: check.value,
+              type: "string",
+              inclusive: true,
+              exact: true,
+              message: check.message
+            });
+          } else if (tooSmall) {
+            addIssueToContext(ctx, {
+              code: ZodIssueCode.too_small,
+              minimum: check.value,
+              type: "string",
+              inclusive: true,
+              exact: true,
+              message: check.message
+            });
+          }
+          status.dirty();
+        }
+      } else if (check.kind === "email") {
+        if (!emailRegex.test(input.data)) {
+          ctx = this._getOrReturnCtx(input, ctx);
+          addIssueToContext(ctx, {
+            validation: "email",
+            code: ZodIssueCode.invalid_string,
+            message: check.message
+          });
+          status.dirty();
+        }
+      } else if (check.kind === "emoji") {
+        if (!emojiRegex) {
+          emojiRegex = new RegExp(_emojiRegex, "u");
+        }
+        if (!emojiRegex.test(input.data)) {
+          ctx = this._getOrReturnCtx(input, ctx);
+          addIssueToContext(ctx, {
+            validation: "emoji",
+            code: ZodIssueCode.invalid_string,
+            message: check.message
+          });
+          status.dirty();
+        }
+      } else if (check.kind === "uuid") {
+        if (!uuidRegex.test(input.data)) {
+          ctx = this._getOrReturnCtx(input, ctx);
+          addIssueToContext(ctx, {
+            validation: "uuid",
+            code: ZodIssueCode.invalid_string,
+            message: check.message
+          });
+          status.dirty();
+        }
+      } else if (check.kind === "cuid") {
+        if (!cuidRegex.test(input.data)) {
+          ctx = this._getOrReturnCtx(input, ctx);
+          addIssueToContext(ctx, {
+            validation: "cuid",
+            code: ZodIssueCode.invalid_string,
+            message: check.message
+          });
+          status.dirty();
+        }
+      } else if (check.kind === "cuid2") {
+        if (!cuid2Regex.test(input.data)) {
+          ctx = this._getOrReturnCtx(input, ctx);
+          addIssueToContext(ctx, {
+            validation: "cuid2",
+            code: ZodIssueCode.invalid_string,
+            message: check.message
+          });
+          status.dirty();
+        }
+      } else if (check.kind === "ulid") {
+        if (!ulidRegex.test(input.data)) {
+          ctx = this._getOrReturnCtx(input, ctx);
+          addIssueToContext(ctx, {
+            validation: "ulid",
+            code: ZodIssueCode.invalid_string,
+            message: check.message
+          });
+          status.dirty();
+        }
+      } else if (check.kind === "url") {
+        try {
+          new URL(input.data);
+        } catch (_a) {
+          ctx = this._getOrReturnCtx(input, ctx);
+          addIssueToContext(ctx, {
+            validation: "url",
+            code: ZodIssueCode.invalid_string,
+            message: check.message
+          });
+          status.dirty();
+        }
+      } else if (check.kind === "regex") {
+        check.regex.lastIndex = 0;
+        const testResult = check.regex.test(input.data);
+        if (!testResult) {
+          ctx = this._getOrReturnCtx(input, ctx);
+          addIssueToContext(ctx, {
+            validation: "regex",
+            code: ZodIssueCode.invalid_string,
+            message: check.message
+          });
+          status.dirty();
+        }
+      } else if (check.kind === "trim") {
+        input.data = input.data.trim();
+      } else if (check.kind === "includes") {
+        if (!input.data.includes(check.value, check.position)) {
+          ctx = this._getOrReturnCtx(input, ctx);
+          addIssueToContext(ctx, {
+            code: ZodIssueCode.invalid_string,
+            validation: { includes: check.value, position: check.position },
+            message: check.message
+          });
+          status.dirty();
+        }
+      } else if (check.kind === "toLowerCase") {
+        input.data = input.data.toLowerCase();
+      } else if (check.kind === "toUpperCase") {
+        input.data = input.data.toUpperCase();
+      } else if (check.kind === "startsWith") {
+        if (!input.data.startsWith(check.value)) {
+          ctx = this._getOrReturnCtx(input, ctx);
+          addIssueToContext(ctx, {
+            code: ZodIssueCode.invalid_string,
+            validation: { startsWith: check.value },
+            message: check.message
+          });
+          status.dirty();
+        }
+      } else if (check.kind === "endsWith") {
+        if (!input.data.endsWith(check.value)) {
+          ctx = this._getOrReturnCtx(input, ctx);
+          addIssueToContext(ctx, {
+            code: ZodIssueCode.invalid_string,
+            validation: { endsWith: check.value },
+            message: check.message
+          });
+          status.dirty();
+        }
+      } else if (check.kind === "datetime") {
+        const regex = datetimeRegex(check);
+        if (!regex.test(input.data)) {
+          ctx = this._getOrReturnCtx(input, ctx);
+          addIssueToContext(ctx, {
+            code: ZodIssueCode.invalid_string,
+            validation: "datetime",
+            message: check.message
+          });
+          status.dirty();
+        }
+      } else if (check.kind === "ip") {
+        if (!isValidIP(input.data, check.version)) {
+          ctx = this._getOrReturnCtx(input, ctx);
+          addIssueToContext(ctx, {
+            validation: "ip",
+            code: ZodIssueCode.invalid_string,
+            message: check.message
+          });
+          status.dirty();
+        }
+      } else {
+        util.assertNever(check);
+      }
+    }
+    return { status: status.value, value: input.data };
+  }
+  _regex(regex, validation, message) {
+    return this.refinement((data) => regex.test(data), {
+      validation,
+      code: ZodIssueCode.invalid_string,
+      ...errorUtil.errToObj(message)
+    });
+  }
+  _addCheck(check) {
+    return new _ZodString({
+      ...this._def,
+      checks: [...this._def.checks, check]
+    });
+  }
+  email(message) {
+    return this._addCheck({ kind: "email", ...errorUtil.errToObj(message) });
+  }
+  url(message) {
+    return this._addCheck({ kind: "url", ...errorUtil.errToObj(message) });
+  }
+  emoji(message) {
+    return this._addCheck({ kind: "emoji", ...errorUtil.errToObj(message) });
+  }
+  uuid(message) {
+    return this._addCheck({ kind: "uuid", ...errorUtil.errToObj(message) });
+  }
+  cuid(message) {
+    return this._addCheck({ kind: "cuid", ...errorUtil.errToObj(message) });
+  }
+  cuid2(message) {
+    return this._addCheck({ kind: "cuid2", ...errorUtil.errToObj(message) });
+  }
+  ulid(message) {
+    return this._addCheck({ kind: "ulid", ...errorUtil.errToObj(message) });
+  }
+  ip(options) {
+    return this._addCheck({ kind: "ip", ...errorUtil.errToObj(options) });
+  }
+  datetime(options) {
+    var _a;
+    if (typeof options === "string") {
+      return this._addCheck({
+        kind: "datetime",
+        precision: null,
+        offset: false,
+        message: options
+      });
+    }
+    return this._addCheck({
+      kind: "datetime",
+      precision: typeof (options === null || options === void 0 ? void 0 : options.precision) === "undefined" ? null : options === null || options === void 0 ? void 0 : options.precision,
+      offset: (_a = options === null || options === void 0 ? void 0 : options.offset) !== null && _a !== void 0 ? _a : false,
+      ...errorUtil.errToObj(options === null || options === void 0 ? void 0 : options.message)
+    });
+  }
+  regex(regex, message) {
+    return this._addCheck({
+      kind: "regex",
+      regex,
+      ...errorUtil.errToObj(message)
+    });
+  }
+  includes(value, options) {
+    return this._addCheck({
+      kind: "includes",
+      value,
+      position: options === null || options === void 0 ? void 0 : options.position,
+      ...errorUtil.errToObj(options === null || options === void 0 ? void 0 : options.message)
+    });
+  }
+  startsWith(value, message) {
+    return this._addCheck({
+      kind: "startsWith",
+      value,
+      ...errorUtil.errToObj(message)
+    });
+  }
+  endsWith(value, message) {
+    return this._addCheck({
+      kind: "endsWith",
+      value,
+      ...errorUtil.errToObj(message)
+    });
+  }
+  min(minLength, message) {
+    return this._addCheck({
+      kind: "min",
+      value: minLength,
+      ...errorUtil.errToObj(message)
+    });
+  }
+  max(maxLength, message) {
+    return this._addCheck({
+      kind: "max",
+      value: maxLength,
+      ...errorUtil.errToObj(message)
+    });
+  }
+  length(len, message) {
+    return this._addCheck({
+      kind: "length",
+      value: len,
+      ...errorUtil.errToObj(message)
+    });
+  }
+  /**
+   * @deprecated Use z.string().min(1) instead.
+   * @see {@link ZodString.min}
+   */
+  nonempty(message) {
+    return this.min(1, errorUtil.errToObj(message));
+  }
+  trim() {
+    return new _ZodString({
+      ...this._def,
+      checks: [...this._def.checks, { kind: "trim" }]
+    });
+  }
+  toLowerCase() {
+    return new _ZodString({
+      ...this._def,
+      checks: [...this._def.checks, { kind: "toLowerCase" }]
+    });
+  }
+  toUpperCase() {
+    return new _ZodString({
+      ...this._def,
+      checks: [...this._def.checks, { kind: "toUpperCase" }]
+    });
+  }
+  get isDatetime() {
+    return !!this._def.checks.find((ch) => ch.kind === "datetime");
+  }
+  get isEmail() {
+    return !!this._def.checks.find((ch) => ch.kind === "email");
+  }
+  get isURL() {
+    return !!this._def.checks.find((ch) => ch.kind === "url");
+  }
+  get isEmoji() {
+    return !!this._def.checks.find((ch) => ch.kind === "emoji");
+  }
+  get isUUID() {
+    return !!this._def.checks.find((ch) => ch.kind === "uuid");
+  }
+  get isCUID() {
+    return !!this._def.checks.find((ch) => ch.kind === "cuid");
+  }
+  get isCUID2() {
+    return !!this._def.checks.find((ch) => ch.kind === "cuid2");
+  }
+  get isULID() {
+    return !!this._def.checks.find((ch) => ch.kind === "ulid");
+  }
+  get isIP() {
+    return !!this._def.checks.find((ch) => ch.kind === "ip");
+  }
+  get minLength() {
+    let min = null;
+    for (const ch of this._def.checks) {
+      if (ch.kind === "min") {
+        if (min === null || ch.value > min)
+          min = ch.value;
+      }
+    }
+    return min;
+  }
+  get maxLength() {
+    let max = null;
+    for (const ch of this._def.checks) {
+      if (ch.kind === "max") {
+        if (max === null || ch.value < max)
+          max = ch.value;
+      }
+    }
+    return max;
+  }
+};
+ZodString.create = (params) => {
+  var _a;
+  return new ZodString({
+    checks: [],
+    typeName: ZodFirstPartyTypeKind.ZodString,
+    coerce: (_a = params === null || params === void 0 ? void 0 : params.coerce) !== null && _a !== void 0 ? _a : false,
+    ...processCreateParams(params)
+  });
+};
+function floatSafeRemainder(val, step) {
+  const valDecCount = (val.toString().split(".")[1] || "").length;
+  const stepDecCount = (step.toString().split(".")[1] || "").length;
+  const decCount = valDecCount > stepDecCount ? valDecCount : stepDecCount;
+  const valInt = parseInt(val.toFixed(decCount).replace(".", ""));
+  const stepInt = parseInt(step.toFixed(decCount).replace(".", ""));
+  return valInt % stepInt / Math.pow(10, decCount);
+}
+var ZodNumber = class _ZodNumber extends ZodType {
+  constructor() {
+    super(...arguments);
+    this.min = this.gte;
+    this.max = this.lte;
+    this.step = this.multipleOf;
+  }
+  _parse(input) {
+    if (this._def.coerce) {
+      input.data = Number(input.data);
+    }
+    const parsedType = this._getType(input);
+    if (parsedType !== ZodParsedType.number) {
+      const ctx2 = this._getOrReturnCtx(input);
+      addIssueToContext(ctx2, {
+        code: ZodIssueCode.invalid_type,
+        expected: ZodParsedType.number,
+        received: ctx2.parsedType
+      });
+      return INVALID;
+    }
+    let ctx = void 0;
+    const status = new ParseStatus();
+    for (const check of this._def.checks) {
+      if (check.kind === "int") {
+        if (!util.isInteger(input.data)) {
+          ctx = this._getOrReturnCtx(input, ctx);
+          addIssueToContext(ctx, {
+            code: ZodIssueCode.invalid_type,
+            expected: "integer",
+            received: "float",
+            message: check.message
+          });
+          status.dirty();
+        }
+      } else if (check.kind === "min") {
+        const tooSmall = check.inclusive ? input.data < check.value : input.data <= check.value;
+        if (tooSmall) {
+          ctx = this._getOrReturnCtx(input, ctx);
+          addIssueToContext(ctx, {
+            code: ZodIssueCode.too_small,
+            minimum: check.value,
+            type: "number",
+            inclusive: check.inclusive,
+            exact: false,
+            message: check.message
+          });
+          status.dirty();
+        }
+      } else if (check.kind === "max") {
+        const tooBig = check.inclusive ? input.data > check.value : input.data >= check.value;
+        if (tooBig) {
+          ctx = this._getOrReturnCtx(input, ctx);
+          addIssueToContext(ctx, {
+            code: ZodIssueCode.too_big,
+            maximum: check.value,
+            type: "number",
+            inclusive: check.inclusive,
+            exact: false,
+            message: check.message
+          });
+          status.dirty();
+        }
+      } else if (check.kind === "multipleOf") {
+        if (floatSafeRemainder(input.data, check.value) !== 0) {
+          ctx = this._getOrReturnCtx(input, ctx);
+          addIssueToContext(ctx, {
+            code: ZodIssueCode.not_multiple_of,
+            multipleOf: check.value,
+            message: check.message
+          });
+          status.dirty();
+        }
+      } else if (check.kind === "finite") {
+        if (!Number.isFinite(input.data)) {
+          ctx = this._getOrReturnCtx(input, ctx);
+          addIssueToContext(ctx, {
+            code: ZodIssueCode.not_finite,
+            message: check.message
+          });
+          status.dirty();
+        }
+      } else {
+        util.assertNever(check);
+      }
+    }
+    return { status: status.value, value: input.data };
+  }
+  gte(value, message) {
+    return this.setLimit("min", value, true, errorUtil.toString(message));
+  }
+  gt(value, message) {
+    return this.setLimit("min", value, false, errorUtil.toString(message));
+  }
+  lte(value, message) {
+    return this.setLimit("max", value, true, errorUtil.toString(message));
+  }
+  lt(value, message) {
+    return this.setLimit("max", value, false, errorUtil.toString(message));
+  }
+  setLimit(kind, value, inclusive, message) {
+    return new _ZodNumber({
+      ...this._def,
+      checks: [
+        ...this._def.checks,
+        {
+          kind,
+          value,
+          inclusive,
+          message: errorUtil.toString(message)
+        }
+      ]
+    });
+  }
+  _addCheck(check) {
+    return new _ZodNumber({
+      ...this._def,
+      checks: [...this._def.checks, check]
+    });
+  }
+  int(message) {
+    return this._addCheck({
+      kind: "int",
+      message: errorUtil.toString(message)
+    });
+  }
+  positive(message) {
+    return this._addCheck({
+      kind: "min",
+      value: 0,
+      inclusive: false,
+      message: errorUtil.toString(message)
+    });
+  }
+  negative(message) {
+    return this._addCheck({
+      kind: "max",
+      value: 0,
+      inclusive: false,
+      message: errorUtil.toString(message)
+    });
+  }
+  nonpositive(message) {
+    return this._addCheck({
+      kind: "max",
+      value: 0,
+      inclusive: true,
+      message: errorUtil.toString(message)
+    });
+  }
+  nonnegative(message) {
+    return this._addCheck({
+      kind: "min",
+      value: 0,
+      inclusive: true,
+      message: errorUtil.toString(message)
+    });
+  }
+  multipleOf(value, message) {
+    return this._addCheck({
+      kind: "multipleOf",
+      value,
+      message: errorUtil.toString(message)
+    });
+  }
+  finite(message) {
+    return this._addCheck({
+      kind: "finite",
+      message: errorUtil.toString(message)
+    });
+  }
+  safe(message) {
+    return this._addCheck({
+      kind: "min",
+      inclusive: true,
+      value: Number.MIN_SAFE_INTEGER,
+      message: errorUtil.toString(message)
+    })._addCheck({
+      kind: "max",
+      inclusive: true,
+      value: Number.MAX_SAFE_INTEGER,
+      message: errorUtil.toString(message)
+    });
+  }
+  get minValue() {
+    let min = null;
+    for (const ch of this._def.checks) {
+      if (ch.kind === "min") {
+        if (min === null || ch.value > min)
+          min = ch.value;
+      }
+    }
+    return min;
+  }
+  get maxValue() {
+    let max = null;
+    for (const ch of this._def.checks) {
+      if (ch.kind === "max") {
+        if (max === null || ch.value < max)
+          max = ch.value;
+      }
+    }
+    return max;
+  }
+  get isInt() {
+    return !!this._def.checks.find((ch) => ch.kind === "int" || ch.kind === "multipleOf" && util.isInteger(ch.value));
+  }
+  get isFinite() {
+    let max = null, min = null;
+    for (const ch of this._def.checks) {
+      if (ch.kind === "finite" || ch.kind === "int" || ch.kind === "multipleOf") {
+        return true;
+      } else if (ch.kind === "min") {
+        if (min === null || ch.value > min)
+          min = ch.value;
+      } else if (ch.kind === "max") {
+        if (max === null || ch.value < max)
+          max = ch.value;
+      }
+    }
+    return Number.isFinite(min) && Number.isFinite(max);
+  }
+};
+ZodNumber.create = (params) => {
+  return new ZodNumber({
+    checks: [],
+    typeName: ZodFirstPartyTypeKind.ZodNumber,
+    coerce: (params === null || params === void 0 ? void 0 : params.coerce) || false,
+    ...processCreateParams(params)
+  });
+};
+var ZodBigInt = class _ZodBigInt extends ZodType {
+  constructor() {
+    super(...arguments);
+    this.min = this.gte;
+    this.max = this.lte;
+  }
+  _parse(input) {
+    if (this._def.coerce) {
+      input.data = BigInt(input.data);
+    }
+    const parsedType = this._getType(input);
+    if (parsedType !== ZodParsedType.bigint) {
+      const ctx2 = this._getOrReturnCtx(input);
+      addIssueToContext(ctx2, {
+        code: ZodIssueCode.invalid_type,
+        expected: ZodParsedType.bigint,
+        received: ctx2.parsedType
+      });
+      return INVALID;
+    }
+    let ctx = void 0;
+    const status = new ParseStatus();
+    for (const check of this._def.checks) {
+      if (check.kind === "min") {
+        const tooSmall = check.inclusive ? input.data < check.value : input.data <= check.value;
+        if (tooSmall) {
+          ctx = this._getOrReturnCtx(input, ctx);
+          addIssueToContext(ctx, {
+            code: ZodIssueCode.too_small,
+            type: "bigint",
+            minimum: check.value,
+            inclusive: check.inclusive,
+            message: check.message
+          });
+          status.dirty();
+        }
+      } else if (check.kind === "max") {
+        const tooBig = check.inclusive ? input.data > check.value : input.data >= check.value;
+        if (tooBig) {
+          ctx = this._getOrReturnCtx(input, ctx);
+          addIssueToContext(ctx, {
+            code: ZodIssueCode.too_big,
+            type: "bigint",
+            maximum: check.value,
+            inclusive: check.inclusive,
+            message: check.message
+          });
+          status.dirty();
+        }
+      } else if (check.kind === "multipleOf") {
+        if (input.data % check.value !== BigInt(0)) {
+          ctx = this._getOrReturnCtx(input, ctx);
+          addIssueToContext(ctx, {
+            code: ZodIssueCode.not_multiple_of,
+            multipleOf: check.value,
+            message: check.message
+          });
+          status.dirty();
+        }
+      } else {
+        util.assertNever(check);
+      }
+    }
+    return { status: status.value, value: input.data };
+  }
+  gte(value, message) {
+    return this.setLimit("min", value, true, errorUtil.toString(message));
+  }
+  gt(value, message) {
+    return this.setLimit("min", value, false, errorUtil.toString(message));
+  }
+  lte(value, message) {
+    return this.setLimit("max", value, true, errorUtil.toString(message));
+  }
+  lt(value, message) {
+    return this.setLimit("max", value, false, errorUtil.toString(message));
+  }
+  setLimit(kind, value, inclusive, message) {
+    return new _ZodBigInt({
+      ...this._def,
+      checks: [
+        ...this._def.checks,
+        {
+          kind,
+          value,
+          inclusive,
+          message: errorUtil.toString(message)
+        }
+      ]
+    });
+  }
+  _addCheck(check) {
+    return new _ZodBigInt({
+      ...this._def,
+      checks: [...this._def.checks, check]
+    });
+  }
+  positive(message) {
+    return this._addCheck({
+      kind: "min",
+      value: BigInt(0),
+      inclusive: false,
+      message: errorUtil.toString(message)
+    });
+  }
+  negative(message) {
+    return this._addCheck({
+      kind: "max",
+      value: BigInt(0),
+      inclusive: false,
+      message: errorUtil.toString(message)
+    });
+  }
+  nonpositive(message) {
+    return this._addCheck({
+      kind: "max",
+      value: BigInt(0),
+      inclusive: true,
+      message: errorUtil.toString(message)
+    });
+  }
+  nonnegative(message) {
+    return this._addCheck({
+      kind: "min",
+      value: BigInt(0),
+      inclusive: true,
+      message: errorUtil.toString(message)
+    });
+  }
+  multipleOf(value, message) {
+    return this._addCheck({
+      kind: "multipleOf",
+      value,
+      message: errorUtil.toString(message)
+    });
+  }
+  get minValue() {
+    let min = null;
+    for (const ch of this._def.checks) {
+      if (ch.kind === "min") {
+        if (min === null || ch.value > min)
+          min = ch.value;
+      }
+    }
+    return min;
+  }
+  get maxValue() {
+    let max = null;
+    for (const ch of this._def.checks) {
+      if (ch.kind === "max") {
+        if (max === null || ch.value < max)
+          max = ch.value;
+      }
+    }
+    return max;
+  }
+};
+ZodBigInt.create = (params) => {
+  var _a;
+  return new ZodBigInt({
+    checks: [],
+    typeName: ZodFirstPartyTypeKind.ZodBigInt,
+    coerce: (_a = params === null || params === void 0 ? void 0 : params.coerce) !== null && _a !== void 0 ? _a : false,
+    ...processCreateParams(params)
+  });
+};
+var ZodBoolean = class extends ZodType {
+  _parse(input) {
+    if (this._def.coerce) {
+      input.data = Boolean(input.data);
+    }
+    const parsedType = this._getType(input);
+    if (parsedType !== ZodParsedType.boolean) {
+      const ctx = this._getOrReturnCtx(input);
+      addIssueToContext(ctx, {
+        code: ZodIssueCode.invalid_type,
+        expected: ZodParsedType.boolean,
+        received: ctx.parsedType
+      });
+      return INVALID;
+    }
+    return OK(input.data);
+  }
+};
+ZodBoolean.create = (params) => {
+  return new ZodBoolean({
+    typeName: ZodFirstPartyTypeKind.ZodBoolean,
+    coerce: (params === null || params === void 0 ? void 0 : params.coerce) || false,
+    ...processCreateParams(params)
+  });
+};
+var ZodDate = class _ZodDate extends ZodType {
+  _parse(input) {
+    if (this._def.coerce) {
+      input.data = new Date(input.data);
+    }
+    const parsedType = this._getType(input);
+    if (parsedType !== ZodParsedType.date) {
+      const ctx2 = this._getOrReturnCtx(input);
+      addIssueToContext(ctx2, {
+        code: ZodIssueCode.invalid_type,
+        expected: ZodParsedType.date,
+        received: ctx2.parsedType
+      });
+      return INVALID;
+    }
+    if (isNaN(input.data.getTime())) {
+      const ctx2 = this._getOrReturnCtx(input);
+      addIssueToContext(ctx2, {
+        code: ZodIssueCode.invalid_date
+      });
+      return INVALID;
+    }
+    const status = new ParseStatus();
+    let ctx = void 0;
+    for (const check of this._def.checks) {
+      if (check.kind === "min") {
+        if (input.data.getTime() < check.value) {
+          ctx = this._getOrReturnCtx(input, ctx);
+          addIssueToContext(ctx, {
+            code: ZodIssueCode.too_small,
+            message: check.message,
+            inclusive: true,
+            exact: false,
+            minimum: check.value,
+            type: "date"
+          });
+          status.dirty();
+        }
+      } else if (check.kind === "max") {
+        if (input.data.getTime() > check.value) {
+          ctx = this._getOrReturnCtx(input, ctx);
+          addIssueToContext(ctx, {
+            code: ZodIssueCode.too_big,
+            message: check.message,
+            inclusive: true,
+            exact: false,
+            maximum: check.value,
+            type: "date"
+          });
+          status.dirty();
+        }
+      } else {
+        util.assertNever(check);
+      }
+    }
+    return {
+      status: status.value,
+      value: new Date(input.data.getTime())
+    };
+  }
+  _addCheck(check) {
+    return new _ZodDate({
+      ...this._def,
+      checks: [...this._def.checks, check]
+    });
+  }
+  min(minDate, message) {
+    return this._addCheck({
+      kind: "min",
+      value: minDate.getTime(),
+      message: errorUtil.toString(message)
+    });
+  }
+  max(maxDate, message) {
+    return this._addCheck({
+      kind: "max",
+      value: maxDate.getTime(),
+      message: errorUtil.toString(message)
+    });
+  }
+  get minDate() {
+    let min = null;
+    for (const ch of this._def.checks) {
+      if (ch.kind === "min") {
+        if (min === null || ch.value > min)
+          min = ch.value;
+      }
+    }
+    return min != null ? new Date(min) : null;
+  }
+  get maxDate() {
+    let max = null;
+    for (const ch of this._def.checks) {
+      if (ch.kind === "max") {
+        if (max === null || ch.value < max)
+          max = ch.value;
+      }
+    }
+    return max != null ? new Date(max) : null;
+  }
+};
+ZodDate.create = (params) => {
+  return new ZodDate({
+    checks: [],
+    coerce: (params === null || params === void 0 ? void 0 : params.coerce) || false,
+    typeName: ZodFirstPartyTypeKind.ZodDate,
+    ...processCreateParams(params)
+  });
+};
+var ZodSymbol = class extends ZodType {
+  _parse(input) {
+    const parsedType = this._getType(input);
+    if (parsedType !== ZodParsedType.symbol) {
+      const ctx = this._getOrReturnCtx(input);
+      addIssueToContext(ctx, {
+        code: ZodIssueCode.invalid_type,
+        expected: ZodParsedType.symbol,
+        received: ctx.parsedType
+      });
+      return INVALID;
+    }
+    return OK(input.data);
+  }
+};
+ZodSymbol.create = (params) => {
+  return new ZodSymbol({
+    typeName: ZodFirstPartyTypeKind.ZodSymbol,
+    ...processCreateParams(params)
+  });
+};
+var ZodUndefined = class extends ZodType {
+  _parse(input) {
+    const parsedType = this._getType(input);
+    if (parsedType !== ZodParsedType.undefined) {
+      const ctx = this._getOrReturnCtx(input);
+      addIssueToContext(ctx, {
+        code: ZodIssueCode.invalid_type,
+        expected: ZodParsedType.undefined,
+        received: ctx.parsedType
+      });
+      return INVALID;
+    }
+    return OK(input.data);
+  }
+};
+ZodUndefined.create = (params) => {
+  return new ZodUndefined({
+    typeName: ZodFirstPartyTypeKind.ZodUndefined,
+    ...processCreateParams(params)
+  });
+};
+var ZodNull = class extends ZodType {
+  _parse(input) {
+    const parsedType = this._getType(input);
+    if (parsedType !== ZodParsedType.null) {
+      const ctx = this._getOrReturnCtx(input);
+      addIssueToContext(ctx, {
+        code: ZodIssueCode.invalid_type,
+        expected: ZodParsedType.null,
+        received: ctx.parsedType
+      });
+      return INVALID;
+    }
+    return OK(input.data);
+  }
+};
+ZodNull.create = (params) => {
+  return new ZodNull({
+    typeName: ZodFirstPartyTypeKind.ZodNull,
+    ...processCreateParams(params)
+  });
+};
+var ZodAny = class extends ZodType {
+  constructor() {
+    super(...arguments);
+    this._any = true;
+  }
+  _parse(input) {
+    return OK(input.data);
+  }
+};
+ZodAny.create = (params) => {
+  return new ZodAny({
+    typeName: ZodFirstPartyTypeKind.ZodAny,
+    ...processCreateParams(params)
+  });
+};
+var ZodUnknown = class extends ZodType {
+  constructor() {
+    super(...arguments);
+    this._unknown = true;
+  }
+  _parse(input) {
+    return OK(input.data);
+  }
+};
+ZodUnknown.create = (params) => {
+  return new ZodUnknown({
+    typeName: ZodFirstPartyTypeKind.ZodUnknown,
+    ...processCreateParams(params)
+  });
+};
+var ZodNever = class extends ZodType {
+  _parse(input) {
+    const ctx = this._getOrReturnCtx(input);
+    addIssueToContext(ctx, {
+      code: ZodIssueCode.invalid_type,
+      expected: ZodParsedType.never,
+      received: ctx.parsedType
+    });
+    return INVALID;
+  }
+};
+ZodNever.create = (params) => {
+  return new ZodNever({
+    typeName: ZodFirstPartyTypeKind.ZodNever,
+    ...processCreateParams(params)
+  });
+};
+var ZodVoid = class extends ZodType {
+  _parse(input) {
+    const parsedType = this._getType(input);
+    if (parsedType !== ZodParsedType.undefined) {
+      const ctx = this._getOrReturnCtx(input);
+      addIssueToContext(ctx, {
+        code: ZodIssueCode.invalid_type,
+        expected: ZodParsedType.void,
+        received: ctx.parsedType
+      });
+      return INVALID;
+    }
+    return OK(input.data);
+  }
+};
+ZodVoid.create = (params) => {
+  return new ZodVoid({
+    typeName: ZodFirstPartyTypeKind.ZodVoid,
+    ...processCreateParams(params)
+  });
+};
+var ZodArray = class _ZodArray extends ZodType {
+  _parse(input) {
+    const { ctx, status } = this._processInputParams(input);
+    const def = this._def;
+    if (ctx.parsedType !== ZodParsedType.array) {
+      addIssueToContext(ctx, {
+        code: ZodIssueCode.invalid_type,
+        expected: ZodParsedType.array,
+        received: ctx.parsedType
+      });
+      return INVALID;
+    }
+    if (def.exactLength !== null) {
+      const tooBig = ctx.data.length > def.exactLength.value;
+      const tooSmall = ctx.data.length < def.exactLength.value;
+      if (tooBig || tooSmall) {
+        addIssueToContext(ctx, {
+          code: tooBig ? ZodIssueCode.too_big : ZodIssueCode.too_small,
+          minimum: tooSmall ? def.exactLength.value : void 0,
+          maximum: tooBig ? def.exactLength.value : void 0,
+          type: "array",
+          inclusive: true,
+          exact: true,
+          message: def.exactLength.message
+        });
+        status.dirty();
+      }
+    }
+    if (def.minLength !== null) {
+      if (ctx.data.length < def.minLength.value) {
+        addIssueToContext(ctx, {
+          code: ZodIssueCode.too_small,
+          minimum: def.minLength.value,
+          type: "array",
+          inclusive: true,
+          exact: false,
+          message: def.minLength.message
+        });
+        status.dirty();
+      }
+    }
+    if (def.maxLength !== null) {
+      if (ctx.data.length > def.maxLength.value) {
+        addIssueToContext(ctx, {
+          code: ZodIssueCode.too_big,
+          maximum: def.maxLength.value,
+          type: "array",
+          inclusive: true,
+          exact: false,
+          message: def.maxLength.message
+        });
+        status.dirty();
+      }
+    }
+    if (ctx.common.async) {
+      return Promise.all([...ctx.data].map((item, i) => {
+        return def.type._parseAsync(new ParseInputLazyPath(ctx, item, ctx.path, i));
+      })).then((result2) => {
+        return ParseStatus.mergeArray(status, result2);
+      });
+    }
+    const result = [...ctx.data].map((item, i) => {
+      return def.type._parseSync(new ParseInputLazyPath(ctx, item, ctx.path, i));
+    });
+    return ParseStatus.mergeArray(status, result);
+  }
+  get element() {
+    return this._def.type;
+  }
+  min(minLength, message) {
+    return new _ZodArray({
+      ...this._def,
+      minLength: { value: minLength, message: errorUtil.toString(message) }
+    });
+  }
+  max(maxLength, message) {
+    return new _ZodArray({
+      ...this._def,
+      maxLength: { value: maxLength, message: errorUtil.toString(message) }
+    });
+  }
+  length(len, message) {
+    return new _ZodArray({
+      ...this._def,
+      exactLength: { value: len, message: errorUtil.toString(message) }
+    });
+  }
+  nonempty(message) {
+    return this.min(1, message);
+  }
+};
+ZodArray.create = (schema, params) => {
+  return new ZodArray({
+    type: schema,
+    minLength: null,
+    maxLength: null,
+    exactLength: null,
+    typeName: ZodFirstPartyTypeKind.ZodArray,
+    ...processCreateParams(params)
+  });
+};
+function deepPartialify(schema) {
+  if (schema instanceof ZodObject) {
+    const newShape = {};
+    for (const key in schema.shape) {
+      const fieldSchema = schema.shape[key];
+      newShape[key] = ZodOptional.create(deepPartialify(fieldSchema));
+    }
+    return new ZodObject({
+      ...schema._def,
+      shape: () => newShape
+    });
+  } else if (schema instanceof ZodArray) {
+    return new ZodArray({
+      ...schema._def,
+      type: deepPartialify(schema.element)
+    });
+  } else if (schema instanceof ZodOptional) {
+    return ZodOptional.create(deepPartialify(schema.unwrap()));
+  } else if (schema instanceof ZodNullable) {
+    return ZodNullable.create(deepPartialify(schema.unwrap()));
+  } else if (schema instanceof ZodTuple) {
+    return ZodTuple.create(schema.items.map((item) => deepPartialify(item)));
+  } else {
+    return schema;
+  }
+}
+var ZodObject = class _ZodObject extends ZodType {
+  constructor() {
+    super(...arguments);
+    this._cached = null;
+    this.nonstrict = this.passthrough;
+    this.augment = this.extend;
+  }
+  _getCached() {
+    if (this._cached !== null)
+      return this._cached;
+    const shape = this._def.shape();
+    const keys = util.objectKeys(shape);
+    return this._cached = { shape, keys };
+  }
+  _parse(input) {
+    const parsedType = this._getType(input);
+    if (parsedType !== ZodParsedType.object) {
+      const ctx2 = this._getOrReturnCtx(input);
+      addIssueToContext(ctx2, {
+        code: ZodIssueCode.invalid_type,
+        expected: ZodParsedType.object,
+        received: ctx2.parsedType
+      });
+      return INVALID;
+    }
+    const { status, ctx } = this._processInputParams(input);
+    const { shape, keys: shapeKeys } = this._getCached();
+    const extraKeys = [];
+    if (!(this._def.catchall instanceof ZodNever && this._def.unknownKeys === "strip")) {
+      for (const key in ctx.data) {
+        if (!shapeKeys.includes(key)) {
+          extraKeys.push(key);
+        }
+      }
+    }
+    const pairs = [];
+    for (const key of shapeKeys) {
+      const keyValidator = shape[key];
+      const value = ctx.data[key];
+      pairs.push({
+        key: { status: "valid", value: key },
+        value: keyValidator._parse(new ParseInputLazyPath(ctx, value, ctx.path, key)),
+        alwaysSet: key in ctx.data
+      });
+    }
+    if (this._def.catchall instanceof ZodNever) {
+      const unknownKeys = this._def.unknownKeys;
+      if (unknownKeys === "passthrough") {
+        for (const key of extraKeys) {
+          pairs.push({
+            key: { status: "valid", value: key },
+            value: { status: "valid", value: ctx.data[key] }
+          });
+        }
+      } else if (unknownKeys === "strict") {
+        if (extraKeys.length > 0) {
+          addIssueToContext(ctx, {
+            code: ZodIssueCode.unrecognized_keys,
+            keys: extraKeys
+          });
+          status.dirty();
+        }
+      } else if (unknownKeys === "strip") ;
+      else {
+        throw new Error(`Internal ZodObject error: invalid unknownKeys value.`);
+      }
+    } else {
+      const catchall = this._def.catchall;
+      for (const key of extraKeys) {
+        const value = ctx.data[key];
+        pairs.push({
+          key: { status: "valid", value: key },
+          value: catchall._parse(
+            new ParseInputLazyPath(ctx, value, ctx.path, key)
+            //, ctx.child(key), value, getParsedType(value)
+          ),
+          alwaysSet: key in ctx.data
+        });
+      }
+    }
+    if (ctx.common.async) {
+      return Promise.resolve().then(async () => {
+        const syncPairs = [];
+        for (const pair of pairs) {
+          const key = await pair.key;
+          syncPairs.push({
+            key,
+            value: await pair.value,
+            alwaysSet: pair.alwaysSet
+          });
+        }
+        return syncPairs;
+      }).then((syncPairs) => {
+        return ParseStatus.mergeObjectSync(status, syncPairs);
+      });
+    } else {
+      return ParseStatus.mergeObjectSync(status, pairs);
+    }
+  }
+  get shape() {
+    return this._def.shape();
+  }
+  strict(message) {
+    errorUtil.errToObj;
+    return new _ZodObject({
+      ...this._def,
+      unknownKeys: "strict",
+      ...message !== void 0 ? {
+        errorMap: (issue, ctx) => {
+          var _a, _b, _c, _d;
+          const defaultError = (_c = (_b = (_a = this._def).errorMap) === null || _b === void 0 ? void 0 : _b.call(_a, issue, ctx).message) !== null && _c !== void 0 ? _c : ctx.defaultError;
+          if (issue.code === "unrecognized_keys")
+            return {
+              message: (_d = errorUtil.errToObj(message).message) !== null && _d !== void 0 ? _d : defaultError
+            };
+          return {
+            message: defaultError
+          };
+        }
+      } : {}
+    });
+  }
+  strip() {
+    return new _ZodObject({
+      ...this._def,
+      unknownKeys: "strip"
+    });
+  }
+  passthrough() {
+    return new _ZodObject({
+      ...this._def,
+      unknownKeys: "passthrough"
+    });
+  }
+  // const AugmentFactory =
+  //   <Def extends ZodObjectDef>(def: Def) =>
+  //   <Augmentation extends ZodRawShape>(
+  //     augmentation: Augmentation
+  //   ): ZodObject<
+  //     extendShape<ReturnType<Def["shape"]>, Augmentation>,
+  //     Def["unknownKeys"],
+  //     Def["catchall"]
+  //   > => {
+  //     return new ZodObject({
+  //       ...def,
+  //       shape: () => ({
+  //         ...def.shape(),
+  //         ...augmentation,
+  //       }),
+  //     }) as any;
+  //   };
+  extend(augmentation) {
+    return new _ZodObject({
+      ...this._def,
+      shape: () => ({
+        ...this._def.shape(),
+        ...augmentation
+      })
+    });
+  }
+  /**
+   * Prior to zod@1.0.12 there was a bug in the
+   * inferred type of merged objects. Please
+   * upgrade if you are experiencing issues.
+   */
+  merge(merging) {
+    const merged = new _ZodObject({
+      unknownKeys: merging._def.unknownKeys,
+      catchall: merging._def.catchall,
+      shape: () => ({
+        ...this._def.shape(),
+        ...merging._def.shape()
+      }),
+      typeName: ZodFirstPartyTypeKind.ZodObject
+    });
+    return merged;
+  }
+  // merge<
+  //   Incoming extends AnyZodObject,
+  //   Augmentation extends Incoming["shape"],
+  //   NewOutput extends {
+  //     [k in keyof Augmentation | keyof Output]: k extends keyof Augmentation
+  //       ? Augmentation[k]["_output"]
+  //       : k extends keyof Output
+  //       ? Output[k]
+  //       : never;
+  //   },
+  //   NewInput extends {
+  //     [k in keyof Augmentation | keyof Input]: k extends keyof Augmentation
+  //       ? Augmentation[k]["_input"]
+  //       : k extends keyof Input
+  //       ? Input[k]
+  //       : never;
+  //   }
+  // >(
+  //   merging: Incoming
+  // ): ZodObject<
+  //   extendShape<T, ReturnType<Incoming["_def"]["shape"]>>,
+  //   Incoming["_def"]["unknownKeys"],
+  //   Incoming["_def"]["catchall"],
+  //   NewOutput,
+  //   NewInput
+  // > {
+  //   const merged: any = new ZodObject({
+  //     unknownKeys: merging._def.unknownKeys,
+  //     catchall: merging._def.catchall,
+  //     shape: () =>
+  //       objectUtil.mergeShapes(this._def.shape(), merging._def.shape()),
+  //     typeName: ZodFirstPartyTypeKind.ZodObject,
+  //   }) as any;
+  //   return merged;
+  // }
+  setKey(key, schema) {
+    return this.augment({ [key]: schema });
+  }
+  // merge<Incoming extends AnyZodObject>(
+  //   merging: Incoming
+  // ): //ZodObject<T & Incoming["_shape"], UnknownKeys, Catchall> = (merging) => {
+  // ZodObject<
+  //   extendShape<T, ReturnType<Incoming["_def"]["shape"]>>,
+  //   Incoming["_def"]["unknownKeys"],
+  //   Incoming["_def"]["catchall"]
+  // > {
+  //   // const mergedShape = objectUtil.mergeShapes(
+  //   //   this._def.shape(),
+  //   //   merging._def.shape()
+  //   // );
+  //   const merged: any = new ZodObject({
+  //     unknownKeys: merging._def.unknownKeys,
+  //     catchall: merging._def.catchall,
+  //     shape: () =>
+  //       objectUtil.mergeShapes(this._def.shape(), merging._def.shape()),
+  //     typeName: ZodFirstPartyTypeKind.ZodObject,
+  //   }) as any;
+  //   return merged;
+  // }
+  catchall(index2) {
+    return new _ZodObject({
+      ...this._def,
+      catchall: index2
+    });
+  }
+  pick(mask) {
+    const shape = {};
+    util.objectKeys(mask).forEach((key) => {
+      if (mask[key] && this.shape[key]) {
+        shape[key] = this.shape[key];
+      }
+    });
+    return new _ZodObject({
+      ...this._def,
+      shape: () => shape
+    });
+  }
+  omit(mask) {
+    const shape = {};
+    util.objectKeys(this.shape).forEach((key) => {
+      if (!mask[key]) {
+        shape[key] = this.shape[key];
+      }
+    });
+    return new _ZodObject({
+      ...this._def,
+      shape: () => shape
+    });
+  }
+  /**
+   * @deprecated
+   */
+  deepPartial() {
+    return deepPartialify(this);
+  }
+  partial(mask) {
+    const newShape = {};
+    util.objectKeys(this.shape).forEach((key) => {
+      const fieldSchema = this.shape[key];
+      if (mask && !mask[key]) {
+        newShape[key] = fieldSchema;
+      } else {
+        newShape[key] = fieldSchema.optional();
+      }
+    });
+    return new _ZodObject({
+      ...this._def,
+      shape: () => newShape
+    });
+  }
+  required(mask) {
+    const newShape = {};
+    util.objectKeys(this.shape).forEach((key) => {
+      if (mask && !mask[key]) {
+        newShape[key] = this.shape[key];
+      } else {
+        const fieldSchema = this.shape[key];
+        let newField = fieldSchema;
+        while (newField instanceof ZodOptional) {
+          newField = newField._def.innerType;
+        }
+        newShape[key] = newField;
+      }
+    });
+    return new _ZodObject({
+      ...this._def,
+      shape: () => newShape
+    });
+  }
+  keyof() {
+    return createZodEnum(util.objectKeys(this.shape));
+  }
+};
+ZodObject.create = (shape, params) => {
+  return new ZodObject({
+    shape: () => shape,
+    unknownKeys: "strip",
+    catchall: ZodNever.create(),
+    typeName: ZodFirstPartyTypeKind.ZodObject,
+    ...processCreateParams(params)
+  });
+};
+ZodObject.strictCreate = (shape, params) => {
+  return new ZodObject({
+    shape: () => shape,
+    unknownKeys: "strict",
+    catchall: ZodNever.create(),
+    typeName: ZodFirstPartyTypeKind.ZodObject,
+    ...processCreateParams(params)
+  });
+};
+ZodObject.lazycreate = (shape, params) => {
+  return new ZodObject({
+    shape,
+    unknownKeys: "strip",
+    catchall: ZodNever.create(),
+    typeName: ZodFirstPartyTypeKind.ZodObject,
+    ...processCreateParams(params)
+  });
+};
+var ZodUnion = class extends ZodType {
+  _parse(input) {
+    const { ctx } = this._processInputParams(input);
+    const options = this._def.options;
+    function handleResults(results) {
+      for (const result of results) {
+        if (result.result.status === "valid") {
+          return result.result;
+        }
+      }
+      for (const result of results) {
+        if (result.result.status === "dirty") {
+          ctx.common.issues.push(...result.ctx.common.issues);
+          return result.result;
+        }
+      }
+      const unionErrors = results.map((result) => new ZodError(result.ctx.common.issues));
+      addIssueToContext(ctx, {
+        code: ZodIssueCode.invalid_union,
+        unionErrors
+      });
+      return INVALID;
+    }
+    if (ctx.common.async) {
+      return Promise.all(options.map(async (option) => {
+        const childCtx = {
+          ...ctx,
+          common: {
+            ...ctx.common,
+            issues: []
+          },
+          parent: null
+        };
+        return {
+          result: await option._parseAsync({
+            data: ctx.data,
+            path: ctx.path,
+            parent: childCtx
+          }),
+          ctx: childCtx
+        };
+      })).then(handleResults);
+    } else {
+      let dirty = void 0;
+      const issues = [];
+      for (const option of options) {
+        const childCtx = {
+          ...ctx,
+          common: {
+            ...ctx.common,
+            issues: []
+          },
+          parent: null
+        };
+        const result = option._parseSync({
+          data: ctx.data,
+          path: ctx.path,
+          parent: childCtx
+        });
+        if (result.status === "valid") {
+          return result;
+        } else if (result.status === "dirty" && !dirty) {
+          dirty = { result, ctx: childCtx };
+        }
+        if (childCtx.common.issues.length) {
+          issues.push(childCtx.common.issues);
+        }
+      }
+      if (dirty) {
+        ctx.common.issues.push(...dirty.ctx.common.issues);
+        return dirty.result;
+      }
+      const unionErrors = issues.map((issues2) => new ZodError(issues2));
+      addIssueToContext(ctx, {
+        code: ZodIssueCode.invalid_union,
+        unionErrors
+      });
+      return INVALID;
+    }
+  }
+  get options() {
+    return this._def.options;
+  }
+};
+ZodUnion.create = (types, params) => {
+  return new ZodUnion({
+    options: types,
+    typeName: ZodFirstPartyTypeKind.ZodUnion,
+    ...processCreateParams(params)
+  });
+};
+var getDiscriminator = (type) => {
+  if (type instanceof ZodLazy) {
+    return getDiscriminator(type.schema);
+  } else if (type instanceof ZodEffects) {
+    return getDiscriminator(type.innerType());
+  } else if (type instanceof ZodLiteral) {
+    return [type.value];
+  } else if (type instanceof ZodEnum) {
+    return type.options;
+  } else if (type instanceof ZodNativeEnum) {
+    return Object.keys(type.enum);
+  } else if (type instanceof ZodDefault) {
+    return getDiscriminator(type._def.innerType);
+  } else if (type instanceof ZodUndefined) {
+    return [void 0];
+  } else if (type instanceof ZodNull) {
+    return [null];
+  } else {
+    return null;
+  }
+};
+var ZodDiscriminatedUnion = class _ZodDiscriminatedUnion extends ZodType {
+  _parse(input) {
+    const { ctx } = this._processInputParams(input);
+    if (ctx.parsedType !== ZodParsedType.object) {
+      addIssueToContext(ctx, {
+        code: ZodIssueCode.invalid_type,
+        expected: ZodParsedType.object,
+        received: ctx.parsedType
+      });
+      return INVALID;
+    }
+    const discriminator = this.discriminator;
+    const discriminatorValue = ctx.data[discriminator];
+    const option = this.optionsMap.get(discriminatorValue);
+    if (!option) {
+      addIssueToContext(ctx, {
+        code: ZodIssueCode.invalid_union_discriminator,
+        options: Array.from(this.optionsMap.keys()),
+        path: [discriminator]
+      });
+      return INVALID;
+    }
+    if (ctx.common.async) {
+      return option._parseAsync({
+        data: ctx.data,
+        path: ctx.path,
+        parent: ctx
+      });
+    } else {
+      return option._parseSync({
+        data: ctx.data,
+        path: ctx.path,
+        parent: ctx
+      });
+    }
+  }
+  get discriminator() {
+    return this._def.discriminator;
+  }
+  get options() {
+    return this._def.options;
+  }
+  get optionsMap() {
+    return this._def.optionsMap;
+  }
+  /**
+   * The constructor of the discriminated union schema. Its behaviour is very similar to that of the normal z.union() constructor.
+   * However, it only allows a union of objects, all of which need to share a discriminator property. This property must
+   * have a different value for each object in the union.
+   * @param discriminator the name of the discriminator property
+   * @param types an array of object schemas
+   * @param params
+   */
+  static create(discriminator, options, params) {
+    const optionsMap = /* @__PURE__ */ new Map();
+    for (const type of options) {
+      const discriminatorValues = getDiscriminator(type.shape[discriminator]);
+      if (!discriminatorValues) {
+        throw new Error(`A discriminator value for key \`${discriminator}\` could not be extracted from all schema options`);
+      }
+      for (const value of discriminatorValues) {
+        if (optionsMap.has(value)) {
+          throw new Error(`Discriminator property ${String(discriminator)} has duplicate value ${String(value)}`);
+        }
+        optionsMap.set(value, type);
+      }
+    }
+    return new _ZodDiscriminatedUnion({
+      typeName: ZodFirstPartyTypeKind.ZodDiscriminatedUnion,
+      discriminator,
+      options,
+      optionsMap,
+      ...processCreateParams(params)
+    });
+  }
+};
+function mergeValues(a, b) {
+  const aType = getParsedType(a);
+  const bType = getParsedType(b);
+  if (a === b) {
+    return { valid: true, data: a };
+  } else if (aType === ZodParsedType.object && bType === ZodParsedType.object) {
+    const bKeys = util.objectKeys(b);
+    const sharedKeys = util.objectKeys(a).filter((key) => bKeys.indexOf(key) !== -1);
+    const newObj = { ...a, ...b };
+    for (const key of sharedKeys) {
+      const sharedValue = mergeValues(a[key], b[key]);
+      if (!sharedValue.valid) {
+        return { valid: false };
+      }
+      newObj[key] = sharedValue.data;
+    }
+    return { valid: true, data: newObj };
+  } else if (aType === ZodParsedType.array && bType === ZodParsedType.array) {
+    if (a.length !== b.length) {
+      return { valid: false };
+    }
+    const newArray = [];
+    for (let index2 = 0; index2 < a.length; index2++) {
+      const itemA = a[index2];
+      const itemB = b[index2];
+      const sharedValue = mergeValues(itemA, itemB);
+      if (!sharedValue.valid) {
+        return { valid: false };
+      }
+      newArray.push(sharedValue.data);
+    }
+    return { valid: true, data: newArray };
+  } else if (aType === ZodParsedType.date && bType === ZodParsedType.date && +a === +b) {
+    return { valid: true, data: a };
+  } else {
+    return { valid: false };
+  }
+}
+var ZodIntersection = class extends ZodType {
+  _parse(input) {
+    const { status, ctx } = this._processInputParams(input);
+    const handleParsed = (parsedLeft, parsedRight) => {
+      if (isAborted(parsedLeft) || isAborted(parsedRight)) {
+        return INVALID;
+      }
+      const merged = mergeValues(parsedLeft.value, parsedRight.value);
+      if (!merged.valid) {
+        addIssueToContext(ctx, {
+          code: ZodIssueCode.invalid_intersection_types
+        });
+        return INVALID;
+      }
+      if (isDirty(parsedLeft) || isDirty(parsedRight)) {
+        status.dirty();
+      }
+      return { status: status.value, value: merged.data };
+    };
+    if (ctx.common.async) {
+      return Promise.all([
+        this._def.left._parseAsync({
+          data: ctx.data,
+          path: ctx.path,
+          parent: ctx
+        }),
+        this._def.right._parseAsync({
+          data: ctx.data,
+          path: ctx.path,
+          parent: ctx
+        })
+      ]).then(([left, right]) => handleParsed(left, right));
+    } else {
+      return handleParsed(this._def.left._parseSync({
+        data: ctx.data,
+        path: ctx.path,
+        parent: ctx
+      }), this._def.right._parseSync({
+        data: ctx.data,
+        path: ctx.path,
+        parent: ctx
+      }));
+    }
+  }
+};
+ZodIntersection.create = (left, right, params) => {
+  return new ZodIntersection({
+    left,
+    right,
+    typeName: ZodFirstPartyTypeKind.ZodIntersection,
+    ...processCreateParams(params)
+  });
+};
+var ZodTuple = class _ZodTuple extends ZodType {
+  _parse(input) {
+    const { status, ctx } = this._processInputParams(input);
+    if (ctx.parsedType !== ZodParsedType.array) {
+      addIssueToContext(ctx, {
+        code: ZodIssueCode.invalid_type,
+        expected: ZodParsedType.array,
+        received: ctx.parsedType
+      });
+      return INVALID;
+    }
+    if (ctx.data.length < this._def.items.length) {
+      addIssueToContext(ctx, {
+        code: ZodIssueCode.too_small,
+        minimum: this._def.items.length,
+        inclusive: true,
+        exact: false,
+        type: "array"
+      });
+      return INVALID;
+    }
+    const rest = this._def.rest;
+    if (!rest && ctx.data.length > this._def.items.length) {
+      addIssueToContext(ctx, {
+        code: ZodIssueCode.too_big,
+        maximum: this._def.items.length,
+        inclusive: true,
+        exact: false,
+        type: "array"
+      });
+      status.dirty();
+    }
+    const items = [...ctx.data].map((item, itemIndex) => {
+      const schema = this._def.items[itemIndex] || this._def.rest;
+      if (!schema)
+        return null;
+      return schema._parse(new ParseInputLazyPath(ctx, item, ctx.path, itemIndex));
+    }).filter((x) => !!x);
+    if (ctx.common.async) {
+      return Promise.all(items).then((results) => {
+        return ParseStatus.mergeArray(status, results);
+      });
+    } else {
+      return ParseStatus.mergeArray(status, items);
+    }
+  }
+  get items() {
+    return this._def.items;
+  }
+  rest(rest) {
+    return new _ZodTuple({
+      ...this._def,
+      rest
+    });
+  }
+};
+ZodTuple.create = (schemas, params) => {
+  if (!Array.isArray(schemas)) {
+    throw new Error("You must pass an array of schemas to z.tuple([ ... ])");
+  }
+  return new ZodTuple({
+    items: schemas,
+    typeName: ZodFirstPartyTypeKind.ZodTuple,
+    rest: null,
+    ...processCreateParams(params)
+  });
+};
+var ZodRecord = class _ZodRecord extends ZodType {
+  get keySchema() {
+    return this._def.keyType;
+  }
+  get valueSchema() {
+    return this._def.valueType;
+  }
+  _parse(input) {
+    const { status, ctx } = this._processInputParams(input);
+    if (ctx.parsedType !== ZodParsedType.object) {
+      addIssueToContext(ctx, {
+        code: ZodIssueCode.invalid_type,
+        expected: ZodParsedType.object,
+        received: ctx.parsedType
+      });
+      return INVALID;
+    }
+    const pairs = [];
+    const keyType = this._def.keyType;
+    const valueType = this._def.valueType;
+    for (const key in ctx.data) {
+      pairs.push({
+        key: keyType._parse(new ParseInputLazyPath(ctx, key, ctx.path, key)),
+        value: valueType._parse(new ParseInputLazyPath(ctx, ctx.data[key], ctx.path, key))
+      });
+    }
+    if (ctx.common.async) {
+      return ParseStatus.mergeObjectAsync(status, pairs);
+    } else {
+      return ParseStatus.mergeObjectSync(status, pairs);
+    }
+  }
+  get element() {
+    return this._def.valueType;
+  }
+  static create(first, second, third) {
+    if (second instanceof ZodType) {
+      return new _ZodRecord({
+        keyType: first,
+        valueType: second,
+        typeName: ZodFirstPartyTypeKind.ZodRecord,
+        ...processCreateParams(third)
+      });
+    }
+    return new _ZodRecord({
+      keyType: ZodString.create(),
+      valueType: first,
+      typeName: ZodFirstPartyTypeKind.ZodRecord,
+      ...processCreateParams(second)
+    });
+  }
+};
+var ZodMap = class extends ZodType {
+  get keySchema() {
+    return this._def.keyType;
+  }
+  get valueSchema() {
+    return this._def.valueType;
+  }
+  _parse(input) {
+    const { status, ctx } = this._processInputParams(input);
+    if (ctx.parsedType !== ZodParsedType.map) {
+      addIssueToContext(ctx, {
+        code: ZodIssueCode.invalid_type,
+        expected: ZodParsedType.map,
+        received: ctx.parsedType
+      });
+      return INVALID;
+    }
+    const keyType = this._def.keyType;
+    const valueType = this._def.valueType;
+    const pairs = [...ctx.data.entries()].map(([key, value], index2) => {
+      return {
+        key: keyType._parse(new ParseInputLazyPath(ctx, key, ctx.path, [index2, "key"])),
+        value: valueType._parse(new ParseInputLazyPath(ctx, value, ctx.path, [index2, "value"]))
+      };
+    });
+    if (ctx.common.async) {
+      const finalMap = /* @__PURE__ */ new Map();
+      return Promise.resolve().then(async () => {
+        for (const pair of pairs) {
+          const key = await pair.key;
+          const value = await pair.value;
+          if (key.status === "aborted" || value.status === "aborted") {
+            return INVALID;
+          }
+          if (key.status === "dirty" || value.status === "dirty") {
+            status.dirty();
+          }
+          finalMap.set(key.value, value.value);
+        }
+        return { status: status.value, value: finalMap };
+      });
+    } else {
+      const finalMap = /* @__PURE__ */ new Map();
+      for (const pair of pairs) {
+        const key = pair.key;
+        const value = pair.value;
+        if (key.status === "aborted" || value.status === "aborted") {
+          return INVALID;
+        }
+        if (key.status === "dirty" || value.status === "dirty") {
+          status.dirty();
+        }
+        finalMap.set(key.value, value.value);
+      }
+      return { status: status.value, value: finalMap };
+    }
+  }
+};
+ZodMap.create = (keyType, valueType, params) => {
+  return new ZodMap({
+    valueType,
+    keyType,
+    typeName: ZodFirstPartyTypeKind.ZodMap,
+    ...processCreateParams(params)
+  });
+};
+var ZodSet = class _ZodSet extends ZodType {
+  _parse(input) {
+    const { status, ctx } = this._processInputParams(input);
+    if (ctx.parsedType !== ZodParsedType.set) {
+      addIssueToContext(ctx, {
+        code: ZodIssueCode.invalid_type,
+        expected: ZodParsedType.set,
+        received: ctx.parsedType
+      });
+      return INVALID;
+    }
+    const def = this._def;
+    if (def.minSize !== null) {
+      if (ctx.data.size < def.minSize.value) {
+        addIssueToContext(ctx, {
+          code: ZodIssueCode.too_small,
+          minimum: def.minSize.value,
+          type: "set",
+          inclusive: true,
+          exact: false,
+          message: def.minSize.message
+        });
+        status.dirty();
+      }
+    }
+    if (def.maxSize !== null) {
+      if (ctx.data.size > def.maxSize.value) {
+        addIssueToContext(ctx, {
+          code: ZodIssueCode.too_big,
+          maximum: def.maxSize.value,
+          type: "set",
+          inclusive: true,
+          exact: false,
+          message: def.maxSize.message
+        });
+        status.dirty();
+      }
+    }
+    const valueType = this._def.valueType;
+    function finalizeSet(elements2) {
+      const parsedSet = /* @__PURE__ */ new Set();
+      for (const element of elements2) {
+        if (element.status === "aborted")
+          return INVALID;
+        if (element.status === "dirty")
+          status.dirty();
+        parsedSet.add(element.value);
+      }
+      return { status: status.value, value: parsedSet };
+    }
+    const elements = [...ctx.data.values()].map((item, i) => valueType._parse(new ParseInputLazyPath(ctx, item, ctx.path, i)));
+    if (ctx.common.async) {
+      return Promise.all(elements).then((elements2) => finalizeSet(elements2));
+    } else {
+      return finalizeSet(elements);
+    }
+  }
+  min(minSize, message) {
+    return new _ZodSet({
+      ...this._def,
+      minSize: { value: minSize, message: errorUtil.toString(message) }
+    });
+  }
+  max(maxSize, message) {
+    return new _ZodSet({
+      ...this._def,
+      maxSize: { value: maxSize, message: errorUtil.toString(message) }
+    });
+  }
+  size(size, message) {
+    return this.min(size, message).max(size, message);
+  }
+  nonempty(message) {
+    return this.min(1, message);
+  }
+};
+ZodSet.create = (valueType, params) => {
+  return new ZodSet({
+    valueType,
+    minSize: null,
+    maxSize: null,
+    typeName: ZodFirstPartyTypeKind.ZodSet,
+    ...processCreateParams(params)
+  });
+};
+var ZodFunction = class _ZodFunction extends ZodType {
+  constructor() {
+    super(...arguments);
+    this.validate = this.implement;
+  }
+  _parse(input) {
+    const { ctx } = this._processInputParams(input);
+    if (ctx.parsedType !== ZodParsedType.function) {
+      addIssueToContext(ctx, {
+        code: ZodIssueCode.invalid_type,
+        expected: ZodParsedType.function,
+        received: ctx.parsedType
+      });
+      return INVALID;
+    }
+    function makeArgsIssue(args, error) {
+      return makeIssue({
+        data: args,
+        path: ctx.path,
+        errorMaps: [
+          ctx.common.contextualErrorMap,
+          ctx.schemaErrorMap,
+          getErrorMap(),
+          errorMap
+        ].filter((x) => !!x),
+        issueData: {
+          code: ZodIssueCode.invalid_arguments,
+          argumentsError: error
+        }
+      });
+    }
+    function makeReturnsIssue(returns, error) {
+      return makeIssue({
+        data: returns,
+        path: ctx.path,
+        errorMaps: [
+          ctx.common.contextualErrorMap,
+          ctx.schemaErrorMap,
+          getErrorMap(),
+          errorMap
+        ].filter((x) => !!x),
+        issueData: {
+          code: ZodIssueCode.invalid_return_type,
+          returnTypeError: error
+        }
+      });
+    }
+    const params = { errorMap: ctx.common.contextualErrorMap };
+    const fn = ctx.data;
+    if (this._def.returns instanceof ZodPromise) {
+      const me = this;
+      return OK(async function(...args) {
+        const error = new ZodError([]);
+        const parsedArgs = await me._def.args.parseAsync(args, params).catch((e) => {
+          error.addIssue(makeArgsIssue(args, e));
+          throw error;
+        });
+        const result = await Reflect.apply(fn, this, parsedArgs);
+        const parsedReturns = await me._def.returns._def.type.parseAsync(result, params).catch((e) => {
+          error.addIssue(makeReturnsIssue(result, e));
+          throw error;
+        });
+        return parsedReturns;
+      });
+    } else {
+      const me = this;
+      return OK(function(...args) {
+        const parsedArgs = me._def.args.safeParse(args, params);
+        if (!parsedArgs.success) {
+          throw new ZodError([makeArgsIssue(args, parsedArgs.error)]);
+        }
+        const result = Reflect.apply(fn, this, parsedArgs.data);
+        const parsedReturns = me._def.returns.safeParse(result, params);
+        if (!parsedReturns.success) {
+          throw new ZodError([makeReturnsIssue(result, parsedReturns.error)]);
+        }
+        return parsedReturns.data;
+      });
+    }
+  }
+  parameters() {
+    return this._def.args;
+  }
+  returnType() {
+    return this._def.returns;
+  }
+  args(...items) {
+    return new _ZodFunction({
+      ...this._def,
+      args: ZodTuple.create(items).rest(ZodUnknown.create())
+    });
+  }
+  returns(returnType) {
+    return new _ZodFunction({
+      ...this._def,
+      returns: returnType
+    });
+  }
+  implement(func) {
+    const validatedFunc = this.parse(func);
+    return validatedFunc;
+  }
+  strictImplement(func) {
+    const validatedFunc = this.parse(func);
+    return validatedFunc;
+  }
+  static create(args, returns, params) {
+    return new _ZodFunction({
+      args: args ? args : ZodTuple.create([]).rest(ZodUnknown.create()),
+      returns: returns || ZodUnknown.create(),
+      typeName: ZodFirstPartyTypeKind.ZodFunction,
+      ...processCreateParams(params)
+    });
+  }
+};
+var ZodLazy = class extends ZodType {
+  get schema() {
+    return this._def.getter();
+  }
+  _parse(input) {
+    const { ctx } = this._processInputParams(input);
+    const lazySchema = this._def.getter();
+    return lazySchema._parse({ data: ctx.data, path: ctx.path, parent: ctx });
+  }
+};
+ZodLazy.create = (getter, params) => {
+  return new ZodLazy({
+    getter,
+    typeName: ZodFirstPartyTypeKind.ZodLazy,
+    ...processCreateParams(params)
+  });
+};
+var ZodLiteral = class extends ZodType {
+  _parse(input) {
+    if (input.data !== this._def.value) {
+      const ctx = this._getOrReturnCtx(input);
+      addIssueToContext(ctx, {
+        received: ctx.data,
+        code: ZodIssueCode.invalid_literal,
+        expected: this._def.value
+      });
+      return INVALID;
+    }
+    return { status: "valid", value: input.data };
+  }
+  get value() {
+    return this._def.value;
+  }
+};
+ZodLiteral.create = (value, params) => {
+  return new ZodLiteral({
+    value,
+    typeName: ZodFirstPartyTypeKind.ZodLiteral,
+    ...processCreateParams(params)
+  });
+};
+function createZodEnum(values, params) {
+  return new ZodEnum({
+    values,
+    typeName: ZodFirstPartyTypeKind.ZodEnum,
+    ...processCreateParams(params)
+  });
+}
+var ZodEnum = class _ZodEnum extends ZodType {
+  _parse(input) {
+    if (typeof input.data !== "string") {
+      const ctx = this._getOrReturnCtx(input);
+      const expectedValues = this._def.values;
+      addIssueToContext(ctx, {
+        expected: util.joinValues(expectedValues),
+        received: ctx.parsedType,
+        code: ZodIssueCode.invalid_type
+      });
+      return INVALID;
+    }
+    if (this._def.values.indexOf(input.data) === -1) {
+      const ctx = this._getOrReturnCtx(input);
+      const expectedValues = this._def.values;
+      addIssueToContext(ctx, {
+        received: ctx.data,
+        code: ZodIssueCode.invalid_enum_value,
+        options: expectedValues
+      });
+      return INVALID;
+    }
+    return OK(input.data);
+  }
+  get options() {
+    return this._def.values;
+  }
+  get enum() {
+    const enumValues = {};
+    for (const val of this._def.values) {
+      enumValues[val] = val;
+    }
+    return enumValues;
+  }
+  get Values() {
+    const enumValues = {};
+    for (const val of this._def.values) {
+      enumValues[val] = val;
+    }
+    return enumValues;
+  }
+  get Enum() {
+    const enumValues = {};
+    for (const val of this._def.values) {
+      enumValues[val] = val;
+    }
+    return enumValues;
+  }
+  extract(values) {
+    return _ZodEnum.create(values);
+  }
+  exclude(values) {
+    return _ZodEnum.create(this.options.filter((opt) => !values.includes(opt)));
+  }
+};
+ZodEnum.create = createZodEnum;
+var ZodNativeEnum = class extends ZodType {
+  _parse(input) {
+    const nativeEnumValues = util.getValidEnumValues(this._def.values);
+    const ctx = this._getOrReturnCtx(input);
+    if (ctx.parsedType !== ZodParsedType.string && ctx.parsedType !== ZodParsedType.number) {
+      const expectedValues = util.objectValues(nativeEnumValues);
+      addIssueToContext(ctx, {
+        expected: util.joinValues(expectedValues),
+        received: ctx.parsedType,
+        code: ZodIssueCode.invalid_type
+      });
+      return INVALID;
+    }
+    if (nativeEnumValues.indexOf(input.data) === -1) {
+      const expectedValues = util.objectValues(nativeEnumValues);
+      addIssueToContext(ctx, {
+        received: ctx.data,
+        code: ZodIssueCode.invalid_enum_value,
+        options: expectedValues
+      });
+      return INVALID;
+    }
+    return OK(input.data);
+  }
+  get enum() {
+    return this._def.values;
+  }
+};
+ZodNativeEnum.create = (values, params) => {
+  return new ZodNativeEnum({
+    values,
+    typeName: ZodFirstPartyTypeKind.ZodNativeEnum,
+    ...processCreateParams(params)
+  });
+};
+var ZodPromise = class extends ZodType {
+  unwrap() {
+    return this._def.type;
+  }
+  _parse(input) {
+    const { ctx } = this._processInputParams(input);
+    if (ctx.parsedType !== ZodParsedType.promise && ctx.common.async === false) {
+      addIssueToContext(ctx, {
+        code: ZodIssueCode.invalid_type,
+        expected: ZodParsedType.promise,
+        received: ctx.parsedType
+      });
+      return INVALID;
+    }
+    const promisified = ctx.parsedType === ZodParsedType.promise ? ctx.data : Promise.resolve(ctx.data);
+    return OK(promisified.then((data) => {
+      return this._def.type.parseAsync(data, {
+        path: ctx.path,
+        errorMap: ctx.common.contextualErrorMap
+      });
+    }));
+  }
+};
+ZodPromise.create = (schema, params) => {
+  return new ZodPromise({
+    type: schema,
+    typeName: ZodFirstPartyTypeKind.ZodPromise,
+    ...processCreateParams(params)
+  });
+};
+var ZodEffects = class extends ZodType {
+  innerType() {
+    return this._def.schema;
+  }
+  sourceType() {
+    return this._def.schema._def.typeName === ZodFirstPartyTypeKind.ZodEffects ? this._def.schema.sourceType() : this._def.schema;
+  }
+  _parse(input) {
+    const { status, ctx } = this._processInputParams(input);
+    const effect = this._def.effect || null;
+    const checkCtx = {
+      addIssue: (arg) => {
+        addIssueToContext(ctx, arg);
+        if (arg.fatal) {
+          status.abort();
+        } else {
+          status.dirty();
+        }
+      },
+      get path() {
+        return ctx.path;
+      }
+    };
+    checkCtx.addIssue = checkCtx.addIssue.bind(checkCtx);
+    if (effect.type === "preprocess") {
+      const processed = effect.transform(ctx.data, checkCtx);
+      if (ctx.common.issues.length) {
+        return {
+          status: "dirty",
+          value: ctx.data
+        };
+      }
+      if (ctx.common.async) {
+        return Promise.resolve(processed).then((processed2) => {
+          return this._def.schema._parseAsync({
+            data: processed2,
+            path: ctx.path,
+            parent: ctx
+          });
+        });
+      } else {
+        return this._def.schema._parseSync({
+          data: processed,
+          path: ctx.path,
+          parent: ctx
+        });
+      }
+    }
+    if (effect.type === "refinement") {
+      const executeRefinement = (acc) => {
+        const result = effect.refinement(acc, checkCtx);
+        if (ctx.common.async) {
+          return Promise.resolve(result);
+        }
+        if (result instanceof Promise) {
+          throw new Error("Async refinement encountered during synchronous parse operation. Use .parseAsync instead.");
+        }
+        return acc;
+      };
+      if (ctx.common.async === false) {
+        const inner = this._def.schema._parseSync({
+          data: ctx.data,
+          path: ctx.path,
+          parent: ctx
+        });
+        if (inner.status === "aborted")
+          return INVALID;
+        if (inner.status === "dirty")
+          status.dirty();
+        executeRefinement(inner.value);
+        return { status: status.value, value: inner.value };
+      } else {
+        return this._def.schema._parseAsync({ data: ctx.data, path: ctx.path, parent: ctx }).then((inner) => {
+          if (inner.status === "aborted")
+            return INVALID;
+          if (inner.status === "dirty")
+            status.dirty();
+          return executeRefinement(inner.value).then(() => {
+            return { status: status.value, value: inner.value };
+          });
+        });
+      }
+    }
+    if (effect.type === "transform") {
+      if (ctx.common.async === false) {
+        const base = this._def.schema._parseSync({
+          data: ctx.data,
+          path: ctx.path,
+          parent: ctx
+        });
+        if (!isValid(base))
+          return base;
+        const result = effect.transform(base.value, checkCtx);
+        if (result instanceof Promise) {
+          throw new Error(`Asynchronous transform encountered during synchronous parse operation. Use .parseAsync instead.`);
+        }
+        return { status: status.value, value: result };
+      } else {
+        return this._def.schema._parseAsync({ data: ctx.data, path: ctx.path, parent: ctx }).then((base) => {
+          if (!isValid(base))
+            return base;
+          return Promise.resolve(effect.transform(base.value, checkCtx)).then((result) => ({ status: status.value, value: result }));
+        });
+      }
+    }
+    util.assertNever(effect);
+  }
+};
+ZodEffects.create = (schema, effect, params) => {
+  return new ZodEffects({
+    schema,
+    typeName: ZodFirstPartyTypeKind.ZodEffects,
+    effect,
+    ...processCreateParams(params)
+  });
+};
+ZodEffects.createWithPreprocess = (preprocess2, schema, params) => {
+  return new ZodEffects({
+    schema,
+    effect: { type: "preprocess", transform: preprocess2 },
+    typeName: ZodFirstPartyTypeKind.ZodEffects,
+    ...processCreateParams(params)
+  });
+};
+var ZodOptional = class extends ZodType {
+  _parse(input) {
+    const parsedType = this._getType(input);
+    if (parsedType === ZodParsedType.undefined) {
+      return OK(void 0);
+    }
+    return this._def.innerType._parse(input);
+  }
+  unwrap() {
+    return this._def.innerType;
+  }
+};
+ZodOptional.create = (type, params) => {
+  return new ZodOptional({
+    innerType: type,
+    typeName: ZodFirstPartyTypeKind.ZodOptional,
+    ...processCreateParams(params)
+  });
+};
+var ZodNullable = class extends ZodType {
+  _parse(input) {
+    const parsedType = this._getType(input);
+    if (parsedType === ZodParsedType.null) {
+      return OK(null);
+    }
+    return this._def.innerType._parse(input);
+  }
+  unwrap() {
+    return this._def.innerType;
+  }
+};
+ZodNullable.create = (type, params) => {
+  return new ZodNullable({
+    innerType: type,
+    typeName: ZodFirstPartyTypeKind.ZodNullable,
+    ...processCreateParams(params)
+  });
+};
+var ZodDefault = class extends ZodType {
+  _parse(input) {
+    const { ctx } = this._processInputParams(input);
+    let data = ctx.data;
+    if (ctx.parsedType === ZodParsedType.undefined) {
+      data = this._def.defaultValue();
+    }
+    return this._def.innerType._parse({
+      data,
+      path: ctx.path,
+      parent: ctx
+    });
+  }
+  removeDefault() {
+    return this._def.innerType;
+  }
+};
+ZodDefault.create = (type, params) => {
+  return new ZodDefault({
+    innerType: type,
+    typeName: ZodFirstPartyTypeKind.ZodDefault,
+    defaultValue: typeof params.default === "function" ? params.default : () => params.default,
+    ...processCreateParams(params)
+  });
+};
+var ZodCatch = class extends ZodType {
+  _parse(input) {
+    const { ctx } = this._processInputParams(input);
+    const newCtx = {
+      ...ctx,
+      common: {
+        ...ctx.common,
+        issues: []
+      }
+    };
+    const result = this._def.innerType._parse({
+      data: newCtx.data,
+      path: newCtx.path,
+      parent: {
+        ...newCtx
+      }
+    });
+    if (isAsync(result)) {
+      return result.then((result2) => {
+        return {
+          status: "valid",
+          value: result2.status === "valid" ? result2.value : this._def.catchValue({
+            get error() {
+              return new ZodError(newCtx.common.issues);
+            },
+            input: newCtx.data
+          })
+        };
+      });
+    } else {
+      return {
+        status: "valid",
+        value: result.status === "valid" ? result.value : this._def.catchValue({
+          get error() {
+            return new ZodError(newCtx.common.issues);
+          },
+          input: newCtx.data
+        })
+      };
+    }
+  }
+  removeCatch() {
+    return this._def.innerType;
+  }
+};
+ZodCatch.create = (type, params) => {
+  return new ZodCatch({
+    innerType: type,
+    typeName: ZodFirstPartyTypeKind.ZodCatch,
+    catchValue: typeof params.catch === "function" ? params.catch : () => params.catch,
+    ...processCreateParams(params)
+  });
+};
+var ZodNaN = class extends ZodType {
+  _parse(input) {
+    const parsedType = this._getType(input);
+    if (parsedType !== ZodParsedType.nan) {
+      const ctx = this._getOrReturnCtx(input);
+      addIssueToContext(ctx, {
+        code: ZodIssueCode.invalid_type,
+        expected: ZodParsedType.nan,
+        received: ctx.parsedType
+      });
+      return INVALID;
+    }
+    return { status: "valid", value: input.data };
+  }
+};
+ZodNaN.create = (params) => {
+  return new ZodNaN({
+    typeName: ZodFirstPartyTypeKind.ZodNaN,
+    ...processCreateParams(params)
+  });
+};
+var BRAND = Symbol("zod_brand");
+var ZodBranded = class extends ZodType {
+  _parse(input) {
+    const { ctx } = this._processInputParams(input);
+    const data = ctx.data;
+    return this._def.type._parse({
+      data,
+      path: ctx.path,
+      parent: ctx
+    });
+  }
+  unwrap() {
+    return this._def.type;
+  }
+};
+var ZodPipeline = class _ZodPipeline extends ZodType {
+  _parse(input) {
+    const { status, ctx } = this._processInputParams(input);
+    if (ctx.common.async) {
+      const handleAsync = async () => {
+        const inResult = await this._def.in._parseAsync({
+          data: ctx.data,
+          path: ctx.path,
+          parent: ctx
+        });
+        if (inResult.status === "aborted")
+          return INVALID;
+        if (inResult.status === "dirty") {
+          status.dirty();
+          return DIRTY(inResult.value);
+        } else {
+          return this._def.out._parseAsync({
+            data: inResult.value,
+            path: ctx.path,
+            parent: ctx
+          });
+        }
+      };
+      return handleAsync();
+    } else {
+      const inResult = this._def.in._parseSync({
+        data: ctx.data,
+        path: ctx.path,
+        parent: ctx
+      });
+      if (inResult.status === "aborted")
+        return INVALID;
+      if (inResult.status === "dirty") {
+        status.dirty();
+        return {
+          status: "dirty",
+          value: inResult.value
+        };
+      } else {
+        return this._def.out._parseSync({
+          data: inResult.value,
+          path: ctx.path,
+          parent: ctx
+        });
+      }
+    }
+  }
+  static create(a, b) {
+    return new _ZodPipeline({
+      in: a,
+      out: b,
+      typeName: ZodFirstPartyTypeKind.ZodPipeline
+    });
+  }
+};
+var ZodReadonly = class extends ZodType {
+  _parse(input) {
+    const result = this._def.innerType._parse(input);
+    if (isValid(result)) {
+      result.value = Object.freeze(result.value);
+    }
+    return result;
+  }
+};
+ZodReadonly.create = (type, params) => {
+  return new ZodReadonly({
+    innerType: type,
+    typeName: ZodFirstPartyTypeKind.ZodReadonly,
+    ...processCreateParams(params)
+  });
+};
+var custom = (check, params = {}, fatal) => {
+  if (check)
+    return ZodAny.create().superRefine((data, ctx) => {
+      var _a, _b;
+      if (!check(data)) {
+        const p = typeof params === "function" ? params(data) : typeof params === "string" ? { message: params } : params;
+        const _fatal = (_b = (_a = p.fatal) !== null && _a !== void 0 ? _a : fatal) !== null && _b !== void 0 ? _b : true;
+        const p2 = typeof p === "string" ? { message: p } : p;
+        ctx.addIssue({ code: "custom", ...p2, fatal: _fatal });
+      }
+    });
+  return ZodAny.create();
+};
+var late = {
+  object: ZodObject.lazycreate
+};
+var ZodFirstPartyTypeKind;
+(function(ZodFirstPartyTypeKind2) {
+  ZodFirstPartyTypeKind2["ZodString"] = "ZodString";
+  ZodFirstPartyTypeKind2["ZodNumber"] = "ZodNumber";
+  ZodFirstPartyTypeKind2["ZodNaN"] = "ZodNaN";
+  ZodFirstPartyTypeKind2["ZodBigInt"] = "ZodBigInt";
+  ZodFirstPartyTypeKind2["ZodBoolean"] = "ZodBoolean";
+  ZodFirstPartyTypeKind2["ZodDate"] = "ZodDate";
+  ZodFirstPartyTypeKind2["ZodSymbol"] = "ZodSymbol";
+  ZodFirstPartyTypeKind2["ZodUndefined"] = "ZodUndefined";
+  ZodFirstPartyTypeKind2["ZodNull"] = "ZodNull";
+  ZodFirstPartyTypeKind2["ZodAny"] = "ZodAny";
+  ZodFirstPartyTypeKind2["ZodUnknown"] = "ZodUnknown";
+  ZodFirstPartyTypeKind2["ZodNever"] = "ZodNever";
+  ZodFirstPartyTypeKind2["ZodVoid"] = "ZodVoid";
+  ZodFirstPartyTypeKind2["ZodArray"] = "ZodArray";
+  ZodFirstPartyTypeKind2["ZodObject"] = "ZodObject";
+  ZodFirstPartyTypeKind2["ZodUnion"] = "ZodUnion";
+  ZodFirstPartyTypeKind2["ZodDiscriminatedUnion"] = "ZodDiscriminatedUnion";
+  ZodFirstPartyTypeKind2["ZodIntersection"] = "ZodIntersection";
+  ZodFirstPartyTypeKind2["ZodTuple"] = "ZodTuple";
+  ZodFirstPartyTypeKind2["ZodRecord"] = "ZodRecord";
+  ZodFirstPartyTypeKind2["ZodMap"] = "ZodMap";
+  ZodFirstPartyTypeKind2["ZodSet"] = "ZodSet";
+  ZodFirstPartyTypeKind2["ZodFunction"] = "ZodFunction";
+  ZodFirstPartyTypeKind2["ZodLazy"] = "ZodLazy";
+  ZodFirstPartyTypeKind2["ZodLiteral"] = "ZodLiteral";
+  ZodFirstPartyTypeKind2["ZodEnum"] = "ZodEnum";
+  ZodFirstPartyTypeKind2["ZodEffects"] = "ZodEffects";
+  ZodFirstPartyTypeKind2["ZodNativeEnum"] = "ZodNativeEnum";
+  ZodFirstPartyTypeKind2["ZodOptional"] = "ZodOptional";
+  ZodFirstPartyTypeKind2["ZodNullable"] = "ZodNullable";
+  ZodFirstPartyTypeKind2["ZodDefault"] = "ZodDefault";
+  ZodFirstPartyTypeKind2["ZodCatch"] = "ZodCatch";
+  ZodFirstPartyTypeKind2["ZodPromise"] = "ZodPromise";
+  ZodFirstPartyTypeKind2["ZodBranded"] = "ZodBranded";
+  ZodFirstPartyTypeKind2["ZodPipeline"] = "ZodPipeline";
+  ZodFirstPartyTypeKind2["ZodReadonly"] = "ZodReadonly";
+})(ZodFirstPartyTypeKind || (ZodFirstPartyTypeKind = {}));
+var instanceOfType = (cls, params = {
+  message: `Input not instance of ${cls.name}`
+}) => custom((data) => data instanceof cls, params);
+var stringType = ZodString.create;
+var numberType = ZodNumber.create;
+var nanType = ZodNaN.create;
+var bigIntType = ZodBigInt.create;
+var booleanType = ZodBoolean.create;
+var dateType = ZodDate.create;
+var symbolType = ZodSymbol.create;
+var undefinedType = ZodUndefined.create;
+var nullType = ZodNull.create;
+var anyType = ZodAny.create;
+var unknownType = ZodUnknown.create;
+var neverType = ZodNever.create;
+var voidType = ZodVoid.create;
+var arrayType = ZodArray.create;
+var objectType = ZodObject.create;
+var strictObjectType = ZodObject.strictCreate;
+var unionType = ZodUnion.create;
+var discriminatedUnionType = ZodDiscriminatedUnion.create;
+var intersectionType = ZodIntersection.create;
+var tupleType = ZodTuple.create;
+var recordType = ZodRecord.create;
+var mapType = ZodMap.create;
+var setType = ZodSet.create;
+var functionType = ZodFunction.create;
+var lazyType = ZodLazy.create;
+var literalType = ZodLiteral.create;
+var enumType = ZodEnum.create;
+var nativeEnumType = ZodNativeEnum.create;
+var promiseType = ZodPromise.create;
+var effectsType = ZodEffects.create;
+var optionalType = ZodOptional.create;
+var nullableType = ZodNullable.create;
+var preprocessType = ZodEffects.createWithPreprocess;
+var pipelineType = ZodPipeline.create;
+var ostring = () => stringType().optional();
+var onumber = () => numberType().optional();
+var oboolean = () => booleanType().optional();
+var coerce = {
+  string: ((arg) => ZodString.create({ ...arg, coerce: true })),
+  number: ((arg) => ZodNumber.create({ ...arg, coerce: true })),
+  boolean: ((arg) => ZodBoolean.create({
+    ...arg,
+    coerce: true
+  })),
+  bigint: ((arg) => ZodBigInt.create({ ...arg, coerce: true })),
+  date: ((arg) => ZodDate.create({ ...arg, coerce: true }))
+};
+var NEVER = INVALID;
+var z = /* @__PURE__ */ Object.freeze({
+  __proto__: null,
+  defaultErrorMap: errorMap,
+  setErrorMap,
+  getErrorMap,
+  makeIssue,
+  EMPTY_PATH,
+  addIssueToContext,
+  ParseStatus,
+  INVALID,
+  DIRTY,
+  OK,
+  isAborted,
+  isDirty,
+  isValid,
+  isAsync,
+  get util() {
+    return util;
+  },
+  get objectUtil() {
+    return objectUtil;
+  },
+  ZodParsedType,
+  getParsedType,
+  ZodType,
+  ZodString,
+  ZodNumber,
+  ZodBigInt,
+  ZodBoolean,
+  ZodDate,
+  ZodSymbol,
+  ZodUndefined,
+  ZodNull,
+  ZodAny,
+  ZodUnknown,
+  ZodNever,
+  ZodVoid,
+  ZodArray,
+  ZodObject,
+  ZodUnion,
+  ZodDiscriminatedUnion,
+  ZodIntersection,
+  ZodTuple,
+  ZodRecord,
+  ZodMap,
+  ZodSet,
+  ZodFunction,
+  ZodLazy,
+  ZodLiteral,
+  ZodEnum,
+  ZodNativeEnum,
+  ZodPromise,
+  ZodEffects,
+  ZodTransformer: ZodEffects,
+  ZodOptional,
+  ZodNullable,
+  ZodDefault,
+  ZodCatch,
+  ZodNaN,
+  BRAND,
+  ZodBranded,
+  ZodPipeline,
+  ZodReadonly,
+  custom,
+  Schema: ZodType,
+  ZodSchema: ZodType,
+  late,
+  get ZodFirstPartyTypeKind() {
+    return ZodFirstPartyTypeKind;
+  },
+  coerce,
+  any: anyType,
+  array: arrayType,
+  bigint: bigIntType,
+  boolean: booleanType,
+  date: dateType,
+  discriminatedUnion: discriminatedUnionType,
+  effect: effectsType,
+  "enum": enumType,
+  "function": functionType,
+  "instanceof": instanceOfType,
+  intersection: intersectionType,
+  lazy: lazyType,
+  literal: literalType,
+  map: mapType,
+  nan: nanType,
+  nativeEnum: nativeEnumType,
+  never: neverType,
+  "null": nullType,
+  nullable: nullableType,
+  number: numberType,
+  object: objectType,
+  oboolean,
+  onumber,
+  optional: optionalType,
+  ostring,
+  pipeline: pipelineType,
+  preprocess: preprocessType,
+  promise: promiseType,
+  record: recordType,
+  set: setType,
+  strictObject: strictObjectType,
+  string: stringType,
+  symbol: symbolType,
+  transformer: effectsType,
+  tuple: tupleType,
+  "undefined": undefinedType,
+  union: unionType,
+  unknown: unknownType,
+  "void": voidType,
+  NEVER,
+  ZodIssueCode,
+  quotelessJson,
+  ZodError
+});
+
+// src/config.ts
+var { object, array, string } = lib_exports;
+var configSchema = object({
+  branches: object({
+    main: string().optional(),
+    perennials: array(string()).optional(),
+    "perennial-regex": string().optional()
+  }).optional()
+});
+var CONFIG_FILE_NAMES = [
+  ".git-branches.toml",
+  ".git-town.toml",
+  "git-town.toml"
+];
+var configFile;
+CONFIG_FILE_NAMES.forEach((file) => {
+  try {
+    configFile ??= fs.readFileSync(file).toString();
+  } catch {
+    configFile = void 0;
+  }
+});
+var parsed = configSchema.safeParse(toml.parse(configFile ?? ""));
+if (!parsed.success) {
+  core.warning(
+    "Failed to parse Git Town config. If this is a mistake, ensure that `.git-branches.toml`/`.git-town.toml`/`git-town.toml` is valid."
+  );
+}
+var config = configFile && parsed.success ? parsed.data : void 0;
+core.startGroup("Config");
+core.info(JSON.stringify(config));
+core.endGroup();
+
+// src/inputs.ts
+var core2 = __toESM(require_core());
+
+// src/locations/types.ts
+var locationInputSchema = z.enum(["description", "comment"]);
+
+// src/types.ts
+var pullRequestSchema = objectType({
+  number: numberType(),
+  base: objectType({
+    ref: stringType()
+  }),
+  head: objectType({
+    ref: stringType()
+  }),
+  state: stringType(),
+  body: stringType().optional().nullable(),
+  title: stringType()
+});
+
+// src/inputs.ts
+var inputs = {
+  getToken() {
+    return core2.getInput("github-token", {
+      required: true,
+      trimWhitespace: true
+    });
+  },
+  getLocation() {
+    const location = core2.getInput("location", {
+      required: false,
+      trimWhitespace: true
+    });
+    try {
+      return locationInputSchema.parse(location);
+    } catch {
+      core2.setFailed(`Invalid 'location' input: ${location}`);
+      process.exit(1);
+    }
+  },
+  getSkipSingleStacks() {
+    const input = core2.getBooleanInput("skip-single-stacks", {
+      required: false,
+      trimWhitespace: true
+    });
+    core2.startGroup("Inputs: Skip single stacks");
+    core2.info(input.toString());
+    core2.endGroup();
+    return input;
+  },
+  getHistoryLimit() {
+    const input = core2.getInput("history-limit", {
+      required: false,
+      trimWhitespace: true
+    });
+    const historyLimit = Number.parseInt(input, 10);
+    core2.startGroup("Inputs: History limit");
+    core2.info(input);
+    core2.endGroup();
+    return historyLimit;
+  },
+  async getMainBranch(octokit, config2, context4) {
+    const {
+      data: { default_branch: defaultBranch }
+    } = await octokit.rest.repos.get({
+      ...context4.repo
+    });
+    const mainBranchInput = core2.getInput("main-branch", {
+      required: false,
+      trimWhitespace: true
+    });
+    core2.startGroup("Inputs: Main branch from input");
+    core2.info(mainBranchInput);
+    core2.endGroup();
+    let mainBranch = defaultBranch;
+    mainBranch = config2?.branches?.main ?? mainBranch;
+    mainBranch = mainBranchInput !== "" ? mainBranchInput : mainBranch;
+    return mainBranch;
+  },
+  async getRemoteBranches(octokit, context4) {
+    const remoteBranches = await octokit.paginate(
+      "GET /repos/{owner}/{repo}/branches",
+      {
+        ...context4.repo,
+        per_page: 100
+      },
+      (response) => response.data.map((branch) => branch.name)
+    );
+    core2.startGroup("Inputs: Remote branches");
+    core2.info(JSON.stringify(remoteBranches));
+    core2.endGroup();
+    return remoteBranches;
+  },
+  async getPerennialBranches(config2, remoteBranches) {
+    let explicitBranches = [];
+    explicitBranches = config2?.branches?.perennials ?? explicitBranches;
+    const perennialBranchesInput = core2.getMultilineInput(
+      "perennial-branches",
+      {
+        required: false,
+        trimWhitespace: true
+      }
+    );
+    explicitBranches = perennialBranchesInput.length > 0 ? perennialBranchesInput : explicitBranches;
+    core2.startGroup("Inputs: Explicit branches");
+    core2.info(JSON.stringify(explicitBranches));
+    core2.endGroup();
+    let perennialRegex;
+    perennialRegex = config2?.branches?.["perennial-regex"] ?? perennialRegex;
+    const perennialRegexInput = core2.getInput("perennial-regex", {
+      required: false,
+      trimWhitespace: true
+    });
+    perennialRegex = perennialRegexInput !== "" ? perennialRegexInput : perennialRegex;
+    const perennialBranches = [
+      ...explicitBranches,
+      ...remoteBranches.filter(
+        (branch) => perennialRegex ? RegExp(perennialRegex).test(branch) : false
+      )
+    ];
+    core2.startGroup("Inputs: Perennial branches");
+    core2.info(JSON.stringify(perennialBranches));
+    core2.endGroup();
+    return [...new Set(perennialBranches)];
+  },
+  getCurrentPullRequest(context4) {
+    try {
+      const pullRequest = pullRequestSchema.parse(context4.payload.pull_request);
+      core2.startGroup("Inputs: Current pull request");
+      core2.info(JSON.stringify(pullRequest));
+      core2.endGroup();
+      return pullRequest;
+    } catch (error) {
+      core2.setFailed(
+        `Unable to determine current pull request from action payload`
+      );
+      throw error;
+    }
+  },
+  async getPullRequests(octokit, context4, historyLimit) {
+    function toPullRequest(item) {
+      return {
+        number: item.number,
+        base: { ref: item.base.ref },
+        head: { ref: item.head.ref },
+        body: item.body ?? void 0,
+        title: item.title,
+        state: item.state
+      };
+    }
+    let closedPullRequestCount = 0;
+    const [openPullRequests, closedPullRequests] = await Promise.all([
+      octokit.paginate(
+        "GET /repos/{owner}/{repo}/pulls",
+        {
+          ...context4.repo,
+          state: "open",
+          per_page: 100
+        },
+        (response) => response.data.map(toPullRequest)
+      ),
+      octokit.paginate(
+        "GET /repos/{owner}/{repo}/pulls",
+        {
+          ...context4.repo,
+          state: "closed",
+          per_page: 100
+        },
+        (response, done) => {
+          closedPullRequestCount += response.data.length;
+          if (historyLimit > 0 && closedPullRequestCount >= historyLimit) {
+            done();
+          }
+          return response.data.map(toPullRequest);
+        }
+      )
+    ]);
+    const pullRequests = [...openPullRequests, ...closedPullRequests];
+    pullRequests.sort((a, b) => b.number - a.number);
+    core2.startGroup("Inputs: Pull requests");
+    core2.info(
+      JSON.stringify(
+        pullRequests.map(({ body: _, ...pullRequest }) => pullRequest)
+      )
+    );
+    core2.endGroup();
+    return pullRequests;
+  }
+};
+
 // src/main.ts
 var import_graphology = __toESM(require_graphology_cjs());
 var import_graphology_traversal2 = __toESM(require_graphology_traversal());
+
+// src/locations/comment.ts
+var core3 = __toESM(require_core());
+var github = __toESM(require_github());
+
+// src/renderer.ts
+var import_graphology_dag = __toESM(require_graphology_dag());
+var import_graphology_traversal = __toESM(require_graphology_traversal());
 
 // node_modules/mdast-util-to-string/lib/index.js
 var emptyOptions = {};
@@ -36143,7 +40222,7 @@ function initializeFlow(effects) {
 var resolver = {
   resolveAll: createResolver()
 };
-var string = initializeFactory("string");
+var string2 = initializeFactory("string");
 var text = initializeFactory("text");
 function initializeFactory(field) {
   return {
@@ -36606,7 +40685,7 @@ __export(constructs_exports, {
   flow: () => flow2,
   flowInitial: () => flowInitial,
   insideSpan: () => insideSpan,
-  string: () => string2,
+  string: () => string3,
   text: () => text2
 });
 var document2 = {
@@ -36643,7 +40722,7 @@ var flow2 = {
   [96]: codeFenced,
   [126]: codeFenced
 };
-var string2 = {
+var string3 = {
   [38]: characterReference,
   [92]: characterEscape
 };
@@ -36672,7 +40751,7 @@ var disable = {
 };
 
 // node_modules/micromark/lib/parse.js
-function parse2(options) {
+function parse3(options) {
   const settings = options || {};
   const constructs2 = (
     /** @type {FullNormalizedExtension} */
@@ -36685,7 +40764,7 @@ function parse2(options) {
     content: create(content),
     document: create(document),
     flow: create(flow),
-    string: create(string),
+    string: create(string2),
     text: create(text)
   };
   return parser;
@@ -36836,7 +40915,7 @@ function fromMarkdown(value, encoding, options) {
   }
   return compiler(options)(
     postprocess(
-      parse2(options).document().write(preprocess()(value, encoding, true))
+      parse3(options).document().write(preprocess()(value, encoding, true))
     )
   );
 }
@@ -42744,8 +46823,6 @@ function remarkGfm(options) {
 }
 
 // src/renderer.ts
-var import_graphology_dag = __toESM(require_graphology_dag());
-var import_graphology_traversal = __toESM(require_graphology_traversal());
 var ANCHOR = "<!-- branch-stack -->";
 var PULL_REQUEST_NODE_REGEX = /#\d+ :point_left:/;
 var remark2 = remark().use(remarkGfm).data("settings", {
@@ -42793,7 +46870,11 @@ function injectVisualization(visualization, content3) {
   );
   if (standaloneAnchorIndex >= 0) {
     removeUnanchoredBranchStack(contentAst);
-    contentAst.children.splice(standaloneAnchorIndex, 1, ...visualizationAst.children);
+    contentAst.children.splice(
+      standaloneAnchorIndex,
+      1,
+      ...visualizationAst.children
+    );
     return remark2.stringify(contentAst);
   }
   const inlineAnchorIndex = findInlineAnchor(contentAst);
@@ -42842,7 +46923,7 @@ function containsPullRequestNode(listItem2) {
 function findInlineAnchor(descriptionAst) {
   return descriptionAst.children.findIndex((node2) => {
     if (node2.type !== "list") {
-      return;
+      return void 0;
     }
     return node2.children.some(containsAnchor);
   });
@@ -42863,23 +46944,26 @@ function containsAnchor(listItem2) {
 }
 
 // src/locations/comment.ts
-var core = __toESM(require_core());
-var github = __toESM(require_github());
 var CommentLocationAdapter = class {
   constructor(context4) {
     this.octokit = context4.octokit;
   }
   async update(pullRequest, visualization) {
-    core.startGroup(`Update: PR #${pullRequest.number} (COMMENT)`);
-    core.info("Visualization:");
-    core.info(visualization);
+    core3.startGroup(`Update: PR #${pullRequest.number} (COMMENT)`);
+    core3.info("Visualization:");
+    core3.info(visualization);
     const { data: comments } = await this.octokit.rest.issues.listComments({
       ...github.context.repo,
       issue_number: pullRequest.number
     });
-    const existingComment = comments.find((comment) => comment.body?.includes(ANCHOR));
+    const existingComment = comments.find(
+      (comment) => comment.body?.includes(ANCHOR)
+    );
     if (existingComment) {
-      const content3 = injectVisualization(visualization, existingComment.body ?? "");
+      const content3 = injectVisualization(
+        visualization,
+        existingComment.body ?? ""
+      );
       await this.octokit.rest.issues.updateComment({
         ...github.context.repo,
         comment_id: existingComment.id,
@@ -42894,30 +46978,33 @@ var CommentLocationAdapter = class {
         body: content3
       });
     }
-    core.endGroup();
+    core3.endGroup();
   }
 };
 
 // src/locations/description.ts
-var core2 = __toESM(require_core());
+var core4 = __toESM(require_core());
 var github2 = __toESM(require_github());
 var DescriptionLocationAdapter = class {
   constructor(context4) {
     this.octokit = context4.octokit;
   }
   async update(pullRequest, visualization) {
-    core2.startGroup(`Update: PR #${pullRequest.number} (DESCRIPTION)`);
-    core2.info("Visualization:");
-    core2.info(visualization);
-    const description = injectVisualization(visualization, pullRequest.body ?? "");
-    core2.info("Description:");
-    core2.info(description);
+    core4.startGroup(`Update: PR #${pullRequest.number} (DESCRIPTION)`);
+    core4.info("Visualization:");
+    core4.info(visualization);
+    const description = injectVisualization(
+      visualization,
+      pullRequest.body ?? ""
+    );
+    core4.info("Description:");
+    core4.info(description);
     await this.octokit.rest.pulls.update({
       ...github2.context.repo,
       pull_number: pullRequest.number,
       body: description
     });
-    core2.endGroup();
+    core4.endGroup();
   }
 };
 
@@ -42963,7 +47050,10 @@ async function main(context4) {
   openPullRequests.forEach((openPullRequest) => {
     const hasExistingBase = repoGraph.hasNode(openPullRequest.base.ref);
     if (hasExistingBase) {
-      repoGraph.mergeDirectedEdge(openPullRequest.base.ref, openPullRequest.head.ref);
+      repoGraph.mergeDirectedEdge(
+        openPullRequest.base.ref,
+        openPullRequest.head.ref
+      );
       return;
     }
     const basePullRequest = pullRequests.find(
@@ -42974,14 +47064,20 @@ async function main(context4) {
         type: "pull-request",
         ...basePullRequest
       });
-      repoGraph.mergeDirectedEdge(openPullRequest.base.ref, openPullRequest.head.ref);
+      repoGraph.mergeDirectedEdge(
+        openPullRequest.base.ref,
+        openPullRequest.head.ref
+      );
       return;
     }
     repoGraph.mergeNode(openPullRequest.base.ref, {
       type: "orphan-branch",
       ref: openPullRequest.base.ref
     });
-    repoGraph.mergeDirectedEdge(openPullRequest.base.ref, openPullRequest.head.ref);
+    repoGraph.mergeDirectedEdge(
+      openPullRequest.base.ref,
+      openPullRequest.head.ref
+    );
   });
   const terminatingRefs = [mainBranch, ...perennialBranches];
   const stackGraph = getStackGraph(currentPullRequest, repoGraph);
@@ -43037,4058 +47133,6 @@ function getStackGraph(pullRequest, repoGraph) {
   return stackGraph;
 }
 
-// src/inputs.ts
-var core3 = __toESM(require_core());
-
-// node_modules/zod/lib/index.mjs
-var lib_exports = {};
-__export(lib_exports, {
-  BRAND: () => BRAND,
-  DIRTY: () => DIRTY,
-  EMPTY_PATH: () => EMPTY_PATH,
-  INVALID: () => INVALID,
-  NEVER: () => NEVER,
-  OK: () => OK,
-  ParseStatus: () => ParseStatus,
-  Schema: () => ZodType,
-  ZodAny: () => ZodAny,
-  ZodArray: () => ZodArray,
-  ZodBigInt: () => ZodBigInt,
-  ZodBoolean: () => ZodBoolean,
-  ZodBranded: () => ZodBranded,
-  ZodCatch: () => ZodCatch,
-  ZodDate: () => ZodDate,
-  ZodDefault: () => ZodDefault,
-  ZodDiscriminatedUnion: () => ZodDiscriminatedUnion,
-  ZodEffects: () => ZodEffects,
-  ZodEnum: () => ZodEnum,
-  ZodError: () => ZodError,
-  ZodFirstPartyTypeKind: () => ZodFirstPartyTypeKind,
-  ZodFunction: () => ZodFunction,
-  ZodIntersection: () => ZodIntersection,
-  ZodIssueCode: () => ZodIssueCode,
-  ZodLazy: () => ZodLazy,
-  ZodLiteral: () => ZodLiteral,
-  ZodMap: () => ZodMap,
-  ZodNaN: () => ZodNaN,
-  ZodNativeEnum: () => ZodNativeEnum,
-  ZodNever: () => ZodNever,
-  ZodNull: () => ZodNull,
-  ZodNullable: () => ZodNullable,
-  ZodNumber: () => ZodNumber,
-  ZodObject: () => ZodObject,
-  ZodOptional: () => ZodOptional,
-  ZodParsedType: () => ZodParsedType,
-  ZodPipeline: () => ZodPipeline,
-  ZodPromise: () => ZodPromise,
-  ZodReadonly: () => ZodReadonly,
-  ZodRecord: () => ZodRecord,
-  ZodSchema: () => ZodType,
-  ZodSet: () => ZodSet,
-  ZodString: () => ZodString,
-  ZodSymbol: () => ZodSymbol,
-  ZodTransformer: () => ZodEffects,
-  ZodTuple: () => ZodTuple,
-  ZodType: () => ZodType,
-  ZodUndefined: () => ZodUndefined,
-  ZodUnion: () => ZodUnion,
-  ZodUnknown: () => ZodUnknown,
-  ZodVoid: () => ZodVoid,
-  addIssueToContext: () => addIssueToContext,
-  any: () => anyType,
-  array: () => arrayType,
-  bigint: () => bigIntType,
-  boolean: () => booleanType,
-  coerce: () => coerce,
-  custom: () => custom,
-  date: () => dateType,
-  default: () => z,
-  defaultErrorMap: () => errorMap,
-  discriminatedUnion: () => discriminatedUnionType,
-  effect: () => effectsType,
-  enum: () => enumType,
-  function: () => functionType,
-  getErrorMap: () => getErrorMap,
-  getParsedType: () => getParsedType,
-  instanceof: () => instanceOfType,
-  intersection: () => intersectionType,
-  isAborted: () => isAborted,
-  isAsync: () => isAsync,
-  isDirty: () => isDirty,
-  isValid: () => isValid,
-  late: () => late,
-  lazy: () => lazyType,
-  literal: () => literalType,
-  makeIssue: () => makeIssue,
-  map: () => mapType,
-  nan: () => nanType,
-  nativeEnum: () => nativeEnumType,
-  never: () => neverType,
-  null: () => nullType,
-  nullable: () => nullableType,
-  number: () => numberType,
-  object: () => objectType,
-  objectUtil: () => objectUtil,
-  oboolean: () => oboolean,
-  onumber: () => onumber,
-  optional: () => optionalType,
-  ostring: () => ostring,
-  pipeline: () => pipelineType,
-  preprocess: () => preprocessType,
-  promise: () => promiseType,
-  quotelessJson: () => quotelessJson,
-  record: () => recordType,
-  set: () => setType,
-  setErrorMap: () => setErrorMap,
-  strictObject: () => strictObjectType,
-  string: () => stringType,
-  symbol: () => symbolType,
-  transformer: () => effectsType,
-  tuple: () => tupleType,
-  undefined: () => undefinedType,
-  union: () => unionType,
-  unknown: () => unknownType,
-  util: () => util,
-  void: () => voidType,
-  z: () => z
-});
-var util;
-(function(util2) {
-  util2.assertEqual = (val) => val;
-  function assertIs(_arg) {
-  }
-  util2.assertIs = assertIs;
-  function assertNever(_x) {
-    throw new Error();
-  }
-  util2.assertNever = assertNever;
-  util2.arrayToEnum = (items) => {
-    const obj = {};
-    for (const item of items) {
-      obj[item] = item;
-    }
-    return obj;
-  };
-  util2.getValidEnumValues = (obj) => {
-    const validKeys = util2.objectKeys(obj).filter((k) => typeof obj[obj[k]] !== "number");
-    const filtered = {};
-    for (const k of validKeys) {
-      filtered[k] = obj[k];
-    }
-    return util2.objectValues(filtered);
-  };
-  util2.objectValues = (obj) => {
-    return util2.objectKeys(obj).map(function(e) {
-      return obj[e];
-    });
-  };
-  util2.objectKeys = typeof Object.keys === "function" ? (obj) => Object.keys(obj) : (object2) => {
-    const keys = [];
-    for (const key in object2) {
-      if (Object.prototype.hasOwnProperty.call(object2, key)) {
-        keys.push(key);
-      }
-    }
-    return keys;
-  };
-  util2.find = (arr, checker) => {
-    for (const item of arr) {
-      if (checker(item))
-        return item;
-    }
-    return void 0;
-  };
-  util2.isInteger = typeof Number.isInteger === "function" ? (val) => Number.isInteger(val) : (val) => typeof val === "number" && isFinite(val) && Math.floor(val) === val;
-  function joinValues(array2, separator = " | ") {
-    return array2.map((val) => typeof val === "string" ? `'${val}'` : val).join(separator);
-  }
-  util2.joinValues = joinValues;
-  util2.jsonStringifyReplacer = (_, value) => {
-    if (typeof value === "bigint") {
-      return value.toString();
-    }
-    return value;
-  };
-})(util || (util = {}));
-var objectUtil;
-(function(objectUtil2) {
-  objectUtil2.mergeShapes = (first, second) => {
-    return {
-      ...first,
-      ...second
-      // second overwrites first
-    };
-  };
-})(objectUtil || (objectUtil = {}));
-var ZodParsedType = util.arrayToEnum([
-  "string",
-  "nan",
-  "number",
-  "integer",
-  "float",
-  "boolean",
-  "date",
-  "bigint",
-  "symbol",
-  "function",
-  "undefined",
-  "null",
-  "array",
-  "object",
-  "unknown",
-  "promise",
-  "void",
-  "never",
-  "map",
-  "set"
-]);
-var getParsedType = (data) => {
-  const t = typeof data;
-  switch (t) {
-    case "undefined":
-      return ZodParsedType.undefined;
-    case "string":
-      return ZodParsedType.string;
-    case "number":
-      return isNaN(data) ? ZodParsedType.nan : ZodParsedType.number;
-    case "boolean":
-      return ZodParsedType.boolean;
-    case "function":
-      return ZodParsedType.function;
-    case "bigint":
-      return ZodParsedType.bigint;
-    case "symbol":
-      return ZodParsedType.symbol;
-    case "object":
-      if (Array.isArray(data)) {
-        return ZodParsedType.array;
-      }
-      if (data === null) {
-        return ZodParsedType.null;
-      }
-      if (data.then && typeof data.then === "function" && data.catch && typeof data.catch === "function") {
-        return ZodParsedType.promise;
-      }
-      if (typeof Map !== "undefined" && data instanceof Map) {
-        return ZodParsedType.map;
-      }
-      if (typeof Set !== "undefined" && data instanceof Set) {
-        return ZodParsedType.set;
-      }
-      if (typeof Date !== "undefined" && data instanceof Date) {
-        return ZodParsedType.date;
-      }
-      return ZodParsedType.object;
-    default:
-      return ZodParsedType.unknown;
-  }
-};
-var ZodIssueCode = util.arrayToEnum([
-  "invalid_type",
-  "invalid_literal",
-  "custom",
-  "invalid_union",
-  "invalid_union_discriminator",
-  "invalid_enum_value",
-  "unrecognized_keys",
-  "invalid_arguments",
-  "invalid_return_type",
-  "invalid_date",
-  "invalid_string",
-  "too_small",
-  "too_big",
-  "invalid_intersection_types",
-  "not_multiple_of",
-  "not_finite"
-]);
-var quotelessJson = (obj) => {
-  const json = JSON.stringify(obj, null, 2);
-  return json.replace(/"([^"]+)":/g, "$1:");
-};
-var ZodError = class extends Error {
-  constructor(issues) {
-    super();
-    this.issues = [];
-    this.addIssue = (sub) => {
-      this.issues = [...this.issues, sub];
-    };
-    this.addIssues = (subs = []) => {
-      this.issues = [...this.issues, ...subs];
-    };
-    const actualProto = new.target.prototype;
-    if (Object.setPrototypeOf) {
-      Object.setPrototypeOf(this, actualProto);
-    } else {
-      this.__proto__ = actualProto;
-    }
-    this.name = "ZodError";
-    this.issues = issues;
-  }
-  get errors() {
-    return this.issues;
-  }
-  format(_mapper) {
-    const mapper = _mapper || function(issue) {
-      return issue.message;
-    };
-    const fieldErrors = { _errors: [] };
-    const processError = (error) => {
-      for (const issue of error.issues) {
-        if (issue.code === "invalid_union") {
-          issue.unionErrors.map(processError);
-        } else if (issue.code === "invalid_return_type") {
-          processError(issue.returnTypeError);
-        } else if (issue.code === "invalid_arguments") {
-          processError(issue.argumentsError);
-        } else if (issue.path.length === 0) {
-          fieldErrors._errors.push(mapper(issue));
-        } else {
-          let curr = fieldErrors;
-          let i = 0;
-          while (i < issue.path.length) {
-            const el = issue.path[i];
-            const terminal = i === issue.path.length - 1;
-            if (!terminal) {
-              curr[el] = curr[el] || { _errors: [] };
-            } else {
-              curr[el] = curr[el] || { _errors: [] };
-              curr[el]._errors.push(mapper(issue));
-            }
-            curr = curr[el];
-            i++;
-          }
-        }
-      }
-    };
-    processError(this);
-    return fieldErrors;
-  }
-  toString() {
-    return this.message;
-  }
-  get message() {
-    return JSON.stringify(this.issues, util.jsonStringifyReplacer, 2);
-  }
-  get isEmpty() {
-    return this.issues.length === 0;
-  }
-  flatten(mapper = (issue) => issue.message) {
-    const fieldErrors = {};
-    const formErrors = [];
-    for (const sub of this.issues) {
-      if (sub.path.length > 0) {
-        fieldErrors[sub.path[0]] = fieldErrors[sub.path[0]] || [];
-        fieldErrors[sub.path[0]].push(mapper(sub));
-      } else {
-        formErrors.push(mapper(sub));
-      }
-    }
-    return { formErrors, fieldErrors };
-  }
-  get formErrors() {
-    return this.flatten();
-  }
-};
-ZodError.create = (issues) => {
-  const error = new ZodError(issues);
-  return error;
-};
-var errorMap = (issue, _ctx) => {
-  let message;
-  switch (issue.code) {
-    case ZodIssueCode.invalid_type:
-      if (issue.received === ZodParsedType.undefined) {
-        message = "Required";
-      } else {
-        message = `Expected ${issue.expected}, received ${issue.received}`;
-      }
-      break;
-    case ZodIssueCode.invalid_literal:
-      message = `Invalid literal value, expected ${JSON.stringify(issue.expected, util.jsonStringifyReplacer)}`;
-      break;
-    case ZodIssueCode.unrecognized_keys:
-      message = `Unrecognized key(s) in object: ${util.joinValues(issue.keys, ", ")}`;
-      break;
-    case ZodIssueCode.invalid_union:
-      message = `Invalid input`;
-      break;
-    case ZodIssueCode.invalid_union_discriminator:
-      message = `Invalid discriminator value. Expected ${util.joinValues(issue.options)}`;
-      break;
-    case ZodIssueCode.invalid_enum_value:
-      message = `Invalid enum value. Expected ${util.joinValues(issue.options)}, received '${issue.received}'`;
-      break;
-    case ZodIssueCode.invalid_arguments:
-      message = `Invalid function arguments`;
-      break;
-    case ZodIssueCode.invalid_return_type:
-      message = `Invalid function return type`;
-      break;
-    case ZodIssueCode.invalid_date:
-      message = `Invalid date`;
-      break;
-    case ZodIssueCode.invalid_string:
-      if (typeof issue.validation === "object") {
-        if ("includes" in issue.validation) {
-          message = `Invalid input: must include "${issue.validation.includes}"`;
-          if (typeof issue.validation.position === "number") {
-            message = `${message} at one or more positions greater than or equal to ${issue.validation.position}`;
-          }
-        } else if ("startsWith" in issue.validation) {
-          message = `Invalid input: must start with "${issue.validation.startsWith}"`;
-        } else if ("endsWith" in issue.validation) {
-          message = `Invalid input: must end with "${issue.validation.endsWith}"`;
-        } else {
-          util.assertNever(issue.validation);
-        }
-      } else if (issue.validation !== "regex") {
-        message = `Invalid ${issue.validation}`;
-      } else {
-        message = "Invalid";
-      }
-      break;
-    case ZodIssueCode.too_small:
-      if (issue.type === "array")
-        message = `Array must contain ${issue.exact ? "exactly" : issue.inclusive ? `at least` : `more than`} ${issue.minimum} element(s)`;
-      else if (issue.type === "string")
-        message = `String must contain ${issue.exact ? "exactly" : issue.inclusive ? `at least` : `over`} ${issue.minimum} character(s)`;
-      else if (issue.type === "number")
-        message = `Number must be ${issue.exact ? `exactly equal to ` : issue.inclusive ? `greater than or equal to ` : `greater than `}${issue.minimum}`;
-      else if (issue.type === "date")
-        message = `Date must be ${issue.exact ? `exactly equal to ` : issue.inclusive ? `greater than or equal to ` : `greater than `}${new Date(Number(issue.minimum))}`;
-      else
-        message = "Invalid input";
-      break;
-    case ZodIssueCode.too_big:
-      if (issue.type === "array")
-        message = `Array must contain ${issue.exact ? `exactly` : issue.inclusive ? `at most` : `less than`} ${issue.maximum} element(s)`;
-      else if (issue.type === "string")
-        message = `String must contain ${issue.exact ? `exactly` : issue.inclusive ? `at most` : `under`} ${issue.maximum} character(s)`;
-      else if (issue.type === "number")
-        message = `Number must be ${issue.exact ? `exactly` : issue.inclusive ? `less than or equal to` : `less than`} ${issue.maximum}`;
-      else if (issue.type === "bigint")
-        message = `BigInt must be ${issue.exact ? `exactly` : issue.inclusive ? `less than or equal to` : `less than`} ${issue.maximum}`;
-      else if (issue.type === "date")
-        message = `Date must be ${issue.exact ? `exactly` : issue.inclusive ? `smaller than or equal to` : `smaller than`} ${new Date(Number(issue.maximum))}`;
-      else
-        message = "Invalid input";
-      break;
-    case ZodIssueCode.custom:
-      message = `Invalid input`;
-      break;
-    case ZodIssueCode.invalid_intersection_types:
-      message = `Intersection results could not be merged`;
-      break;
-    case ZodIssueCode.not_multiple_of:
-      message = `Number must be a multiple of ${issue.multipleOf}`;
-      break;
-    case ZodIssueCode.not_finite:
-      message = "Number must be finite";
-      break;
-    default:
-      message = _ctx.defaultError;
-      util.assertNever(issue);
-  }
-  return { message };
-};
-var overrideErrorMap = errorMap;
-function setErrorMap(map5) {
-  overrideErrorMap = map5;
-}
-function getErrorMap() {
-  return overrideErrorMap;
-}
-var makeIssue = (params) => {
-  const { data, path: path2, errorMaps, issueData } = params;
-  const fullPath = [...path2, ...issueData.path || []];
-  const fullIssue = {
-    ...issueData,
-    path: fullPath
-  };
-  let errorMessage = "";
-  const maps = errorMaps.filter((m) => !!m).slice().reverse();
-  for (const map5 of maps) {
-    errorMessage = map5(fullIssue, { data, defaultError: errorMessage }).message;
-  }
-  return {
-    ...issueData,
-    path: fullPath,
-    message: issueData.message || errorMessage
-  };
-};
-var EMPTY_PATH = [];
-function addIssueToContext(ctx, issueData) {
-  const issue = makeIssue({
-    issueData,
-    data: ctx.data,
-    path: ctx.path,
-    errorMaps: [
-      ctx.common.contextualErrorMap,
-      ctx.schemaErrorMap,
-      getErrorMap(),
-      errorMap
-      // then global default map
-    ].filter((x) => !!x)
-  });
-  ctx.common.issues.push(issue);
-}
-var ParseStatus = class _ParseStatus {
-  constructor() {
-    this.value = "valid";
-  }
-  dirty() {
-    if (this.value === "valid")
-      this.value = "dirty";
-  }
-  abort() {
-    if (this.value !== "aborted")
-      this.value = "aborted";
-  }
-  static mergeArray(status, results) {
-    const arrayValue = [];
-    for (const s of results) {
-      if (s.status === "aborted")
-        return INVALID;
-      if (s.status === "dirty")
-        status.dirty();
-      arrayValue.push(s.value);
-    }
-    return { status: status.value, value: arrayValue };
-  }
-  static async mergeObjectAsync(status, pairs) {
-    const syncPairs = [];
-    for (const pair of pairs) {
-      syncPairs.push({
-        key: await pair.key,
-        value: await pair.value
-      });
-    }
-    return _ParseStatus.mergeObjectSync(status, syncPairs);
-  }
-  static mergeObjectSync(status, pairs) {
-    const finalObject = {};
-    for (const pair of pairs) {
-      const { key, value } = pair;
-      if (key.status === "aborted")
-        return INVALID;
-      if (value.status === "aborted")
-        return INVALID;
-      if (key.status === "dirty")
-        status.dirty();
-      if (value.status === "dirty")
-        status.dirty();
-      if (key.value !== "__proto__" && (typeof value.value !== "undefined" || pair.alwaysSet)) {
-        finalObject[key.value] = value.value;
-      }
-    }
-    return { status: status.value, value: finalObject };
-  }
-};
-var INVALID = Object.freeze({
-  status: "aborted"
-});
-var DIRTY = (value) => ({ status: "dirty", value });
-var OK = (value) => ({ status: "valid", value });
-var isAborted = (x) => x.status === "aborted";
-var isDirty = (x) => x.status === "dirty";
-var isValid = (x) => x.status === "valid";
-var isAsync = (x) => typeof Promise !== "undefined" && x instanceof Promise;
-var errorUtil;
-(function(errorUtil2) {
-  errorUtil2.errToObj = (message) => typeof message === "string" ? { message } : message || {};
-  errorUtil2.toString = (message) => typeof message === "string" ? message : message === null || message === void 0 ? void 0 : message.message;
-})(errorUtil || (errorUtil = {}));
-var ParseInputLazyPath = class {
-  constructor(parent, value, path2, key) {
-    this._cachedPath = [];
-    this.parent = parent;
-    this.data = value;
-    this._path = path2;
-    this._key = key;
-  }
-  get path() {
-    if (!this._cachedPath.length) {
-      if (this._key instanceof Array) {
-        this._cachedPath.push(...this._path, ...this._key);
-      } else {
-        this._cachedPath.push(...this._path, this._key);
-      }
-    }
-    return this._cachedPath;
-  }
-};
-var handleResult = (ctx, result) => {
-  if (isValid(result)) {
-    return { success: true, data: result.value };
-  } else {
-    if (!ctx.common.issues.length) {
-      throw new Error("Validation failed but no issues detected.");
-    }
-    return {
-      success: false,
-      get error() {
-        if (this._error)
-          return this._error;
-        const error = new ZodError(ctx.common.issues);
-        this._error = error;
-        return this._error;
-      }
-    };
-  }
-};
-function processCreateParams(params) {
-  if (!params)
-    return {};
-  const { errorMap: errorMap2, invalid_type_error, required_error, description } = params;
-  if (errorMap2 && (invalid_type_error || required_error)) {
-    throw new Error(`Can't use "invalid_type_error" or "required_error" in conjunction with custom error map.`);
-  }
-  if (errorMap2)
-    return { errorMap: errorMap2, description };
-  const customMap = (iss, ctx) => {
-    if (iss.code !== "invalid_type")
-      return { message: ctx.defaultError };
-    if (typeof ctx.data === "undefined") {
-      return { message: required_error !== null && required_error !== void 0 ? required_error : ctx.defaultError };
-    }
-    return { message: invalid_type_error !== null && invalid_type_error !== void 0 ? invalid_type_error : ctx.defaultError };
-  };
-  return { errorMap: customMap, description };
-}
-var ZodType = class {
-  constructor(def) {
-    this.spa = this.safeParseAsync;
-    this._def = def;
-    this.parse = this.parse.bind(this);
-    this.safeParse = this.safeParse.bind(this);
-    this.parseAsync = this.parseAsync.bind(this);
-    this.safeParseAsync = this.safeParseAsync.bind(this);
-    this.spa = this.spa.bind(this);
-    this.refine = this.refine.bind(this);
-    this.refinement = this.refinement.bind(this);
-    this.superRefine = this.superRefine.bind(this);
-    this.optional = this.optional.bind(this);
-    this.nullable = this.nullable.bind(this);
-    this.nullish = this.nullish.bind(this);
-    this.array = this.array.bind(this);
-    this.promise = this.promise.bind(this);
-    this.or = this.or.bind(this);
-    this.and = this.and.bind(this);
-    this.transform = this.transform.bind(this);
-    this.brand = this.brand.bind(this);
-    this.default = this.default.bind(this);
-    this.catch = this.catch.bind(this);
-    this.describe = this.describe.bind(this);
-    this.pipe = this.pipe.bind(this);
-    this.readonly = this.readonly.bind(this);
-    this.isNullable = this.isNullable.bind(this);
-    this.isOptional = this.isOptional.bind(this);
-  }
-  get description() {
-    return this._def.description;
-  }
-  _getType(input) {
-    return getParsedType(input.data);
-  }
-  _getOrReturnCtx(input, ctx) {
-    return ctx || {
-      common: input.parent.common,
-      data: input.data,
-      parsedType: getParsedType(input.data),
-      schemaErrorMap: this._def.errorMap,
-      path: input.path,
-      parent: input.parent
-    };
-  }
-  _processInputParams(input) {
-    return {
-      status: new ParseStatus(),
-      ctx: {
-        common: input.parent.common,
-        data: input.data,
-        parsedType: getParsedType(input.data),
-        schemaErrorMap: this._def.errorMap,
-        path: input.path,
-        parent: input.parent
-      }
-    };
-  }
-  _parseSync(input) {
-    const result = this._parse(input);
-    if (isAsync(result)) {
-      throw new Error("Synchronous parse encountered promise.");
-    }
-    return result;
-  }
-  _parseAsync(input) {
-    const result = this._parse(input);
-    return Promise.resolve(result);
-  }
-  parse(data, params) {
-    const result = this.safeParse(data, params);
-    if (result.success)
-      return result.data;
-    throw result.error;
-  }
-  safeParse(data, params) {
-    var _a;
-    const ctx = {
-      common: {
-        issues: [],
-        async: (_a = params === null || params === void 0 ? void 0 : params.async) !== null && _a !== void 0 ? _a : false,
-        contextualErrorMap: params === null || params === void 0 ? void 0 : params.errorMap
-      },
-      path: (params === null || params === void 0 ? void 0 : params.path) || [],
-      schemaErrorMap: this._def.errorMap,
-      parent: null,
-      data,
-      parsedType: getParsedType(data)
-    };
-    const result = this._parseSync({ data, path: ctx.path, parent: ctx });
-    return handleResult(ctx, result);
-  }
-  async parseAsync(data, params) {
-    const result = await this.safeParseAsync(data, params);
-    if (result.success)
-      return result.data;
-    throw result.error;
-  }
-  async safeParseAsync(data, params) {
-    const ctx = {
-      common: {
-        issues: [],
-        contextualErrorMap: params === null || params === void 0 ? void 0 : params.errorMap,
-        async: true
-      },
-      path: (params === null || params === void 0 ? void 0 : params.path) || [],
-      schemaErrorMap: this._def.errorMap,
-      parent: null,
-      data,
-      parsedType: getParsedType(data)
-    };
-    const maybeAsyncResult = this._parse({ data, path: ctx.path, parent: ctx });
-    const result = await (isAsync(maybeAsyncResult) ? maybeAsyncResult : Promise.resolve(maybeAsyncResult));
-    return handleResult(ctx, result);
-  }
-  refine(check, message) {
-    const getIssueProperties = (val) => {
-      if (typeof message === "string" || typeof message === "undefined") {
-        return { message };
-      } else if (typeof message === "function") {
-        return message(val);
-      } else {
-        return message;
-      }
-    };
-    return this._refinement((val, ctx) => {
-      const result = check(val);
-      const setError = () => ctx.addIssue({
-        code: ZodIssueCode.custom,
-        ...getIssueProperties(val)
-      });
-      if (typeof Promise !== "undefined" && result instanceof Promise) {
-        return result.then((data) => {
-          if (!data) {
-            setError();
-            return false;
-          } else {
-            return true;
-          }
-        });
-      }
-      if (!result) {
-        setError();
-        return false;
-      } else {
-        return true;
-      }
-    });
-  }
-  refinement(check, refinementData) {
-    return this._refinement((val, ctx) => {
-      if (!check(val)) {
-        ctx.addIssue(typeof refinementData === "function" ? refinementData(val, ctx) : refinementData);
-        return false;
-      } else {
-        return true;
-      }
-    });
-  }
-  _refinement(refinement) {
-    return new ZodEffects({
-      schema: this,
-      typeName: ZodFirstPartyTypeKind.ZodEffects,
-      effect: { type: "refinement", refinement }
-    });
-  }
-  superRefine(refinement) {
-    return this._refinement(refinement);
-  }
-  optional() {
-    return ZodOptional.create(this, this._def);
-  }
-  nullable() {
-    return ZodNullable.create(this, this._def);
-  }
-  nullish() {
-    return this.nullable().optional();
-  }
-  array() {
-    return ZodArray.create(this, this._def);
-  }
-  promise() {
-    return ZodPromise.create(this, this._def);
-  }
-  or(option) {
-    return ZodUnion.create([this, option], this._def);
-  }
-  and(incoming) {
-    return ZodIntersection.create(this, incoming, this._def);
-  }
-  transform(transform) {
-    return new ZodEffects({
-      ...processCreateParams(this._def),
-      schema: this,
-      typeName: ZodFirstPartyTypeKind.ZodEffects,
-      effect: { type: "transform", transform }
-    });
-  }
-  default(def) {
-    const defaultValueFunc = typeof def === "function" ? def : () => def;
-    return new ZodDefault({
-      ...processCreateParams(this._def),
-      innerType: this,
-      defaultValue: defaultValueFunc,
-      typeName: ZodFirstPartyTypeKind.ZodDefault
-    });
-  }
-  brand() {
-    return new ZodBranded({
-      typeName: ZodFirstPartyTypeKind.ZodBranded,
-      type: this,
-      ...processCreateParams(this._def)
-    });
-  }
-  catch(def) {
-    const catchValueFunc = typeof def === "function" ? def : () => def;
-    return new ZodCatch({
-      ...processCreateParams(this._def),
-      innerType: this,
-      catchValue: catchValueFunc,
-      typeName: ZodFirstPartyTypeKind.ZodCatch
-    });
-  }
-  describe(description) {
-    const This = this.constructor;
-    return new This({
-      ...this._def,
-      description
-    });
-  }
-  pipe(target) {
-    return ZodPipeline.create(this, target);
-  }
-  readonly() {
-    return ZodReadonly.create(this);
-  }
-  isOptional() {
-    return this.safeParse(void 0).success;
-  }
-  isNullable() {
-    return this.safeParse(null).success;
-  }
-};
-var cuidRegex = /^c[^\s-]{8,}$/i;
-var cuid2Regex = /^[a-z][a-z0-9]*$/;
-var ulidRegex = /^[0-9A-HJKMNP-TV-Z]{26}$/;
-var uuidRegex = /^[0-9a-fA-F]{8}\b-[0-9a-fA-F]{4}\b-[0-9a-fA-F]{4}\b-[0-9a-fA-F]{4}\b-[0-9a-fA-F]{12}$/i;
-var emailRegex = /^(?!\.)(?!.*\.\.)([A-Z0-9_+-\.]*)[A-Z0-9_+-]@([A-Z0-9][A-Z0-9\-]*\.)+[A-Z]{2,}$/i;
-var _emojiRegex = `^(\\p{Extended_Pictographic}|\\p{Emoji_Component})+$`;
-var emojiRegex;
-var ipv4Regex = /^(((25[0-5])|(2[0-4][0-9])|(1[0-9]{2})|([0-9]{1,2}))\.){3}((25[0-5])|(2[0-4][0-9])|(1[0-9]{2})|([0-9]{1,2}))$/;
-var ipv6Regex = /^(([a-f0-9]{1,4}:){7}|::([a-f0-9]{1,4}:){0,6}|([a-f0-9]{1,4}:){1}:([a-f0-9]{1,4}:){0,5}|([a-f0-9]{1,4}:){2}:([a-f0-9]{1,4}:){0,4}|([a-f0-9]{1,4}:){3}:([a-f0-9]{1,4}:){0,3}|([a-f0-9]{1,4}:){4}:([a-f0-9]{1,4}:){0,2}|([a-f0-9]{1,4}:){5}:([a-f0-9]{1,4}:){0,1})([a-f0-9]{1,4}|(((25[0-5])|(2[0-4][0-9])|(1[0-9]{2})|([0-9]{1,2}))\.){3}((25[0-5])|(2[0-4][0-9])|(1[0-9]{2})|([0-9]{1,2})))$/;
-var datetimeRegex = (args) => {
-  if (args.precision) {
-    if (args.offset) {
-      return new RegExp(`^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}\\.\\d{${args.precision}}(([+-]\\d{2}(:?\\d{2})?)|Z)$`);
-    } else {
-      return new RegExp(`^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}\\.\\d{${args.precision}}Z$`);
-    }
-  } else if (args.precision === 0) {
-    if (args.offset) {
-      return new RegExp(`^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(([+-]\\d{2}(:?\\d{2})?)|Z)$`);
-    } else {
-      return new RegExp(`^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}Z$`);
-    }
-  } else {
-    if (args.offset) {
-      return new RegExp(`^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(\\.\\d+)?(([+-]\\d{2}(:?\\d{2})?)|Z)$`);
-    } else {
-      return new RegExp(`^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(\\.\\d+)?Z$`);
-    }
-  }
-};
-function isValidIP(ip, version2) {
-  if ((version2 === "v4" || !version2) && ipv4Regex.test(ip)) {
-    return true;
-  }
-  if ((version2 === "v6" || !version2) && ipv6Regex.test(ip)) {
-    return true;
-  }
-  return false;
-}
-var ZodString = class _ZodString extends ZodType {
-  _parse(input) {
-    if (this._def.coerce) {
-      input.data = String(input.data);
-    }
-    const parsedType = this._getType(input);
-    if (parsedType !== ZodParsedType.string) {
-      const ctx2 = this._getOrReturnCtx(input);
-      addIssueToContext(
-        ctx2,
-        {
-          code: ZodIssueCode.invalid_type,
-          expected: ZodParsedType.string,
-          received: ctx2.parsedType
-        }
-        //
-      );
-      return INVALID;
-    }
-    const status = new ParseStatus();
-    let ctx = void 0;
-    for (const check of this._def.checks) {
-      if (check.kind === "min") {
-        if (input.data.length < check.value) {
-          ctx = this._getOrReturnCtx(input, ctx);
-          addIssueToContext(ctx, {
-            code: ZodIssueCode.too_small,
-            minimum: check.value,
-            type: "string",
-            inclusive: true,
-            exact: false,
-            message: check.message
-          });
-          status.dirty();
-        }
-      } else if (check.kind === "max") {
-        if (input.data.length > check.value) {
-          ctx = this._getOrReturnCtx(input, ctx);
-          addIssueToContext(ctx, {
-            code: ZodIssueCode.too_big,
-            maximum: check.value,
-            type: "string",
-            inclusive: true,
-            exact: false,
-            message: check.message
-          });
-          status.dirty();
-        }
-      } else if (check.kind === "length") {
-        const tooBig = input.data.length > check.value;
-        const tooSmall = input.data.length < check.value;
-        if (tooBig || tooSmall) {
-          ctx = this._getOrReturnCtx(input, ctx);
-          if (tooBig) {
-            addIssueToContext(ctx, {
-              code: ZodIssueCode.too_big,
-              maximum: check.value,
-              type: "string",
-              inclusive: true,
-              exact: true,
-              message: check.message
-            });
-          } else if (tooSmall) {
-            addIssueToContext(ctx, {
-              code: ZodIssueCode.too_small,
-              minimum: check.value,
-              type: "string",
-              inclusive: true,
-              exact: true,
-              message: check.message
-            });
-          }
-          status.dirty();
-        }
-      } else if (check.kind === "email") {
-        if (!emailRegex.test(input.data)) {
-          ctx = this._getOrReturnCtx(input, ctx);
-          addIssueToContext(ctx, {
-            validation: "email",
-            code: ZodIssueCode.invalid_string,
-            message: check.message
-          });
-          status.dirty();
-        }
-      } else if (check.kind === "emoji") {
-        if (!emojiRegex) {
-          emojiRegex = new RegExp(_emojiRegex, "u");
-        }
-        if (!emojiRegex.test(input.data)) {
-          ctx = this._getOrReturnCtx(input, ctx);
-          addIssueToContext(ctx, {
-            validation: "emoji",
-            code: ZodIssueCode.invalid_string,
-            message: check.message
-          });
-          status.dirty();
-        }
-      } else if (check.kind === "uuid") {
-        if (!uuidRegex.test(input.data)) {
-          ctx = this._getOrReturnCtx(input, ctx);
-          addIssueToContext(ctx, {
-            validation: "uuid",
-            code: ZodIssueCode.invalid_string,
-            message: check.message
-          });
-          status.dirty();
-        }
-      } else if (check.kind === "cuid") {
-        if (!cuidRegex.test(input.data)) {
-          ctx = this._getOrReturnCtx(input, ctx);
-          addIssueToContext(ctx, {
-            validation: "cuid",
-            code: ZodIssueCode.invalid_string,
-            message: check.message
-          });
-          status.dirty();
-        }
-      } else if (check.kind === "cuid2") {
-        if (!cuid2Regex.test(input.data)) {
-          ctx = this._getOrReturnCtx(input, ctx);
-          addIssueToContext(ctx, {
-            validation: "cuid2",
-            code: ZodIssueCode.invalid_string,
-            message: check.message
-          });
-          status.dirty();
-        }
-      } else if (check.kind === "ulid") {
-        if (!ulidRegex.test(input.data)) {
-          ctx = this._getOrReturnCtx(input, ctx);
-          addIssueToContext(ctx, {
-            validation: "ulid",
-            code: ZodIssueCode.invalid_string,
-            message: check.message
-          });
-          status.dirty();
-        }
-      } else if (check.kind === "url") {
-        try {
-          new URL(input.data);
-        } catch (_a) {
-          ctx = this._getOrReturnCtx(input, ctx);
-          addIssueToContext(ctx, {
-            validation: "url",
-            code: ZodIssueCode.invalid_string,
-            message: check.message
-          });
-          status.dirty();
-        }
-      } else if (check.kind === "regex") {
-        check.regex.lastIndex = 0;
-        const testResult = check.regex.test(input.data);
-        if (!testResult) {
-          ctx = this._getOrReturnCtx(input, ctx);
-          addIssueToContext(ctx, {
-            validation: "regex",
-            code: ZodIssueCode.invalid_string,
-            message: check.message
-          });
-          status.dirty();
-        }
-      } else if (check.kind === "trim") {
-        input.data = input.data.trim();
-      } else if (check.kind === "includes") {
-        if (!input.data.includes(check.value, check.position)) {
-          ctx = this._getOrReturnCtx(input, ctx);
-          addIssueToContext(ctx, {
-            code: ZodIssueCode.invalid_string,
-            validation: { includes: check.value, position: check.position },
-            message: check.message
-          });
-          status.dirty();
-        }
-      } else if (check.kind === "toLowerCase") {
-        input.data = input.data.toLowerCase();
-      } else if (check.kind === "toUpperCase") {
-        input.data = input.data.toUpperCase();
-      } else if (check.kind === "startsWith") {
-        if (!input.data.startsWith(check.value)) {
-          ctx = this._getOrReturnCtx(input, ctx);
-          addIssueToContext(ctx, {
-            code: ZodIssueCode.invalid_string,
-            validation: { startsWith: check.value },
-            message: check.message
-          });
-          status.dirty();
-        }
-      } else if (check.kind === "endsWith") {
-        if (!input.data.endsWith(check.value)) {
-          ctx = this._getOrReturnCtx(input, ctx);
-          addIssueToContext(ctx, {
-            code: ZodIssueCode.invalid_string,
-            validation: { endsWith: check.value },
-            message: check.message
-          });
-          status.dirty();
-        }
-      } else if (check.kind === "datetime") {
-        const regex = datetimeRegex(check);
-        if (!regex.test(input.data)) {
-          ctx = this._getOrReturnCtx(input, ctx);
-          addIssueToContext(ctx, {
-            code: ZodIssueCode.invalid_string,
-            validation: "datetime",
-            message: check.message
-          });
-          status.dirty();
-        }
-      } else if (check.kind === "ip") {
-        if (!isValidIP(input.data, check.version)) {
-          ctx = this._getOrReturnCtx(input, ctx);
-          addIssueToContext(ctx, {
-            validation: "ip",
-            code: ZodIssueCode.invalid_string,
-            message: check.message
-          });
-          status.dirty();
-        }
-      } else {
-        util.assertNever(check);
-      }
-    }
-    return { status: status.value, value: input.data };
-  }
-  _regex(regex, validation, message) {
-    return this.refinement((data) => regex.test(data), {
-      validation,
-      code: ZodIssueCode.invalid_string,
-      ...errorUtil.errToObj(message)
-    });
-  }
-  _addCheck(check) {
-    return new _ZodString({
-      ...this._def,
-      checks: [...this._def.checks, check]
-    });
-  }
-  email(message) {
-    return this._addCheck({ kind: "email", ...errorUtil.errToObj(message) });
-  }
-  url(message) {
-    return this._addCheck({ kind: "url", ...errorUtil.errToObj(message) });
-  }
-  emoji(message) {
-    return this._addCheck({ kind: "emoji", ...errorUtil.errToObj(message) });
-  }
-  uuid(message) {
-    return this._addCheck({ kind: "uuid", ...errorUtil.errToObj(message) });
-  }
-  cuid(message) {
-    return this._addCheck({ kind: "cuid", ...errorUtil.errToObj(message) });
-  }
-  cuid2(message) {
-    return this._addCheck({ kind: "cuid2", ...errorUtil.errToObj(message) });
-  }
-  ulid(message) {
-    return this._addCheck({ kind: "ulid", ...errorUtil.errToObj(message) });
-  }
-  ip(options) {
-    return this._addCheck({ kind: "ip", ...errorUtil.errToObj(options) });
-  }
-  datetime(options) {
-    var _a;
-    if (typeof options === "string") {
-      return this._addCheck({
-        kind: "datetime",
-        precision: null,
-        offset: false,
-        message: options
-      });
-    }
-    return this._addCheck({
-      kind: "datetime",
-      precision: typeof (options === null || options === void 0 ? void 0 : options.precision) === "undefined" ? null : options === null || options === void 0 ? void 0 : options.precision,
-      offset: (_a = options === null || options === void 0 ? void 0 : options.offset) !== null && _a !== void 0 ? _a : false,
-      ...errorUtil.errToObj(options === null || options === void 0 ? void 0 : options.message)
-    });
-  }
-  regex(regex, message) {
-    return this._addCheck({
-      kind: "regex",
-      regex,
-      ...errorUtil.errToObj(message)
-    });
-  }
-  includes(value, options) {
-    return this._addCheck({
-      kind: "includes",
-      value,
-      position: options === null || options === void 0 ? void 0 : options.position,
-      ...errorUtil.errToObj(options === null || options === void 0 ? void 0 : options.message)
-    });
-  }
-  startsWith(value, message) {
-    return this._addCheck({
-      kind: "startsWith",
-      value,
-      ...errorUtil.errToObj(message)
-    });
-  }
-  endsWith(value, message) {
-    return this._addCheck({
-      kind: "endsWith",
-      value,
-      ...errorUtil.errToObj(message)
-    });
-  }
-  min(minLength, message) {
-    return this._addCheck({
-      kind: "min",
-      value: minLength,
-      ...errorUtil.errToObj(message)
-    });
-  }
-  max(maxLength, message) {
-    return this._addCheck({
-      kind: "max",
-      value: maxLength,
-      ...errorUtil.errToObj(message)
-    });
-  }
-  length(len, message) {
-    return this._addCheck({
-      kind: "length",
-      value: len,
-      ...errorUtil.errToObj(message)
-    });
-  }
-  /**
-   * @deprecated Use z.string().min(1) instead.
-   * @see {@link ZodString.min}
-   */
-  nonempty(message) {
-    return this.min(1, errorUtil.errToObj(message));
-  }
-  trim() {
-    return new _ZodString({
-      ...this._def,
-      checks: [...this._def.checks, { kind: "trim" }]
-    });
-  }
-  toLowerCase() {
-    return new _ZodString({
-      ...this._def,
-      checks: [...this._def.checks, { kind: "toLowerCase" }]
-    });
-  }
-  toUpperCase() {
-    return new _ZodString({
-      ...this._def,
-      checks: [...this._def.checks, { kind: "toUpperCase" }]
-    });
-  }
-  get isDatetime() {
-    return !!this._def.checks.find((ch) => ch.kind === "datetime");
-  }
-  get isEmail() {
-    return !!this._def.checks.find((ch) => ch.kind === "email");
-  }
-  get isURL() {
-    return !!this._def.checks.find((ch) => ch.kind === "url");
-  }
-  get isEmoji() {
-    return !!this._def.checks.find((ch) => ch.kind === "emoji");
-  }
-  get isUUID() {
-    return !!this._def.checks.find((ch) => ch.kind === "uuid");
-  }
-  get isCUID() {
-    return !!this._def.checks.find((ch) => ch.kind === "cuid");
-  }
-  get isCUID2() {
-    return !!this._def.checks.find((ch) => ch.kind === "cuid2");
-  }
-  get isULID() {
-    return !!this._def.checks.find((ch) => ch.kind === "ulid");
-  }
-  get isIP() {
-    return !!this._def.checks.find((ch) => ch.kind === "ip");
-  }
-  get minLength() {
-    let min = null;
-    for (const ch of this._def.checks) {
-      if (ch.kind === "min") {
-        if (min === null || ch.value > min)
-          min = ch.value;
-      }
-    }
-    return min;
-  }
-  get maxLength() {
-    let max = null;
-    for (const ch of this._def.checks) {
-      if (ch.kind === "max") {
-        if (max === null || ch.value < max)
-          max = ch.value;
-      }
-    }
-    return max;
-  }
-};
-ZodString.create = (params) => {
-  var _a;
-  return new ZodString({
-    checks: [],
-    typeName: ZodFirstPartyTypeKind.ZodString,
-    coerce: (_a = params === null || params === void 0 ? void 0 : params.coerce) !== null && _a !== void 0 ? _a : false,
-    ...processCreateParams(params)
-  });
-};
-function floatSafeRemainder(val, step) {
-  const valDecCount = (val.toString().split(".")[1] || "").length;
-  const stepDecCount = (step.toString().split(".")[1] || "").length;
-  const decCount = valDecCount > stepDecCount ? valDecCount : stepDecCount;
-  const valInt = parseInt(val.toFixed(decCount).replace(".", ""));
-  const stepInt = parseInt(step.toFixed(decCount).replace(".", ""));
-  return valInt % stepInt / Math.pow(10, decCount);
-}
-var ZodNumber = class _ZodNumber extends ZodType {
-  constructor() {
-    super(...arguments);
-    this.min = this.gte;
-    this.max = this.lte;
-    this.step = this.multipleOf;
-  }
-  _parse(input) {
-    if (this._def.coerce) {
-      input.data = Number(input.data);
-    }
-    const parsedType = this._getType(input);
-    if (parsedType !== ZodParsedType.number) {
-      const ctx2 = this._getOrReturnCtx(input);
-      addIssueToContext(ctx2, {
-        code: ZodIssueCode.invalid_type,
-        expected: ZodParsedType.number,
-        received: ctx2.parsedType
-      });
-      return INVALID;
-    }
-    let ctx = void 0;
-    const status = new ParseStatus();
-    for (const check of this._def.checks) {
-      if (check.kind === "int") {
-        if (!util.isInteger(input.data)) {
-          ctx = this._getOrReturnCtx(input, ctx);
-          addIssueToContext(ctx, {
-            code: ZodIssueCode.invalid_type,
-            expected: "integer",
-            received: "float",
-            message: check.message
-          });
-          status.dirty();
-        }
-      } else if (check.kind === "min") {
-        const tooSmall = check.inclusive ? input.data < check.value : input.data <= check.value;
-        if (tooSmall) {
-          ctx = this._getOrReturnCtx(input, ctx);
-          addIssueToContext(ctx, {
-            code: ZodIssueCode.too_small,
-            minimum: check.value,
-            type: "number",
-            inclusive: check.inclusive,
-            exact: false,
-            message: check.message
-          });
-          status.dirty();
-        }
-      } else if (check.kind === "max") {
-        const tooBig = check.inclusive ? input.data > check.value : input.data >= check.value;
-        if (tooBig) {
-          ctx = this._getOrReturnCtx(input, ctx);
-          addIssueToContext(ctx, {
-            code: ZodIssueCode.too_big,
-            maximum: check.value,
-            type: "number",
-            inclusive: check.inclusive,
-            exact: false,
-            message: check.message
-          });
-          status.dirty();
-        }
-      } else if (check.kind === "multipleOf") {
-        if (floatSafeRemainder(input.data, check.value) !== 0) {
-          ctx = this._getOrReturnCtx(input, ctx);
-          addIssueToContext(ctx, {
-            code: ZodIssueCode.not_multiple_of,
-            multipleOf: check.value,
-            message: check.message
-          });
-          status.dirty();
-        }
-      } else if (check.kind === "finite") {
-        if (!Number.isFinite(input.data)) {
-          ctx = this._getOrReturnCtx(input, ctx);
-          addIssueToContext(ctx, {
-            code: ZodIssueCode.not_finite,
-            message: check.message
-          });
-          status.dirty();
-        }
-      } else {
-        util.assertNever(check);
-      }
-    }
-    return { status: status.value, value: input.data };
-  }
-  gte(value, message) {
-    return this.setLimit("min", value, true, errorUtil.toString(message));
-  }
-  gt(value, message) {
-    return this.setLimit("min", value, false, errorUtil.toString(message));
-  }
-  lte(value, message) {
-    return this.setLimit("max", value, true, errorUtil.toString(message));
-  }
-  lt(value, message) {
-    return this.setLimit("max", value, false, errorUtil.toString(message));
-  }
-  setLimit(kind, value, inclusive, message) {
-    return new _ZodNumber({
-      ...this._def,
-      checks: [
-        ...this._def.checks,
-        {
-          kind,
-          value,
-          inclusive,
-          message: errorUtil.toString(message)
-        }
-      ]
-    });
-  }
-  _addCheck(check) {
-    return new _ZodNumber({
-      ...this._def,
-      checks: [...this._def.checks, check]
-    });
-  }
-  int(message) {
-    return this._addCheck({
-      kind: "int",
-      message: errorUtil.toString(message)
-    });
-  }
-  positive(message) {
-    return this._addCheck({
-      kind: "min",
-      value: 0,
-      inclusive: false,
-      message: errorUtil.toString(message)
-    });
-  }
-  negative(message) {
-    return this._addCheck({
-      kind: "max",
-      value: 0,
-      inclusive: false,
-      message: errorUtil.toString(message)
-    });
-  }
-  nonpositive(message) {
-    return this._addCheck({
-      kind: "max",
-      value: 0,
-      inclusive: true,
-      message: errorUtil.toString(message)
-    });
-  }
-  nonnegative(message) {
-    return this._addCheck({
-      kind: "min",
-      value: 0,
-      inclusive: true,
-      message: errorUtil.toString(message)
-    });
-  }
-  multipleOf(value, message) {
-    return this._addCheck({
-      kind: "multipleOf",
-      value,
-      message: errorUtil.toString(message)
-    });
-  }
-  finite(message) {
-    return this._addCheck({
-      kind: "finite",
-      message: errorUtil.toString(message)
-    });
-  }
-  safe(message) {
-    return this._addCheck({
-      kind: "min",
-      inclusive: true,
-      value: Number.MIN_SAFE_INTEGER,
-      message: errorUtil.toString(message)
-    })._addCheck({
-      kind: "max",
-      inclusive: true,
-      value: Number.MAX_SAFE_INTEGER,
-      message: errorUtil.toString(message)
-    });
-  }
-  get minValue() {
-    let min = null;
-    for (const ch of this._def.checks) {
-      if (ch.kind === "min") {
-        if (min === null || ch.value > min)
-          min = ch.value;
-      }
-    }
-    return min;
-  }
-  get maxValue() {
-    let max = null;
-    for (const ch of this._def.checks) {
-      if (ch.kind === "max") {
-        if (max === null || ch.value < max)
-          max = ch.value;
-      }
-    }
-    return max;
-  }
-  get isInt() {
-    return !!this._def.checks.find((ch) => ch.kind === "int" || ch.kind === "multipleOf" && util.isInteger(ch.value));
-  }
-  get isFinite() {
-    let max = null, min = null;
-    for (const ch of this._def.checks) {
-      if (ch.kind === "finite" || ch.kind === "int" || ch.kind === "multipleOf") {
-        return true;
-      } else if (ch.kind === "min") {
-        if (min === null || ch.value > min)
-          min = ch.value;
-      } else if (ch.kind === "max") {
-        if (max === null || ch.value < max)
-          max = ch.value;
-      }
-    }
-    return Number.isFinite(min) && Number.isFinite(max);
-  }
-};
-ZodNumber.create = (params) => {
-  return new ZodNumber({
-    checks: [],
-    typeName: ZodFirstPartyTypeKind.ZodNumber,
-    coerce: (params === null || params === void 0 ? void 0 : params.coerce) || false,
-    ...processCreateParams(params)
-  });
-};
-var ZodBigInt = class _ZodBigInt extends ZodType {
-  constructor() {
-    super(...arguments);
-    this.min = this.gte;
-    this.max = this.lte;
-  }
-  _parse(input) {
-    if (this._def.coerce) {
-      input.data = BigInt(input.data);
-    }
-    const parsedType = this._getType(input);
-    if (parsedType !== ZodParsedType.bigint) {
-      const ctx2 = this._getOrReturnCtx(input);
-      addIssueToContext(ctx2, {
-        code: ZodIssueCode.invalid_type,
-        expected: ZodParsedType.bigint,
-        received: ctx2.parsedType
-      });
-      return INVALID;
-    }
-    let ctx = void 0;
-    const status = new ParseStatus();
-    for (const check of this._def.checks) {
-      if (check.kind === "min") {
-        const tooSmall = check.inclusive ? input.data < check.value : input.data <= check.value;
-        if (tooSmall) {
-          ctx = this._getOrReturnCtx(input, ctx);
-          addIssueToContext(ctx, {
-            code: ZodIssueCode.too_small,
-            type: "bigint",
-            minimum: check.value,
-            inclusive: check.inclusive,
-            message: check.message
-          });
-          status.dirty();
-        }
-      } else if (check.kind === "max") {
-        const tooBig = check.inclusive ? input.data > check.value : input.data >= check.value;
-        if (tooBig) {
-          ctx = this._getOrReturnCtx(input, ctx);
-          addIssueToContext(ctx, {
-            code: ZodIssueCode.too_big,
-            type: "bigint",
-            maximum: check.value,
-            inclusive: check.inclusive,
-            message: check.message
-          });
-          status.dirty();
-        }
-      } else if (check.kind === "multipleOf") {
-        if (input.data % check.value !== BigInt(0)) {
-          ctx = this._getOrReturnCtx(input, ctx);
-          addIssueToContext(ctx, {
-            code: ZodIssueCode.not_multiple_of,
-            multipleOf: check.value,
-            message: check.message
-          });
-          status.dirty();
-        }
-      } else {
-        util.assertNever(check);
-      }
-    }
-    return { status: status.value, value: input.data };
-  }
-  gte(value, message) {
-    return this.setLimit("min", value, true, errorUtil.toString(message));
-  }
-  gt(value, message) {
-    return this.setLimit("min", value, false, errorUtil.toString(message));
-  }
-  lte(value, message) {
-    return this.setLimit("max", value, true, errorUtil.toString(message));
-  }
-  lt(value, message) {
-    return this.setLimit("max", value, false, errorUtil.toString(message));
-  }
-  setLimit(kind, value, inclusive, message) {
-    return new _ZodBigInt({
-      ...this._def,
-      checks: [
-        ...this._def.checks,
-        {
-          kind,
-          value,
-          inclusive,
-          message: errorUtil.toString(message)
-        }
-      ]
-    });
-  }
-  _addCheck(check) {
-    return new _ZodBigInt({
-      ...this._def,
-      checks: [...this._def.checks, check]
-    });
-  }
-  positive(message) {
-    return this._addCheck({
-      kind: "min",
-      value: BigInt(0),
-      inclusive: false,
-      message: errorUtil.toString(message)
-    });
-  }
-  negative(message) {
-    return this._addCheck({
-      kind: "max",
-      value: BigInt(0),
-      inclusive: false,
-      message: errorUtil.toString(message)
-    });
-  }
-  nonpositive(message) {
-    return this._addCheck({
-      kind: "max",
-      value: BigInt(0),
-      inclusive: true,
-      message: errorUtil.toString(message)
-    });
-  }
-  nonnegative(message) {
-    return this._addCheck({
-      kind: "min",
-      value: BigInt(0),
-      inclusive: true,
-      message: errorUtil.toString(message)
-    });
-  }
-  multipleOf(value, message) {
-    return this._addCheck({
-      kind: "multipleOf",
-      value,
-      message: errorUtil.toString(message)
-    });
-  }
-  get minValue() {
-    let min = null;
-    for (const ch of this._def.checks) {
-      if (ch.kind === "min") {
-        if (min === null || ch.value > min)
-          min = ch.value;
-      }
-    }
-    return min;
-  }
-  get maxValue() {
-    let max = null;
-    for (const ch of this._def.checks) {
-      if (ch.kind === "max") {
-        if (max === null || ch.value < max)
-          max = ch.value;
-      }
-    }
-    return max;
-  }
-};
-ZodBigInt.create = (params) => {
-  var _a;
-  return new ZodBigInt({
-    checks: [],
-    typeName: ZodFirstPartyTypeKind.ZodBigInt,
-    coerce: (_a = params === null || params === void 0 ? void 0 : params.coerce) !== null && _a !== void 0 ? _a : false,
-    ...processCreateParams(params)
-  });
-};
-var ZodBoolean = class extends ZodType {
-  _parse(input) {
-    if (this._def.coerce) {
-      input.data = Boolean(input.data);
-    }
-    const parsedType = this._getType(input);
-    if (parsedType !== ZodParsedType.boolean) {
-      const ctx = this._getOrReturnCtx(input);
-      addIssueToContext(ctx, {
-        code: ZodIssueCode.invalid_type,
-        expected: ZodParsedType.boolean,
-        received: ctx.parsedType
-      });
-      return INVALID;
-    }
-    return OK(input.data);
-  }
-};
-ZodBoolean.create = (params) => {
-  return new ZodBoolean({
-    typeName: ZodFirstPartyTypeKind.ZodBoolean,
-    coerce: (params === null || params === void 0 ? void 0 : params.coerce) || false,
-    ...processCreateParams(params)
-  });
-};
-var ZodDate = class _ZodDate extends ZodType {
-  _parse(input) {
-    if (this._def.coerce) {
-      input.data = new Date(input.data);
-    }
-    const parsedType = this._getType(input);
-    if (parsedType !== ZodParsedType.date) {
-      const ctx2 = this._getOrReturnCtx(input);
-      addIssueToContext(ctx2, {
-        code: ZodIssueCode.invalid_type,
-        expected: ZodParsedType.date,
-        received: ctx2.parsedType
-      });
-      return INVALID;
-    }
-    if (isNaN(input.data.getTime())) {
-      const ctx2 = this._getOrReturnCtx(input);
-      addIssueToContext(ctx2, {
-        code: ZodIssueCode.invalid_date
-      });
-      return INVALID;
-    }
-    const status = new ParseStatus();
-    let ctx = void 0;
-    for (const check of this._def.checks) {
-      if (check.kind === "min") {
-        if (input.data.getTime() < check.value) {
-          ctx = this._getOrReturnCtx(input, ctx);
-          addIssueToContext(ctx, {
-            code: ZodIssueCode.too_small,
-            message: check.message,
-            inclusive: true,
-            exact: false,
-            minimum: check.value,
-            type: "date"
-          });
-          status.dirty();
-        }
-      } else if (check.kind === "max") {
-        if (input.data.getTime() > check.value) {
-          ctx = this._getOrReturnCtx(input, ctx);
-          addIssueToContext(ctx, {
-            code: ZodIssueCode.too_big,
-            message: check.message,
-            inclusive: true,
-            exact: false,
-            maximum: check.value,
-            type: "date"
-          });
-          status.dirty();
-        }
-      } else {
-        util.assertNever(check);
-      }
-    }
-    return {
-      status: status.value,
-      value: new Date(input.data.getTime())
-    };
-  }
-  _addCheck(check) {
-    return new _ZodDate({
-      ...this._def,
-      checks: [...this._def.checks, check]
-    });
-  }
-  min(minDate, message) {
-    return this._addCheck({
-      kind: "min",
-      value: minDate.getTime(),
-      message: errorUtil.toString(message)
-    });
-  }
-  max(maxDate, message) {
-    return this._addCheck({
-      kind: "max",
-      value: maxDate.getTime(),
-      message: errorUtil.toString(message)
-    });
-  }
-  get minDate() {
-    let min = null;
-    for (const ch of this._def.checks) {
-      if (ch.kind === "min") {
-        if (min === null || ch.value > min)
-          min = ch.value;
-      }
-    }
-    return min != null ? new Date(min) : null;
-  }
-  get maxDate() {
-    let max = null;
-    for (const ch of this._def.checks) {
-      if (ch.kind === "max") {
-        if (max === null || ch.value < max)
-          max = ch.value;
-      }
-    }
-    return max != null ? new Date(max) : null;
-  }
-};
-ZodDate.create = (params) => {
-  return new ZodDate({
-    checks: [],
-    coerce: (params === null || params === void 0 ? void 0 : params.coerce) || false,
-    typeName: ZodFirstPartyTypeKind.ZodDate,
-    ...processCreateParams(params)
-  });
-};
-var ZodSymbol = class extends ZodType {
-  _parse(input) {
-    const parsedType = this._getType(input);
-    if (parsedType !== ZodParsedType.symbol) {
-      const ctx = this._getOrReturnCtx(input);
-      addIssueToContext(ctx, {
-        code: ZodIssueCode.invalid_type,
-        expected: ZodParsedType.symbol,
-        received: ctx.parsedType
-      });
-      return INVALID;
-    }
-    return OK(input.data);
-  }
-};
-ZodSymbol.create = (params) => {
-  return new ZodSymbol({
-    typeName: ZodFirstPartyTypeKind.ZodSymbol,
-    ...processCreateParams(params)
-  });
-};
-var ZodUndefined = class extends ZodType {
-  _parse(input) {
-    const parsedType = this._getType(input);
-    if (parsedType !== ZodParsedType.undefined) {
-      const ctx = this._getOrReturnCtx(input);
-      addIssueToContext(ctx, {
-        code: ZodIssueCode.invalid_type,
-        expected: ZodParsedType.undefined,
-        received: ctx.parsedType
-      });
-      return INVALID;
-    }
-    return OK(input.data);
-  }
-};
-ZodUndefined.create = (params) => {
-  return new ZodUndefined({
-    typeName: ZodFirstPartyTypeKind.ZodUndefined,
-    ...processCreateParams(params)
-  });
-};
-var ZodNull = class extends ZodType {
-  _parse(input) {
-    const parsedType = this._getType(input);
-    if (parsedType !== ZodParsedType.null) {
-      const ctx = this._getOrReturnCtx(input);
-      addIssueToContext(ctx, {
-        code: ZodIssueCode.invalid_type,
-        expected: ZodParsedType.null,
-        received: ctx.parsedType
-      });
-      return INVALID;
-    }
-    return OK(input.data);
-  }
-};
-ZodNull.create = (params) => {
-  return new ZodNull({
-    typeName: ZodFirstPartyTypeKind.ZodNull,
-    ...processCreateParams(params)
-  });
-};
-var ZodAny = class extends ZodType {
-  constructor() {
-    super(...arguments);
-    this._any = true;
-  }
-  _parse(input) {
-    return OK(input.data);
-  }
-};
-ZodAny.create = (params) => {
-  return new ZodAny({
-    typeName: ZodFirstPartyTypeKind.ZodAny,
-    ...processCreateParams(params)
-  });
-};
-var ZodUnknown = class extends ZodType {
-  constructor() {
-    super(...arguments);
-    this._unknown = true;
-  }
-  _parse(input) {
-    return OK(input.data);
-  }
-};
-ZodUnknown.create = (params) => {
-  return new ZodUnknown({
-    typeName: ZodFirstPartyTypeKind.ZodUnknown,
-    ...processCreateParams(params)
-  });
-};
-var ZodNever = class extends ZodType {
-  _parse(input) {
-    const ctx = this._getOrReturnCtx(input);
-    addIssueToContext(ctx, {
-      code: ZodIssueCode.invalid_type,
-      expected: ZodParsedType.never,
-      received: ctx.parsedType
-    });
-    return INVALID;
-  }
-};
-ZodNever.create = (params) => {
-  return new ZodNever({
-    typeName: ZodFirstPartyTypeKind.ZodNever,
-    ...processCreateParams(params)
-  });
-};
-var ZodVoid = class extends ZodType {
-  _parse(input) {
-    const parsedType = this._getType(input);
-    if (parsedType !== ZodParsedType.undefined) {
-      const ctx = this._getOrReturnCtx(input);
-      addIssueToContext(ctx, {
-        code: ZodIssueCode.invalid_type,
-        expected: ZodParsedType.void,
-        received: ctx.parsedType
-      });
-      return INVALID;
-    }
-    return OK(input.data);
-  }
-};
-ZodVoid.create = (params) => {
-  return new ZodVoid({
-    typeName: ZodFirstPartyTypeKind.ZodVoid,
-    ...processCreateParams(params)
-  });
-};
-var ZodArray = class _ZodArray extends ZodType {
-  _parse(input) {
-    const { ctx, status } = this._processInputParams(input);
-    const def = this._def;
-    if (ctx.parsedType !== ZodParsedType.array) {
-      addIssueToContext(ctx, {
-        code: ZodIssueCode.invalid_type,
-        expected: ZodParsedType.array,
-        received: ctx.parsedType
-      });
-      return INVALID;
-    }
-    if (def.exactLength !== null) {
-      const tooBig = ctx.data.length > def.exactLength.value;
-      const tooSmall = ctx.data.length < def.exactLength.value;
-      if (tooBig || tooSmall) {
-        addIssueToContext(ctx, {
-          code: tooBig ? ZodIssueCode.too_big : ZodIssueCode.too_small,
-          minimum: tooSmall ? def.exactLength.value : void 0,
-          maximum: tooBig ? def.exactLength.value : void 0,
-          type: "array",
-          inclusive: true,
-          exact: true,
-          message: def.exactLength.message
-        });
-        status.dirty();
-      }
-    }
-    if (def.minLength !== null) {
-      if (ctx.data.length < def.minLength.value) {
-        addIssueToContext(ctx, {
-          code: ZodIssueCode.too_small,
-          minimum: def.minLength.value,
-          type: "array",
-          inclusive: true,
-          exact: false,
-          message: def.minLength.message
-        });
-        status.dirty();
-      }
-    }
-    if (def.maxLength !== null) {
-      if (ctx.data.length > def.maxLength.value) {
-        addIssueToContext(ctx, {
-          code: ZodIssueCode.too_big,
-          maximum: def.maxLength.value,
-          type: "array",
-          inclusive: true,
-          exact: false,
-          message: def.maxLength.message
-        });
-        status.dirty();
-      }
-    }
-    if (ctx.common.async) {
-      return Promise.all([...ctx.data].map((item, i) => {
-        return def.type._parseAsync(new ParseInputLazyPath(ctx, item, ctx.path, i));
-      })).then((result2) => {
-        return ParseStatus.mergeArray(status, result2);
-      });
-    }
-    const result = [...ctx.data].map((item, i) => {
-      return def.type._parseSync(new ParseInputLazyPath(ctx, item, ctx.path, i));
-    });
-    return ParseStatus.mergeArray(status, result);
-  }
-  get element() {
-    return this._def.type;
-  }
-  min(minLength, message) {
-    return new _ZodArray({
-      ...this._def,
-      minLength: { value: minLength, message: errorUtil.toString(message) }
-    });
-  }
-  max(maxLength, message) {
-    return new _ZodArray({
-      ...this._def,
-      maxLength: { value: maxLength, message: errorUtil.toString(message) }
-    });
-  }
-  length(len, message) {
-    return new _ZodArray({
-      ...this._def,
-      exactLength: { value: len, message: errorUtil.toString(message) }
-    });
-  }
-  nonempty(message) {
-    return this.min(1, message);
-  }
-};
-ZodArray.create = (schema, params) => {
-  return new ZodArray({
-    type: schema,
-    minLength: null,
-    maxLength: null,
-    exactLength: null,
-    typeName: ZodFirstPartyTypeKind.ZodArray,
-    ...processCreateParams(params)
-  });
-};
-function deepPartialify(schema) {
-  if (schema instanceof ZodObject) {
-    const newShape = {};
-    for (const key in schema.shape) {
-      const fieldSchema = schema.shape[key];
-      newShape[key] = ZodOptional.create(deepPartialify(fieldSchema));
-    }
-    return new ZodObject({
-      ...schema._def,
-      shape: () => newShape
-    });
-  } else if (schema instanceof ZodArray) {
-    return new ZodArray({
-      ...schema._def,
-      type: deepPartialify(schema.element)
-    });
-  } else if (schema instanceof ZodOptional) {
-    return ZodOptional.create(deepPartialify(schema.unwrap()));
-  } else if (schema instanceof ZodNullable) {
-    return ZodNullable.create(deepPartialify(schema.unwrap()));
-  } else if (schema instanceof ZodTuple) {
-    return ZodTuple.create(schema.items.map((item) => deepPartialify(item)));
-  } else {
-    return schema;
-  }
-}
-var ZodObject = class _ZodObject extends ZodType {
-  constructor() {
-    super(...arguments);
-    this._cached = null;
-    this.nonstrict = this.passthrough;
-    this.augment = this.extend;
-  }
-  _getCached() {
-    if (this._cached !== null)
-      return this._cached;
-    const shape = this._def.shape();
-    const keys = util.objectKeys(shape);
-    return this._cached = { shape, keys };
-  }
-  _parse(input) {
-    const parsedType = this._getType(input);
-    if (parsedType !== ZodParsedType.object) {
-      const ctx2 = this._getOrReturnCtx(input);
-      addIssueToContext(ctx2, {
-        code: ZodIssueCode.invalid_type,
-        expected: ZodParsedType.object,
-        received: ctx2.parsedType
-      });
-      return INVALID;
-    }
-    const { status, ctx } = this._processInputParams(input);
-    const { shape, keys: shapeKeys } = this._getCached();
-    const extraKeys = [];
-    if (!(this._def.catchall instanceof ZodNever && this._def.unknownKeys === "strip")) {
-      for (const key in ctx.data) {
-        if (!shapeKeys.includes(key)) {
-          extraKeys.push(key);
-        }
-      }
-    }
-    const pairs = [];
-    for (const key of shapeKeys) {
-      const keyValidator = shape[key];
-      const value = ctx.data[key];
-      pairs.push({
-        key: { status: "valid", value: key },
-        value: keyValidator._parse(new ParseInputLazyPath(ctx, value, ctx.path, key)),
-        alwaysSet: key in ctx.data
-      });
-    }
-    if (this._def.catchall instanceof ZodNever) {
-      const unknownKeys = this._def.unknownKeys;
-      if (unknownKeys === "passthrough") {
-        for (const key of extraKeys) {
-          pairs.push({
-            key: { status: "valid", value: key },
-            value: { status: "valid", value: ctx.data[key] }
-          });
-        }
-      } else if (unknownKeys === "strict") {
-        if (extraKeys.length > 0) {
-          addIssueToContext(ctx, {
-            code: ZodIssueCode.unrecognized_keys,
-            keys: extraKeys
-          });
-          status.dirty();
-        }
-      } else if (unknownKeys === "strip") ;
-      else {
-        throw new Error(`Internal ZodObject error: invalid unknownKeys value.`);
-      }
-    } else {
-      const catchall = this._def.catchall;
-      for (const key of extraKeys) {
-        const value = ctx.data[key];
-        pairs.push({
-          key: { status: "valid", value: key },
-          value: catchall._parse(
-            new ParseInputLazyPath(ctx, value, ctx.path, key)
-            //, ctx.child(key), value, getParsedType(value)
-          ),
-          alwaysSet: key in ctx.data
-        });
-      }
-    }
-    if (ctx.common.async) {
-      return Promise.resolve().then(async () => {
-        const syncPairs = [];
-        for (const pair of pairs) {
-          const key = await pair.key;
-          syncPairs.push({
-            key,
-            value: await pair.value,
-            alwaysSet: pair.alwaysSet
-          });
-        }
-        return syncPairs;
-      }).then((syncPairs) => {
-        return ParseStatus.mergeObjectSync(status, syncPairs);
-      });
-    } else {
-      return ParseStatus.mergeObjectSync(status, pairs);
-    }
-  }
-  get shape() {
-    return this._def.shape();
-  }
-  strict(message) {
-    errorUtil.errToObj;
-    return new _ZodObject({
-      ...this._def,
-      unknownKeys: "strict",
-      ...message !== void 0 ? {
-        errorMap: (issue, ctx) => {
-          var _a, _b, _c, _d;
-          const defaultError = (_c = (_b = (_a = this._def).errorMap) === null || _b === void 0 ? void 0 : _b.call(_a, issue, ctx).message) !== null && _c !== void 0 ? _c : ctx.defaultError;
-          if (issue.code === "unrecognized_keys")
-            return {
-              message: (_d = errorUtil.errToObj(message).message) !== null && _d !== void 0 ? _d : defaultError
-            };
-          return {
-            message: defaultError
-          };
-        }
-      } : {}
-    });
-  }
-  strip() {
-    return new _ZodObject({
-      ...this._def,
-      unknownKeys: "strip"
-    });
-  }
-  passthrough() {
-    return new _ZodObject({
-      ...this._def,
-      unknownKeys: "passthrough"
-    });
-  }
-  // const AugmentFactory =
-  //   <Def extends ZodObjectDef>(def: Def) =>
-  //   <Augmentation extends ZodRawShape>(
-  //     augmentation: Augmentation
-  //   ): ZodObject<
-  //     extendShape<ReturnType<Def["shape"]>, Augmentation>,
-  //     Def["unknownKeys"],
-  //     Def["catchall"]
-  //   > => {
-  //     return new ZodObject({
-  //       ...def,
-  //       shape: () => ({
-  //         ...def.shape(),
-  //         ...augmentation,
-  //       }),
-  //     }) as any;
-  //   };
-  extend(augmentation) {
-    return new _ZodObject({
-      ...this._def,
-      shape: () => ({
-        ...this._def.shape(),
-        ...augmentation
-      })
-    });
-  }
-  /**
-   * Prior to zod@1.0.12 there was a bug in the
-   * inferred type of merged objects. Please
-   * upgrade if you are experiencing issues.
-   */
-  merge(merging) {
-    const merged = new _ZodObject({
-      unknownKeys: merging._def.unknownKeys,
-      catchall: merging._def.catchall,
-      shape: () => ({
-        ...this._def.shape(),
-        ...merging._def.shape()
-      }),
-      typeName: ZodFirstPartyTypeKind.ZodObject
-    });
-    return merged;
-  }
-  // merge<
-  //   Incoming extends AnyZodObject,
-  //   Augmentation extends Incoming["shape"],
-  //   NewOutput extends {
-  //     [k in keyof Augmentation | keyof Output]: k extends keyof Augmentation
-  //       ? Augmentation[k]["_output"]
-  //       : k extends keyof Output
-  //       ? Output[k]
-  //       : never;
-  //   },
-  //   NewInput extends {
-  //     [k in keyof Augmentation | keyof Input]: k extends keyof Augmentation
-  //       ? Augmentation[k]["_input"]
-  //       : k extends keyof Input
-  //       ? Input[k]
-  //       : never;
-  //   }
-  // >(
-  //   merging: Incoming
-  // ): ZodObject<
-  //   extendShape<T, ReturnType<Incoming["_def"]["shape"]>>,
-  //   Incoming["_def"]["unknownKeys"],
-  //   Incoming["_def"]["catchall"],
-  //   NewOutput,
-  //   NewInput
-  // > {
-  //   const merged: any = new ZodObject({
-  //     unknownKeys: merging._def.unknownKeys,
-  //     catchall: merging._def.catchall,
-  //     shape: () =>
-  //       objectUtil.mergeShapes(this._def.shape(), merging._def.shape()),
-  //     typeName: ZodFirstPartyTypeKind.ZodObject,
-  //   }) as any;
-  //   return merged;
-  // }
-  setKey(key, schema) {
-    return this.augment({ [key]: schema });
-  }
-  // merge<Incoming extends AnyZodObject>(
-  //   merging: Incoming
-  // ): //ZodObject<T & Incoming["_shape"], UnknownKeys, Catchall> = (merging) => {
-  // ZodObject<
-  //   extendShape<T, ReturnType<Incoming["_def"]["shape"]>>,
-  //   Incoming["_def"]["unknownKeys"],
-  //   Incoming["_def"]["catchall"]
-  // > {
-  //   // const mergedShape = objectUtil.mergeShapes(
-  //   //   this._def.shape(),
-  //   //   merging._def.shape()
-  //   // );
-  //   const merged: any = new ZodObject({
-  //     unknownKeys: merging._def.unknownKeys,
-  //     catchall: merging._def.catchall,
-  //     shape: () =>
-  //       objectUtil.mergeShapes(this._def.shape(), merging._def.shape()),
-  //     typeName: ZodFirstPartyTypeKind.ZodObject,
-  //   }) as any;
-  //   return merged;
-  // }
-  catchall(index2) {
-    return new _ZodObject({
-      ...this._def,
-      catchall: index2
-    });
-  }
-  pick(mask) {
-    const shape = {};
-    util.objectKeys(mask).forEach((key) => {
-      if (mask[key] && this.shape[key]) {
-        shape[key] = this.shape[key];
-      }
-    });
-    return new _ZodObject({
-      ...this._def,
-      shape: () => shape
-    });
-  }
-  omit(mask) {
-    const shape = {};
-    util.objectKeys(this.shape).forEach((key) => {
-      if (!mask[key]) {
-        shape[key] = this.shape[key];
-      }
-    });
-    return new _ZodObject({
-      ...this._def,
-      shape: () => shape
-    });
-  }
-  /**
-   * @deprecated
-   */
-  deepPartial() {
-    return deepPartialify(this);
-  }
-  partial(mask) {
-    const newShape = {};
-    util.objectKeys(this.shape).forEach((key) => {
-      const fieldSchema = this.shape[key];
-      if (mask && !mask[key]) {
-        newShape[key] = fieldSchema;
-      } else {
-        newShape[key] = fieldSchema.optional();
-      }
-    });
-    return new _ZodObject({
-      ...this._def,
-      shape: () => newShape
-    });
-  }
-  required(mask) {
-    const newShape = {};
-    util.objectKeys(this.shape).forEach((key) => {
-      if (mask && !mask[key]) {
-        newShape[key] = this.shape[key];
-      } else {
-        const fieldSchema = this.shape[key];
-        let newField = fieldSchema;
-        while (newField instanceof ZodOptional) {
-          newField = newField._def.innerType;
-        }
-        newShape[key] = newField;
-      }
-    });
-    return new _ZodObject({
-      ...this._def,
-      shape: () => newShape
-    });
-  }
-  keyof() {
-    return createZodEnum(util.objectKeys(this.shape));
-  }
-};
-ZodObject.create = (shape, params) => {
-  return new ZodObject({
-    shape: () => shape,
-    unknownKeys: "strip",
-    catchall: ZodNever.create(),
-    typeName: ZodFirstPartyTypeKind.ZodObject,
-    ...processCreateParams(params)
-  });
-};
-ZodObject.strictCreate = (shape, params) => {
-  return new ZodObject({
-    shape: () => shape,
-    unknownKeys: "strict",
-    catchall: ZodNever.create(),
-    typeName: ZodFirstPartyTypeKind.ZodObject,
-    ...processCreateParams(params)
-  });
-};
-ZodObject.lazycreate = (shape, params) => {
-  return new ZodObject({
-    shape,
-    unknownKeys: "strip",
-    catchall: ZodNever.create(),
-    typeName: ZodFirstPartyTypeKind.ZodObject,
-    ...processCreateParams(params)
-  });
-};
-var ZodUnion = class extends ZodType {
-  _parse(input) {
-    const { ctx } = this._processInputParams(input);
-    const options = this._def.options;
-    function handleResults(results) {
-      for (const result of results) {
-        if (result.result.status === "valid") {
-          return result.result;
-        }
-      }
-      for (const result of results) {
-        if (result.result.status === "dirty") {
-          ctx.common.issues.push(...result.ctx.common.issues);
-          return result.result;
-        }
-      }
-      const unionErrors = results.map((result) => new ZodError(result.ctx.common.issues));
-      addIssueToContext(ctx, {
-        code: ZodIssueCode.invalid_union,
-        unionErrors
-      });
-      return INVALID;
-    }
-    if (ctx.common.async) {
-      return Promise.all(options.map(async (option) => {
-        const childCtx = {
-          ...ctx,
-          common: {
-            ...ctx.common,
-            issues: []
-          },
-          parent: null
-        };
-        return {
-          result: await option._parseAsync({
-            data: ctx.data,
-            path: ctx.path,
-            parent: childCtx
-          }),
-          ctx: childCtx
-        };
-      })).then(handleResults);
-    } else {
-      let dirty = void 0;
-      const issues = [];
-      for (const option of options) {
-        const childCtx = {
-          ...ctx,
-          common: {
-            ...ctx.common,
-            issues: []
-          },
-          parent: null
-        };
-        const result = option._parseSync({
-          data: ctx.data,
-          path: ctx.path,
-          parent: childCtx
-        });
-        if (result.status === "valid") {
-          return result;
-        } else if (result.status === "dirty" && !dirty) {
-          dirty = { result, ctx: childCtx };
-        }
-        if (childCtx.common.issues.length) {
-          issues.push(childCtx.common.issues);
-        }
-      }
-      if (dirty) {
-        ctx.common.issues.push(...dirty.ctx.common.issues);
-        return dirty.result;
-      }
-      const unionErrors = issues.map((issues2) => new ZodError(issues2));
-      addIssueToContext(ctx, {
-        code: ZodIssueCode.invalid_union,
-        unionErrors
-      });
-      return INVALID;
-    }
-  }
-  get options() {
-    return this._def.options;
-  }
-};
-ZodUnion.create = (types, params) => {
-  return new ZodUnion({
-    options: types,
-    typeName: ZodFirstPartyTypeKind.ZodUnion,
-    ...processCreateParams(params)
-  });
-};
-var getDiscriminator = (type) => {
-  if (type instanceof ZodLazy) {
-    return getDiscriminator(type.schema);
-  } else if (type instanceof ZodEffects) {
-    return getDiscriminator(type.innerType());
-  } else if (type instanceof ZodLiteral) {
-    return [type.value];
-  } else if (type instanceof ZodEnum) {
-    return type.options;
-  } else if (type instanceof ZodNativeEnum) {
-    return Object.keys(type.enum);
-  } else if (type instanceof ZodDefault) {
-    return getDiscriminator(type._def.innerType);
-  } else if (type instanceof ZodUndefined) {
-    return [void 0];
-  } else if (type instanceof ZodNull) {
-    return [null];
-  } else {
-    return null;
-  }
-};
-var ZodDiscriminatedUnion = class _ZodDiscriminatedUnion extends ZodType {
-  _parse(input) {
-    const { ctx } = this._processInputParams(input);
-    if (ctx.parsedType !== ZodParsedType.object) {
-      addIssueToContext(ctx, {
-        code: ZodIssueCode.invalid_type,
-        expected: ZodParsedType.object,
-        received: ctx.parsedType
-      });
-      return INVALID;
-    }
-    const discriminator = this.discriminator;
-    const discriminatorValue = ctx.data[discriminator];
-    const option = this.optionsMap.get(discriminatorValue);
-    if (!option) {
-      addIssueToContext(ctx, {
-        code: ZodIssueCode.invalid_union_discriminator,
-        options: Array.from(this.optionsMap.keys()),
-        path: [discriminator]
-      });
-      return INVALID;
-    }
-    if (ctx.common.async) {
-      return option._parseAsync({
-        data: ctx.data,
-        path: ctx.path,
-        parent: ctx
-      });
-    } else {
-      return option._parseSync({
-        data: ctx.data,
-        path: ctx.path,
-        parent: ctx
-      });
-    }
-  }
-  get discriminator() {
-    return this._def.discriminator;
-  }
-  get options() {
-    return this._def.options;
-  }
-  get optionsMap() {
-    return this._def.optionsMap;
-  }
-  /**
-   * The constructor of the discriminated union schema. Its behaviour is very similar to that of the normal z.union() constructor.
-   * However, it only allows a union of objects, all of which need to share a discriminator property. This property must
-   * have a different value for each object in the union.
-   * @param discriminator the name of the discriminator property
-   * @param types an array of object schemas
-   * @param params
-   */
-  static create(discriminator, options, params) {
-    const optionsMap = /* @__PURE__ */ new Map();
-    for (const type of options) {
-      const discriminatorValues = getDiscriminator(type.shape[discriminator]);
-      if (!discriminatorValues) {
-        throw new Error(`A discriminator value for key \`${discriminator}\` could not be extracted from all schema options`);
-      }
-      for (const value of discriminatorValues) {
-        if (optionsMap.has(value)) {
-          throw new Error(`Discriminator property ${String(discriminator)} has duplicate value ${String(value)}`);
-        }
-        optionsMap.set(value, type);
-      }
-    }
-    return new _ZodDiscriminatedUnion({
-      typeName: ZodFirstPartyTypeKind.ZodDiscriminatedUnion,
-      discriminator,
-      options,
-      optionsMap,
-      ...processCreateParams(params)
-    });
-  }
-};
-function mergeValues(a, b) {
-  const aType = getParsedType(a);
-  const bType = getParsedType(b);
-  if (a === b) {
-    return { valid: true, data: a };
-  } else if (aType === ZodParsedType.object && bType === ZodParsedType.object) {
-    const bKeys = util.objectKeys(b);
-    const sharedKeys = util.objectKeys(a).filter((key) => bKeys.indexOf(key) !== -1);
-    const newObj = { ...a, ...b };
-    for (const key of sharedKeys) {
-      const sharedValue = mergeValues(a[key], b[key]);
-      if (!sharedValue.valid) {
-        return { valid: false };
-      }
-      newObj[key] = sharedValue.data;
-    }
-    return { valid: true, data: newObj };
-  } else if (aType === ZodParsedType.array && bType === ZodParsedType.array) {
-    if (a.length !== b.length) {
-      return { valid: false };
-    }
-    const newArray = [];
-    for (let index2 = 0; index2 < a.length; index2++) {
-      const itemA = a[index2];
-      const itemB = b[index2];
-      const sharedValue = mergeValues(itemA, itemB);
-      if (!sharedValue.valid) {
-        return { valid: false };
-      }
-      newArray.push(sharedValue.data);
-    }
-    return { valid: true, data: newArray };
-  } else if (aType === ZodParsedType.date && bType === ZodParsedType.date && +a === +b) {
-    return { valid: true, data: a };
-  } else {
-    return { valid: false };
-  }
-}
-var ZodIntersection = class extends ZodType {
-  _parse(input) {
-    const { status, ctx } = this._processInputParams(input);
-    const handleParsed = (parsedLeft, parsedRight) => {
-      if (isAborted(parsedLeft) || isAborted(parsedRight)) {
-        return INVALID;
-      }
-      const merged = mergeValues(parsedLeft.value, parsedRight.value);
-      if (!merged.valid) {
-        addIssueToContext(ctx, {
-          code: ZodIssueCode.invalid_intersection_types
-        });
-        return INVALID;
-      }
-      if (isDirty(parsedLeft) || isDirty(parsedRight)) {
-        status.dirty();
-      }
-      return { status: status.value, value: merged.data };
-    };
-    if (ctx.common.async) {
-      return Promise.all([
-        this._def.left._parseAsync({
-          data: ctx.data,
-          path: ctx.path,
-          parent: ctx
-        }),
-        this._def.right._parseAsync({
-          data: ctx.data,
-          path: ctx.path,
-          parent: ctx
-        })
-      ]).then(([left, right]) => handleParsed(left, right));
-    } else {
-      return handleParsed(this._def.left._parseSync({
-        data: ctx.data,
-        path: ctx.path,
-        parent: ctx
-      }), this._def.right._parseSync({
-        data: ctx.data,
-        path: ctx.path,
-        parent: ctx
-      }));
-    }
-  }
-};
-ZodIntersection.create = (left, right, params) => {
-  return new ZodIntersection({
-    left,
-    right,
-    typeName: ZodFirstPartyTypeKind.ZodIntersection,
-    ...processCreateParams(params)
-  });
-};
-var ZodTuple = class _ZodTuple extends ZodType {
-  _parse(input) {
-    const { status, ctx } = this._processInputParams(input);
-    if (ctx.parsedType !== ZodParsedType.array) {
-      addIssueToContext(ctx, {
-        code: ZodIssueCode.invalid_type,
-        expected: ZodParsedType.array,
-        received: ctx.parsedType
-      });
-      return INVALID;
-    }
-    if (ctx.data.length < this._def.items.length) {
-      addIssueToContext(ctx, {
-        code: ZodIssueCode.too_small,
-        minimum: this._def.items.length,
-        inclusive: true,
-        exact: false,
-        type: "array"
-      });
-      return INVALID;
-    }
-    const rest = this._def.rest;
-    if (!rest && ctx.data.length > this._def.items.length) {
-      addIssueToContext(ctx, {
-        code: ZodIssueCode.too_big,
-        maximum: this._def.items.length,
-        inclusive: true,
-        exact: false,
-        type: "array"
-      });
-      status.dirty();
-    }
-    const items = [...ctx.data].map((item, itemIndex) => {
-      const schema = this._def.items[itemIndex] || this._def.rest;
-      if (!schema)
-        return null;
-      return schema._parse(new ParseInputLazyPath(ctx, item, ctx.path, itemIndex));
-    }).filter((x) => !!x);
-    if (ctx.common.async) {
-      return Promise.all(items).then((results) => {
-        return ParseStatus.mergeArray(status, results);
-      });
-    } else {
-      return ParseStatus.mergeArray(status, items);
-    }
-  }
-  get items() {
-    return this._def.items;
-  }
-  rest(rest) {
-    return new _ZodTuple({
-      ...this._def,
-      rest
-    });
-  }
-};
-ZodTuple.create = (schemas, params) => {
-  if (!Array.isArray(schemas)) {
-    throw new Error("You must pass an array of schemas to z.tuple([ ... ])");
-  }
-  return new ZodTuple({
-    items: schemas,
-    typeName: ZodFirstPartyTypeKind.ZodTuple,
-    rest: null,
-    ...processCreateParams(params)
-  });
-};
-var ZodRecord = class _ZodRecord extends ZodType {
-  get keySchema() {
-    return this._def.keyType;
-  }
-  get valueSchema() {
-    return this._def.valueType;
-  }
-  _parse(input) {
-    const { status, ctx } = this._processInputParams(input);
-    if (ctx.parsedType !== ZodParsedType.object) {
-      addIssueToContext(ctx, {
-        code: ZodIssueCode.invalid_type,
-        expected: ZodParsedType.object,
-        received: ctx.parsedType
-      });
-      return INVALID;
-    }
-    const pairs = [];
-    const keyType = this._def.keyType;
-    const valueType = this._def.valueType;
-    for (const key in ctx.data) {
-      pairs.push({
-        key: keyType._parse(new ParseInputLazyPath(ctx, key, ctx.path, key)),
-        value: valueType._parse(new ParseInputLazyPath(ctx, ctx.data[key], ctx.path, key))
-      });
-    }
-    if (ctx.common.async) {
-      return ParseStatus.mergeObjectAsync(status, pairs);
-    } else {
-      return ParseStatus.mergeObjectSync(status, pairs);
-    }
-  }
-  get element() {
-    return this._def.valueType;
-  }
-  static create(first, second, third) {
-    if (second instanceof ZodType) {
-      return new _ZodRecord({
-        keyType: first,
-        valueType: second,
-        typeName: ZodFirstPartyTypeKind.ZodRecord,
-        ...processCreateParams(third)
-      });
-    }
-    return new _ZodRecord({
-      keyType: ZodString.create(),
-      valueType: first,
-      typeName: ZodFirstPartyTypeKind.ZodRecord,
-      ...processCreateParams(second)
-    });
-  }
-};
-var ZodMap = class extends ZodType {
-  get keySchema() {
-    return this._def.keyType;
-  }
-  get valueSchema() {
-    return this._def.valueType;
-  }
-  _parse(input) {
-    const { status, ctx } = this._processInputParams(input);
-    if (ctx.parsedType !== ZodParsedType.map) {
-      addIssueToContext(ctx, {
-        code: ZodIssueCode.invalid_type,
-        expected: ZodParsedType.map,
-        received: ctx.parsedType
-      });
-      return INVALID;
-    }
-    const keyType = this._def.keyType;
-    const valueType = this._def.valueType;
-    const pairs = [...ctx.data.entries()].map(([key, value], index2) => {
-      return {
-        key: keyType._parse(new ParseInputLazyPath(ctx, key, ctx.path, [index2, "key"])),
-        value: valueType._parse(new ParseInputLazyPath(ctx, value, ctx.path, [index2, "value"]))
-      };
-    });
-    if (ctx.common.async) {
-      const finalMap = /* @__PURE__ */ new Map();
-      return Promise.resolve().then(async () => {
-        for (const pair of pairs) {
-          const key = await pair.key;
-          const value = await pair.value;
-          if (key.status === "aborted" || value.status === "aborted") {
-            return INVALID;
-          }
-          if (key.status === "dirty" || value.status === "dirty") {
-            status.dirty();
-          }
-          finalMap.set(key.value, value.value);
-        }
-        return { status: status.value, value: finalMap };
-      });
-    } else {
-      const finalMap = /* @__PURE__ */ new Map();
-      for (const pair of pairs) {
-        const key = pair.key;
-        const value = pair.value;
-        if (key.status === "aborted" || value.status === "aborted") {
-          return INVALID;
-        }
-        if (key.status === "dirty" || value.status === "dirty") {
-          status.dirty();
-        }
-        finalMap.set(key.value, value.value);
-      }
-      return { status: status.value, value: finalMap };
-    }
-  }
-};
-ZodMap.create = (keyType, valueType, params) => {
-  return new ZodMap({
-    valueType,
-    keyType,
-    typeName: ZodFirstPartyTypeKind.ZodMap,
-    ...processCreateParams(params)
-  });
-};
-var ZodSet = class _ZodSet extends ZodType {
-  _parse(input) {
-    const { status, ctx } = this._processInputParams(input);
-    if (ctx.parsedType !== ZodParsedType.set) {
-      addIssueToContext(ctx, {
-        code: ZodIssueCode.invalid_type,
-        expected: ZodParsedType.set,
-        received: ctx.parsedType
-      });
-      return INVALID;
-    }
-    const def = this._def;
-    if (def.minSize !== null) {
-      if (ctx.data.size < def.minSize.value) {
-        addIssueToContext(ctx, {
-          code: ZodIssueCode.too_small,
-          minimum: def.minSize.value,
-          type: "set",
-          inclusive: true,
-          exact: false,
-          message: def.minSize.message
-        });
-        status.dirty();
-      }
-    }
-    if (def.maxSize !== null) {
-      if (ctx.data.size > def.maxSize.value) {
-        addIssueToContext(ctx, {
-          code: ZodIssueCode.too_big,
-          maximum: def.maxSize.value,
-          type: "set",
-          inclusive: true,
-          exact: false,
-          message: def.maxSize.message
-        });
-        status.dirty();
-      }
-    }
-    const valueType = this._def.valueType;
-    function finalizeSet(elements2) {
-      const parsedSet = /* @__PURE__ */ new Set();
-      for (const element of elements2) {
-        if (element.status === "aborted")
-          return INVALID;
-        if (element.status === "dirty")
-          status.dirty();
-        parsedSet.add(element.value);
-      }
-      return { status: status.value, value: parsedSet };
-    }
-    const elements = [...ctx.data.values()].map((item, i) => valueType._parse(new ParseInputLazyPath(ctx, item, ctx.path, i)));
-    if (ctx.common.async) {
-      return Promise.all(elements).then((elements2) => finalizeSet(elements2));
-    } else {
-      return finalizeSet(elements);
-    }
-  }
-  min(minSize, message) {
-    return new _ZodSet({
-      ...this._def,
-      minSize: { value: minSize, message: errorUtil.toString(message) }
-    });
-  }
-  max(maxSize, message) {
-    return new _ZodSet({
-      ...this._def,
-      maxSize: { value: maxSize, message: errorUtil.toString(message) }
-    });
-  }
-  size(size, message) {
-    return this.min(size, message).max(size, message);
-  }
-  nonempty(message) {
-    return this.min(1, message);
-  }
-};
-ZodSet.create = (valueType, params) => {
-  return new ZodSet({
-    valueType,
-    minSize: null,
-    maxSize: null,
-    typeName: ZodFirstPartyTypeKind.ZodSet,
-    ...processCreateParams(params)
-  });
-};
-var ZodFunction = class _ZodFunction extends ZodType {
-  constructor() {
-    super(...arguments);
-    this.validate = this.implement;
-  }
-  _parse(input) {
-    const { ctx } = this._processInputParams(input);
-    if (ctx.parsedType !== ZodParsedType.function) {
-      addIssueToContext(ctx, {
-        code: ZodIssueCode.invalid_type,
-        expected: ZodParsedType.function,
-        received: ctx.parsedType
-      });
-      return INVALID;
-    }
-    function makeArgsIssue(args, error) {
-      return makeIssue({
-        data: args,
-        path: ctx.path,
-        errorMaps: [
-          ctx.common.contextualErrorMap,
-          ctx.schemaErrorMap,
-          getErrorMap(),
-          errorMap
-        ].filter((x) => !!x),
-        issueData: {
-          code: ZodIssueCode.invalid_arguments,
-          argumentsError: error
-        }
-      });
-    }
-    function makeReturnsIssue(returns, error) {
-      return makeIssue({
-        data: returns,
-        path: ctx.path,
-        errorMaps: [
-          ctx.common.contextualErrorMap,
-          ctx.schemaErrorMap,
-          getErrorMap(),
-          errorMap
-        ].filter((x) => !!x),
-        issueData: {
-          code: ZodIssueCode.invalid_return_type,
-          returnTypeError: error
-        }
-      });
-    }
-    const params = { errorMap: ctx.common.contextualErrorMap };
-    const fn = ctx.data;
-    if (this._def.returns instanceof ZodPromise) {
-      const me = this;
-      return OK(async function(...args) {
-        const error = new ZodError([]);
-        const parsedArgs = await me._def.args.parseAsync(args, params).catch((e) => {
-          error.addIssue(makeArgsIssue(args, e));
-          throw error;
-        });
-        const result = await Reflect.apply(fn, this, parsedArgs);
-        const parsedReturns = await me._def.returns._def.type.parseAsync(result, params).catch((e) => {
-          error.addIssue(makeReturnsIssue(result, e));
-          throw error;
-        });
-        return parsedReturns;
-      });
-    } else {
-      const me = this;
-      return OK(function(...args) {
-        const parsedArgs = me._def.args.safeParse(args, params);
-        if (!parsedArgs.success) {
-          throw new ZodError([makeArgsIssue(args, parsedArgs.error)]);
-        }
-        const result = Reflect.apply(fn, this, parsedArgs.data);
-        const parsedReturns = me._def.returns.safeParse(result, params);
-        if (!parsedReturns.success) {
-          throw new ZodError([makeReturnsIssue(result, parsedReturns.error)]);
-        }
-        return parsedReturns.data;
-      });
-    }
-  }
-  parameters() {
-    return this._def.args;
-  }
-  returnType() {
-    return this._def.returns;
-  }
-  args(...items) {
-    return new _ZodFunction({
-      ...this._def,
-      args: ZodTuple.create(items).rest(ZodUnknown.create())
-    });
-  }
-  returns(returnType) {
-    return new _ZodFunction({
-      ...this._def,
-      returns: returnType
-    });
-  }
-  implement(func) {
-    const validatedFunc = this.parse(func);
-    return validatedFunc;
-  }
-  strictImplement(func) {
-    const validatedFunc = this.parse(func);
-    return validatedFunc;
-  }
-  static create(args, returns, params) {
-    return new _ZodFunction({
-      args: args ? args : ZodTuple.create([]).rest(ZodUnknown.create()),
-      returns: returns || ZodUnknown.create(),
-      typeName: ZodFirstPartyTypeKind.ZodFunction,
-      ...processCreateParams(params)
-    });
-  }
-};
-var ZodLazy = class extends ZodType {
-  get schema() {
-    return this._def.getter();
-  }
-  _parse(input) {
-    const { ctx } = this._processInputParams(input);
-    const lazySchema = this._def.getter();
-    return lazySchema._parse({ data: ctx.data, path: ctx.path, parent: ctx });
-  }
-};
-ZodLazy.create = (getter, params) => {
-  return new ZodLazy({
-    getter,
-    typeName: ZodFirstPartyTypeKind.ZodLazy,
-    ...processCreateParams(params)
-  });
-};
-var ZodLiteral = class extends ZodType {
-  _parse(input) {
-    if (input.data !== this._def.value) {
-      const ctx = this._getOrReturnCtx(input);
-      addIssueToContext(ctx, {
-        received: ctx.data,
-        code: ZodIssueCode.invalid_literal,
-        expected: this._def.value
-      });
-      return INVALID;
-    }
-    return { status: "valid", value: input.data };
-  }
-  get value() {
-    return this._def.value;
-  }
-};
-ZodLiteral.create = (value, params) => {
-  return new ZodLiteral({
-    value,
-    typeName: ZodFirstPartyTypeKind.ZodLiteral,
-    ...processCreateParams(params)
-  });
-};
-function createZodEnum(values, params) {
-  return new ZodEnum({
-    values,
-    typeName: ZodFirstPartyTypeKind.ZodEnum,
-    ...processCreateParams(params)
-  });
-}
-var ZodEnum = class _ZodEnum extends ZodType {
-  _parse(input) {
-    if (typeof input.data !== "string") {
-      const ctx = this._getOrReturnCtx(input);
-      const expectedValues = this._def.values;
-      addIssueToContext(ctx, {
-        expected: util.joinValues(expectedValues),
-        received: ctx.parsedType,
-        code: ZodIssueCode.invalid_type
-      });
-      return INVALID;
-    }
-    if (this._def.values.indexOf(input.data) === -1) {
-      const ctx = this._getOrReturnCtx(input);
-      const expectedValues = this._def.values;
-      addIssueToContext(ctx, {
-        received: ctx.data,
-        code: ZodIssueCode.invalid_enum_value,
-        options: expectedValues
-      });
-      return INVALID;
-    }
-    return OK(input.data);
-  }
-  get options() {
-    return this._def.values;
-  }
-  get enum() {
-    const enumValues = {};
-    for (const val of this._def.values) {
-      enumValues[val] = val;
-    }
-    return enumValues;
-  }
-  get Values() {
-    const enumValues = {};
-    for (const val of this._def.values) {
-      enumValues[val] = val;
-    }
-    return enumValues;
-  }
-  get Enum() {
-    const enumValues = {};
-    for (const val of this._def.values) {
-      enumValues[val] = val;
-    }
-    return enumValues;
-  }
-  extract(values) {
-    return _ZodEnum.create(values);
-  }
-  exclude(values) {
-    return _ZodEnum.create(this.options.filter((opt) => !values.includes(opt)));
-  }
-};
-ZodEnum.create = createZodEnum;
-var ZodNativeEnum = class extends ZodType {
-  _parse(input) {
-    const nativeEnumValues = util.getValidEnumValues(this._def.values);
-    const ctx = this._getOrReturnCtx(input);
-    if (ctx.parsedType !== ZodParsedType.string && ctx.parsedType !== ZodParsedType.number) {
-      const expectedValues = util.objectValues(nativeEnumValues);
-      addIssueToContext(ctx, {
-        expected: util.joinValues(expectedValues),
-        received: ctx.parsedType,
-        code: ZodIssueCode.invalid_type
-      });
-      return INVALID;
-    }
-    if (nativeEnumValues.indexOf(input.data) === -1) {
-      const expectedValues = util.objectValues(nativeEnumValues);
-      addIssueToContext(ctx, {
-        received: ctx.data,
-        code: ZodIssueCode.invalid_enum_value,
-        options: expectedValues
-      });
-      return INVALID;
-    }
-    return OK(input.data);
-  }
-  get enum() {
-    return this._def.values;
-  }
-};
-ZodNativeEnum.create = (values, params) => {
-  return new ZodNativeEnum({
-    values,
-    typeName: ZodFirstPartyTypeKind.ZodNativeEnum,
-    ...processCreateParams(params)
-  });
-};
-var ZodPromise = class extends ZodType {
-  unwrap() {
-    return this._def.type;
-  }
-  _parse(input) {
-    const { ctx } = this._processInputParams(input);
-    if (ctx.parsedType !== ZodParsedType.promise && ctx.common.async === false) {
-      addIssueToContext(ctx, {
-        code: ZodIssueCode.invalid_type,
-        expected: ZodParsedType.promise,
-        received: ctx.parsedType
-      });
-      return INVALID;
-    }
-    const promisified = ctx.parsedType === ZodParsedType.promise ? ctx.data : Promise.resolve(ctx.data);
-    return OK(promisified.then((data) => {
-      return this._def.type.parseAsync(data, {
-        path: ctx.path,
-        errorMap: ctx.common.contextualErrorMap
-      });
-    }));
-  }
-};
-ZodPromise.create = (schema, params) => {
-  return new ZodPromise({
-    type: schema,
-    typeName: ZodFirstPartyTypeKind.ZodPromise,
-    ...processCreateParams(params)
-  });
-};
-var ZodEffects = class extends ZodType {
-  innerType() {
-    return this._def.schema;
-  }
-  sourceType() {
-    return this._def.schema._def.typeName === ZodFirstPartyTypeKind.ZodEffects ? this._def.schema.sourceType() : this._def.schema;
-  }
-  _parse(input) {
-    const { status, ctx } = this._processInputParams(input);
-    const effect = this._def.effect || null;
-    const checkCtx = {
-      addIssue: (arg) => {
-        addIssueToContext(ctx, arg);
-        if (arg.fatal) {
-          status.abort();
-        } else {
-          status.dirty();
-        }
-      },
-      get path() {
-        return ctx.path;
-      }
-    };
-    checkCtx.addIssue = checkCtx.addIssue.bind(checkCtx);
-    if (effect.type === "preprocess") {
-      const processed = effect.transform(ctx.data, checkCtx);
-      if (ctx.common.issues.length) {
-        return {
-          status: "dirty",
-          value: ctx.data
-        };
-      }
-      if (ctx.common.async) {
-        return Promise.resolve(processed).then((processed2) => {
-          return this._def.schema._parseAsync({
-            data: processed2,
-            path: ctx.path,
-            parent: ctx
-          });
-        });
-      } else {
-        return this._def.schema._parseSync({
-          data: processed,
-          path: ctx.path,
-          parent: ctx
-        });
-      }
-    }
-    if (effect.type === "refinement") {
-      const executeRefinement = (acc) => {
-        const result = effect.refinement(acc, checkCtx);
-        if (ctx.common.async) {
-          return Promise.resolve(result);
-        }
-        if (result instanceof Promise) {
-          throw new Error("Async refinement encountered during synchronous parse operation. Use .parseAsync instead.");
-        }
-        return acc;
-      };
-      if (ctx.common.async === false) {
-        const inner = this._def.schema._parseSync({
-          data: ctx.data,
-          path: ctx.path,
-          parent: ctx
-        });
-        if (inner.status === "aborted")
-          return INVALID;
-        if (inner.status === "dirty")
-          status.dirty();
-        executeRefinement(inner.value);
-        return { status: status.value, value: inner.value };
-      } else {
-        return this._def.schema._parseAsync({ data: ctx.data, path: ctx.path, parent: ctx }).then((inner) => {
-          if (inner.status === "aborted")
-            return INVALID;
-          if (inner.status === "dirty")
-            status.dirty();
-          return executeRefinement(inner.value).then(() => {
-            return { status: status.value, value: inner.value };
-          });
-        });
-      }
-    }
-    if (effect.type === "transform") {
-      if (ctx.common.async === false) {
-        const base = this._def.schema._parseSync({
-          data: ctx.data,
-          path: ctx.path,
-          parent: ctx
-        });
-        if (!isValid(base))
-          return base;
-        const result = effect.transform(base.value, checkCtx);
-        if (result instanceof Promise) {
-          throw new Error(`Asynchronous transform encountered during synchronous parse operation. Use .parseAsync instead.`);
-        }
-        return { status: status.value, value: result };
-      } else {
-        return this._def.schema._parseAsync({ data: ctx.data, path: ctx.path, parent: ctx }).then((base) => {
-          if (!isValid(base))
-            return base;
-          return Promise.resolve(effect.transform(base.value, checkCtx)).then((result) => ({ status: status.value, value: result }));
-        });
-      }
-    }
-    util.assertNever(effect);
-  }
-};
-ZodEffects.create = (schema, effect, params) => {
-  return new ZodEffects({
-    schema,
-    typeName: ZodFirstPartyTypeKind.ZodEffects,
-    effect,
-    ...processCreateParams(params)
-  });
-};
-ZodEffects.createWithPreprocess = (preprocess2, schema, params) => {
-  return new ZodEffects({
-    schema,
-    effect: { type: "preprocess", transform: preprocess2 },
-    typeName: ZodFirstPartyTypeKind.ZodEffects,
-    ...processCreateParams(params)
-  });
-};
-var ZodOptional = class extends ZodType {
-  _parse(input) {
-    const parsedType = this._getType(input);
-    if (parsedType === ZodParsedType.undefined) {
-      return OK(void 0);
-    }
-    return this._def.innerType._parse(input);
-  }
-  unwrap() {
-    return this._def.innerType;
-  }
-};
-ZodOptional.create = (type, params) => {
-  return new ZodOptional({
-    innerType: type,
-    typeName: ZodFirstPartyTypeKind.ZodOptional,
-    ...processCreateParams(params)
-  });
-};
-var ZodNullable = class extends ZodType {
-  _parse(input) {
-    const parsedType = this._getType(input);
-    if (parsedType === ZodParsedType.null) {
-      return OK(null);
-    }
-    return this._def.innerType._parse(input);
-  }
-  unwrap() {
-    return this._def.innerType;
-  }
-};
-ZodNullable.create = (type, params) => {
-  return new ZodNullable({
-    innerType: type,
-    typeName: ZodFirstPartyTypeKind.ZodNullable,
-    ...processCreateParams(params)
-  });
-};
-var ZodDefault = class extends ZodType {
-  _parse(input) {
-    const { ctx } = this._processInputParams(input);
-    let data = ctx.data;
-    if (ctx.parsedType === ZodParsedType.undefined) {
-      data = this._def.defaultValue();
-    }
-    return this._def.innerType._parse({
-      data,
-      path: ctx.path,
-      parent: ctx
-    });
-  }
-  removeDefault() {
-    return this._def.innerType;
-  }
-};
-ZodDefault.create = (type, params) => {
-  return new ZodDefault({
-    innerType: type,
-    typeName: ZodFirstPartyTypeKind.ZodDefault,
-    defaultValue: typeof params.default === "function" ? params.default : () => params.default,
-    ...processCreateParams(params)
-  });
-};
-var ZodCatch = class extends ZodType {
-  _parse(input) {
-    const { ctx } = this._processInputParams(input);
-    const newCtx = {
-      ...ctx,
-      common: {
-        ...ctx.common,
-        issues: []
-      }
-    };
-    const result = this._def.innerType._parse({
-      data: newCtx.data,
-      path: newCtx.path,
-      parent: {
-        ...newCtx
-      }
-    });
-    if (isAsync(result)) {
-      return result.then((result2) => {
-        return {
-          status: "valid",
-          value: result2.status === "valid" ? result2.value : this._def.catchValue({
-            get error() {
-              return new ZodError(newCtx.common.issues);
-            },
-            input: newCtx.data
-          })
-        };
-      });
-    } else {
-      return {
-        status: "valid",
-        value: result.status === "valid" ? result.value : this._def.catchValue({
-          get error() {
-            return new ZodError(newCtx.common.issues);
-          },
-          input: newCtx.data
-        })
-      };
-    }
-  }
-  removeCatch() {
-    return this._def.innerType;
-  }
-};
-ZodCatch.create = (type, params) => {
-  return new ZodCatch({
-    innerType: type,
-    typeName: ZodFirstPartyTypeKind.ZodCatch,
-    catchValue: typeof params.catch === "function" ? params.catch : () => params.catch,
-    ...processCreateParams(params)
-  });
-};
-var ZodNaN = class extends ZodType {
-  _parse(input) {
-    const parsedType = this._getType(input);
-    if (parsedType !== ZodParsedType.nan) {
-      const ctx = this._getOrReturnCtx(input);
-      addIssueToContext(ctx, {
-        code: ZodIssueCode.invalid_type,
-        expected: ZodParsedType.nan,
-        received: ctx.parsedType
-      });
-      return INVALID;
-    }
-    return { status: "valid", value: input.data };
-  }
-};
-ZodNaN.create = (params) => {
-  return new ZodNaN({
-    typeName: ZodFirstPartyTypeKind.ZodNaN,
-    ...processCreateParams(params)
-  });
-};
-var BRAND = Symbol("zod_brand");
-var ZodBranded = class extends ZodType {
-  _parse(input) {
-    const { ctx } = this._processInputParams(input);
-    const data = ctx.data;
-    return this._def.type._parse({
-      data,
-      path: ctx.path,
-      parent: ctx
-    });
-  }
-  unwrap() {
-    return this._def.type;
-  }
-};
-var ZodPipeline = class _ZodPipeline extends ZodType {
-  _parse(input) {
-    const { status, ctx } = this._processInputParams(input);
-    if (ctx.common.async) {
-      const handleAsync = async () => {
-        const inResult = await this._def.in._parseAsync({
-          data: ctx.data,
-          path: ctx.path,
-          parent: ctx
-        });
-        if (inResult.status === "aborted")
-          return INVALID;
-        if (inResult.status === "dirty") {
-          status.dirty();
-          return DIRTY(inResult.value);
-        } else {
-          return this._def.out._parseAsync({
-            data: inResult.value,
-            path: ctx.path,
-            parent: ctx
-          });
-        }
-      };
-      return handleAsync();
-    } else {
-      const inResult = this._def.in._parseSync({
-        data: ctx.data,
-        path: ctx.path,
-        parent: ctx
-      });
-      if (inResult.status === "aborted")
-        return INVALID;
-      if (inResult.status === "dirty") {
-        status.dirty();
-        return {
-          status: "dirty",
-          value: inResult.value
-        };
-      } else {
-        return this._def.out._parseSync({
-          data: inResult.value,
-          path: ctx.path,
-          parent: ctx
-        });
-      }
-    }
-  }
-  static create(a, b) {
-    return new _ZodPipeline({
-      in: a,
-      out: b,
-      typeName: ZodFirstPartyTypeKind.ZodPipeline
-    });
-  }
-};
-var ZodReadonly = class extends ZodType {
-  _parse(input) {
-    const result = this._def.innerType._parse(input);
-    if (isValid(result)) {
-      result.value = Object.freeze(result.value);
-    }
-    return result;
-  }
-};
-ZodReadonly.create = (type, params) => {
-  return new ZodReadonly({
-    innerType: type,
-    typeName: ZodFirstPartyTypeKind.ZodReadonly,
-    ...processCreateParams(params)
-  });
-};
-var custom = (check, params = {}, fatal) => {
-  if (check)
-    return ZodAny.create().superRefine((data, ctx) => {
-      var _a, _b;
-      if (!check(data)) {
-        const p = typeof params === "function" ? params(data) : typeof params === "string" ? { message: params } : params;
-        const _fatal = (_b = (_a = p.fatal) !== null && _a !== void 0 ? _a : fatal) !== null && _b !== void 0 ? _b : true;
-        const p2 = typeof p === "string" ? { message: p } : p;
-        ctx.addIssue({ code: "custom", ...p2, fatal: _fatal });
-      }
-    });
-  return ZodAny.create();
-};
-var late = {
-  object: ZodObject.lazycreate
-};
-var ZodFirstPartyTypeKind;
-(function(ZodFirstPartyTypeKind2) {
-  ZodFirstPartyTypeKind2["ZodString"] = "ZodString";
-  ZodFirstPartyTypeKind2["ZodNumber"] = "ZodNumber";
-  ZodFirstPartyTypeKind2["ZodNaN"] = "ZodNaN";
-  ZodFirstPartyTypeKind2["ZodBigInt"] = "ZodBigInt";
-  ZodFirstPartyTypeKind2["ZodBoolean"] = "ZodBoolean";
-  ZodFirstPartyTypeKind2["ZodDate"] = "ZodDate";
-  ZodFirstPartyTypeKind2["ZodSymbol"] = "ZodSymbol";
-  ZodFirstPartyTypeKind2["ZodUndefined"] = "ZodUndefined";
-  ZodFirstPartyTypeKind2["ZodNull"] = "ZodNull";
-  ZodFirstPartyTypeKind2["ZodAny"] = "ZodAny";
-  ZodFirstPartyTypeKind2["ZodUnknown"] = "ZodUnknown";
-  ZodFirstPartyTypeKind2["ZodNever"] = "ZodNever";
-  ZodFirstPartyTypeKind2["ZodVoid"] = "ZodVoid";
-  ZodFirstPartyTypeKind2["ZodArray"] = "ZodArray";
-  ZodFirstPartyTypeKind2["ZodObject"] = "ZodObject";
-  ZodFirstPartyTypeKind2["ZodUnion"] = "ZodUnion";
-  ZodFirstPartyTypeKind2["ZodDiscriminatedUnion"] = "ZodDiscriminatedUnion";
-  ZodFirstPartyTypeKind2["ZodIntersection"] = "ZodIntersection";
-  ZodFirstPartyTypeKind2["ZodTuple"] = "ZodTuple";
-  ZodFirstPartyTypeKind2["ZodRecord"] = "ZodRecord";
-  ZodFirstPartyTypeKind2["ZodMap"] = "ZodMap";
-  ZodFirstPartyTypeKind2["ZodSet"] = "ZodSet";
-  ZodFirstPartyTypeKind2["ZodFunction"] = "ZodFunction";
-  ZodFirstPartyTypeKind2["ZodLazy"] = "ZodLazy";
-  ZodFirstPartyTypeKind2["ZodLiteral"] = "ZodLiteral";
-  ZodFirstPartyTypeKind2["ZodEnum"] = "ZodEnum";
-  ZodFirstPartyTypeKind2["ZodEffects"] = "ZodEffects";
-  ZodFirstPartyTypeKind2["ZodNativeEnum"] = "ZodNativeEnum";
-  ZodFirstPartyTypeKind2["ZodOptional"] = "ZodOptional";
-  ZodFirstPartyTypeKind2["ZodNullable"] = "ZodNullable";
-  ZodFirstPartyTypeKind2["ZodDefault"] = "ZodDefault";
-  ZodFirstPartyTypeKind2["ZodCatch"] = "ZodCatch";
-  ZodFirstPartyTypeKind2["ZodPromise"] = "ZodPromise";
-  ZodFirstPartyTypeKind2["ZodBranded"] = "ZodBranded";
-  ZodFirstPartyTypeKind2["ZodPipeline"] = "ZodPipeline";
-  ZodFirstPartyTypeKind2["ZodReadonly"] = "ZodReadonly";
-})(ZodFirstPartyTypeKind || (ZodFirstPartyTypeKind = {}));
-var instanceOfType = (cls, params = {
-  message: `Input not instance of ${cls.name}`
-}) => custom((data) => data instanceof cls, params);
-var stringType = ZodString.create;
-var numberType = ZodNumber.create;
-var nanType = ZodNaN.create;
-var bigIntType = ZodBigInt.create;
-var booleanType = ZodBoolean.create;
-var dateType = ZodDate.create;
-var symbolType = ZodSymbol.create;
-var undefinedType = ZodUndefined.create;
-var nullType = ZodNull.create;
-var anyType = ZodAny.create;
-var unknownType = ZodUnknown.create;
-var neverType = ZodNever.create;
-var voidType = ZodVoid.create;
-var arrayType = ZodArray.create;
-var objectType = ZodObject.create;
-var strictObjectType = ZodObject.strictCreate;
-var unionType = ZodUnion.create;
-var discriminatedUnionType = ZodDiscriminatedUnion.create;
-var intersectionType = ZodIntersection.create;
-var tupleType = ZodTuple.create;
-var recordType = ZodRecord.create;
-var mapType = ZodMap.create;
-var setType = ZodSet.create;
-var functionType = ZodFunction.create;
-var lazyType = ZodLazy.create;
-var literalType = ZodLiteral.create;
-var enumType = ZodEnum.create;
-var nativeEnumType = ZodNativeEnum.create;
-var promiseType = ZodPromise.create;
-var effectsType = ZodEffects.create;
-var optionalType = ZodOptional.create;
-var nullableType = ZodNullable.create;
-var preprocessType = ZodEffects.createWithPreprocess;
-var pipelineType = ZodPipeline.create;
-var ostring = () => stringType().optional();
-var onumber = () => numberType().optional();
-var oboolean = () => booleanType().optional();
-var coerce = {
-  string: ((arg) => ZodString.create({ ...arg, coerce: true })),
-  number: ((arg) => ZodNumber.create({ ...arg, coerce: true })),
-  boolean: ((arg) => ZodBoolean.create({
-    ...arg,
-    coerce: true
-  })),
-  bigint: ((arg) => ZodBigInt.create({ ...arg, coerce: true })),
-  date: ((arg) => ZodDate.create({ ...arg, coerce: true }))
-};
-var NEVER = INVALID;
-var z = /* @__PURE__ */ Object.freeze({
-  __proto__: null,
-  defaultErrorMap: errorMap,
-  setErrorMap,
-  getErrorMap,
-  makeIssue,
-  EMPTY_PATH,
-  addIssueToContext,
-  ParseStatus,
-  INVALID,
-  DIRTY,
-  OK,
-  isAborted,
-  isDirty,
-  isValid,
-  isAsync,
-  get util() {
-    return util;
-  },
-  get objectUtil() {
-    return objectUtil;
-  },
-  ZodParsedType,
-  getParsedType,
-  ZodType,
-  ZodString,
-  ZodNumber,
-  ZodBigInt,
-  ZodBoolean,
-  ZodDate,
-  ZodSymbol,
-  ZodUndefined,
-  ZodNull,
-  ZodAny,
-  ZodUnknown,
-  ZodNever,
-  ZodVoid,
-  ZodArray,
-  ZodObject,
-  ZodUnion,
-  ZodDiscriminatedUnion,
-  ZodIntersection,
-  ZodTuple,
-  ZodRecord,
-  ZodMap,
-  ZodSet,
-  ZodFunction,
-  ZodLazy,
-  ZodLiteral,
-  ZodEnum,
-  ZodNativeEnum,
-  ZodPromise,
-  ZodEffects,
-  ZodTransformer: ZodEffects,
-  ZodOptional,
-  ZodNullable,
-  ZodDefault,
-  ZodCatch,
-  ZodNaN,
-  BRAND,
-  ZodBranded,
-  ZodPipeline,
-  ZodReadonly,
-  custom,
-  Schema: ZodType,
-  ZodSchema: ZodType,
-  late,
-  get ZodFirstPartyTypeKind() {
-    return ZodFirstPartyTypeKind;
-  },
-  coerce,
-  any: anyType,
-  array: arrayType,
-  bigint: bigIntType,
-  boolean: booleanType,
-  date: dateType,
-  discriminatedUnion: discriminatedUnionType,
-  effect: effectsType,
-  "enum": enumType,
-  "function": functionType,
-  "instanceof": instanceOfType,
-  intersection: intersectionType,
-  lazy: lazyType,
-  literal: literalType,
-  map: mapType,
-  nan: nanType,
-  nativeEnum: nativeEnumType,
-  never: neverType,
-  "null": nullType,
-  nullable: nullableType,
-  number: numberType,
-  object: objectType,
-  oboolean,
-  onumber,
-  optional: optionalType,
-  ostring,
-  pipeline: pipelineType,
-  preprocess: preprocessType,
-  promise: promiseType,
-  record: recordType,
-  set: setType,
-  strictObject: strictObjectType,
-  string: stringType,
-  symbol: symbolType,
-  transformer: effectsType,
-  tuple: tupleType,
-  "undefined": undefinedType,
-  union: unionType,
-  unknown: unknownType,
-  "void": voidType,
-  NEVER,
-  ZodIssueCode,
-  quotelessJson,
-  ZodError
-});
-
-// src/types.ts
-var pullRequestSchema = objectType({
-  number: numberType(),
-  base: objectType({
-    ref: stringType()
-  }),
-  head: objectType({
-    ref: stringType()
-  }),
-  state: stringType(),
-  body: stringType().optional().nullable(),
-  title: stringType()
-});
-
-// src/locations/types.ts
-var locationInputSchema = z.enum(["description", "comment"]);
-
-// src/inputs.ts
-var inputs = {
-  getToken() {
-    return core3.getInput("github-token", { required: true, trimWhitespace: true });
-  },
-  getLocation() {
-    const location = core3.getInput("location", { required: false, trimWhitespace: true });
-    try {
-      return locationInputSchema.parse(location);
-    } catch {
-      core3.setFailed(`Invalid 'location' input: ${location}`);
-      process.exit(1);
-    }
-  },
-  getSkipSingleStacks() {
-    const input = core3.getBooleanInput("skip-single-stacks", {
-      required: false,
-      trimWhitespace: true
-    });
-    core3.startGroup("Inputs: Skip single stacks");
-    core3.info(input.toString());
-    core3.endGroup();
-    return input;
-  },
-  getHistoryLimit() {
-    const input = core3.getInput("history-limit", {
-      required: false,
-      trimWhitespace: true
-    });
-    const historyLimit = Number.parseInt(input, 10);
-    core3.startGroup("Inputs: History limit");
-    core3.info(input);
-    core3.endGroup();
-    return historyLimit;
-  },
-  async getMainBranch(octokit, config2, context4) {
-    const {
-      data: { default_branch: defaultBranch }
-    } = await octokit.rest.repos.get({
-      ...context4.repo
-    });
-    const mainBranchInput = core3.getInput("main-branch", {
-      required: false,
-      trimWhitespace: true
-    });
-    core3.startGroup("Inputs: Main branch from input");
-    core3.info(mainBranchInput);
-    core3.endGroup();
-    let mainBranch = defaultBranch;
-    mainBranch = config2?.branches?.main ?? mainBranch;
-    mainBranch = mainBranchInput !== "" ? mainBranchInput : mainBranch;
-    return mainBranch;
-  },
-  async getRemoteBranches(octokit, context4) {
-    const remoteBranches = await octokit.paginate(
-      "GET /repos/{owner}/{repo}/branches",
-      {
-        ...context4.repo,
-        per_page: 100
-      },
-      (response) => response.data.map((branch) => branch.name)
-    );
-    core3.startGroup("Inputs: Remote branches");
-    core3.info(JSON.stringify(remoteBranches));
-    core3.endGroup();
-    return remoteBranches;
-  },
-  async getPerennialBranches(config2, remoteBranches) {
-    let explicitBranches = [];
-    explicitBranches = config2?.branches?.perennials ?? explicitBranches;
-    const perennialBranchesInput = core3.getMultilineInput("perennial-branches", {
-      required: false,
-      trimWhitespace: true
-    });
-    explicitBranches = perennialBranchesInput.length > 0 ? perennialBranchesInput : explicitBranches;
-    core3.startGroup("Inputs: Explicit branches");
-    core3.info(JSON.stringify(explicitBranches));
-    core3.endGroup();
-    let perennialRegex;
-    perennialRegex = config2?.branches?.["perennial-regex"] ?? perennialRegex;
-    const perennialRegexInput = core3.getInput("perennial-regex", {
-      required: false,
-      trimWhitespace: true
-    });
-    perennialRegex = perennialRegexInput !== "" ? perennialRegexInput : perennialRegex;
-    const perennialBranches = [
-      ...explicitBranches,
-      ...remoteBranches.filter(
-        (branch) => perennialRegex ? RegExp(perennialRegex).test(branch) : false
-      )
-    ];
-    core3.startGroup("Inputs: Perennial branches");
-    core3.info(JSON.stringify(perennialBranches));
-    core3.endGroup();
-    return [...new Set(perennialBranches)];
-  },
-  getCurrentPullRequest(context4) {
-    try {
-      const pullRequest = pullRequestSchema.parse(context4.payload.pull_request);
-      core3.startGroup("Inputs: Current pull request");
-      core3.info(JSON.stringify(pullRequest));
-      core3.endGroup();
-      return pullRequest;
-    } catch (error) {
-      core3.setFailed(`Unable to determine current pull request from action payload`);
-      throw error;
-    }
-  },
-  async getPullRequests(octokit, context4, historyLimit) {
-    function toPullRequest(item) {
-      return {
-        number: item.number,
-        base: { ref: item.base.ref },
-        head: { ref: item.head.ref },
-        body: item.body ?? void 0,
-        title: item.title,
-        state: item.state
-      };
-    }
-    let closedPullRequestCount = 0;
-    const [openPullRequests, closedPullRequests] = await Promise.all([
-      octokit.paginate(
-        "GET /repos/{owner}/{repo}/pulls",
-        {
-          ...context4.repo,
-          state: "open",
-          per_page: 100
-        },
-        (response) => response.data.map(toPullRequest)
-      ),
-      octokit.paginate(
-        "GET /repos/{owner}/{repo}/pulls",
-        {
-          ...context4.repo,
-          state: "closed",
-          per_page: 100
-        },
-        (response, done) => {
-          closedPullRequestCount += response.data.length;
-          if (historyLimit > 0 && closedPullRequestCount >= historyLimit) {
-            done();
-          }
-          return response.data.map(toPullRequest);
-        }
-      )
-    ]);
-    const pullRequests = [...openPullRequests, ...closedPullRequests];
-    pullRequests.sort((a, b) => b.number - a.number);
-    core3.startGroup("Inputs: Pull requests");
-    core3.info(
-      JSON.stringify(pullRequests.map(({ body: _, ...pullRequest }) => pullRequest))
-    );
-    core3.endGroup();
-    return pullRequests;
-  }
-};
-
-// src/config.ts
-var fs = __toESM(require("node:fs"));
-var core4 = __toESM(require_core());
-var toml = __toESM(require_toml());
-var { object, array, string: string3 } = lib_exports;
-var configSchema = object({
-  branches: object({
-    main: string3().optional(),
-    perennials: array(string3()).optional(),
-    "perennial-regex": string3().optional()
-  }).optional()
-});
-var CONFIG_FILE_NAMES = [".git-branches.toml", ".git-town.toml", "git-town.toml"];
-var configFile;
-CONFIG_FILE_NAMES.forEach((file) => {
-  try {
-    configFile ??= fs.readFileSync(file).toString();
-  } catch {
-    configFile = void 0;
-  }
-});
-var parsed = configSchema.safeParse(toml.parse(configFile ?? ""));
-if (!parsed.success) {
-  core4.warning(
-    "Failed to parse Git Town config. If this is a mistake, ensure that `.git-branches.toml`/`.git-town.toml`/`git-town.toml` is valid."
-  );
-}
-var config = configFile && parsed.success ? parsed.data : void 0;
-core4.startGroup("Config");
-core4.info(JSON.stringify(config));
-core4.endGroup();
-
 // src/index.ts
 void run();
 async function run() {
@@ -47109,7 +47153,10 @@ async function run() {
       inputs.getRemoteBranches(octokit, github3.context),
       inputs.getPullRequests(octokit, github3.context, historyLimit)
     ]);
-    const perennialBranches = await inputs.getPerennialBranches(config, remoteBranches);
+    const perennialBranches = await inputs.getPerennialBranches(
+      config,
+      remoteBranches
+    );
     const context4 = {
       octokit,
       currentPullRequest: inputs.getCurrentPullRequest(github3.context),

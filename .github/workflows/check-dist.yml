@@ -12,7 +12,7 @@ name: Check Transpiled JavaScript
 on:
   pull_request:
     branches:
-      - '**'
+      - "**"
   push:
     branches:
       - main
