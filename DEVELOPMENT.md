@@ -4,7 +4,7 @@ This page helps you get started hacking on the Git Town GitHub Action codebase.
 
 ## setup
 
-1. install Node.js v20+
+1. install Node.js v24+
 2. fork the repository
 3. run `npm install` to install dependencies
 4. make your changes
