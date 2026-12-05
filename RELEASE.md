@@ -9,7 +9,7 @@ To release a new version of this action:
 - push a new tag
 
   ```sh
-  git sync --all && git checkout main && git tag v1.3.3 && git push --tags
+  git town sync --all && git checkout main && git tag v1.3.3 && git push --tags
   ```
 - create a new GitHub release for the new tag
 - change the `v1` tag to point to the new release
