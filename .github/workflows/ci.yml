@@ -29,13 +29,13 @@ jobs:
         id: setup-env
         uses: ./.github/actions/setup-env
 
-      - name: Lint
-        id: lint
-        run: npm run lint
-
       - name: Typecheck
         id: typecheck
         run: npm run typecheck
+
+      - name: Lint
+        id: lint
+        run: npm run lint
 
       - name: Tests
         id: tests
